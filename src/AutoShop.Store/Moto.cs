@@ -9,4 +9,8 @@ public class Moto: Vehiculo
     {
         Cilindrada = cilindrada;
     }
+    public override void Acelerar()
+    {
+        Console.WriteLine("Acelerando Moto...");
+    }
 }
