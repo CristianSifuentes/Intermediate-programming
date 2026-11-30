@@ -1,22 +1,62 @@
-﻿using AutoShop.Store; 
+﻿using AutoShop.Store;
 
-decimal velocidadMaxima = 200.0m;
-// Upcasting (conversión ascendente) en C#,
-Vehiculo vehiculo = (Vehiculo)new Moto("ducati", "A1", velocidadMaxima, 2);
+// Crear vehículos
+Moto moto = new(
+    "Ducati",
+    "Panigale V4",
+    300m,
+    2,
+    1103
+);
 
-vehiculo.Acelerar();
+Coche coche = new(
+    "BMW",
+    "M3",
+    250m,
+    4,
+    "Trasera"
+);
 
-List<IInspeccionable> vehiculos 
-   = new List<IInspeccionable>()
+Triciclo triciclo = new(
+    "Trek",
+    "Triciclo Infantil",
+    25m,
+    "Eléctrico",
+    "Recto"
+);
+
+// Encapsulamiento: controlar la velocidad
+moto.VelocidadActual = 150m;
+
+Console.WriteLine($"Velocidad de la moto: {moto.VelocidadActual} km/h");
+
+// Polimorfismo: utilizar la clase base
+List<Vehiculo> vehiculos = new()
 {
-    // new Moto("ducati", "A1", velocidadMaxima, 2),
-    new Moto(),
-    new Coche(),
-    new Triciclo()
+    moto,
+    coche,
+    triciclo
 };
 
-foreach (var vehiculo in vehiculos)
+Console.WriteLine("\n--- Aceleración ---");
+
+foreach (Vehiculo vehiculo in vehiculos)
 {
-    vehiculo.Inspeccionar();
-    Console.WriteLine();
+    vehiculo.Acelerar();
+}
+
+// Interfaces: trabajar con un contrato común
+List<IInspeccionable> inspeccionables = new()
+{
+    moto,
+    coche,
+    triciclo
+};
+
+Console.WriteLine("\n--- Inspecciones ---");
+
+foreach (IInspeccionable elemento in inspeccionables)
+{
+    elemento.Inspeccionar();
+    Console.WriteLine("----------------------");
 }

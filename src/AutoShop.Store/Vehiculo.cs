@@ -2,22 +2,22 @@
 
 public class Vehiculo
 {
-    public decimal VelovidadMaxima { get; set; } = 0;
+    private decimal _velocidadActual;
 
-    private decimal _velocidadActual  { get; set; }
+    public decimal VelocidadMaxima { get; set; }
 
     public decimal VelocidadActual
     {
-        get { return _velocidadActual +2; }
+        get => _velocidadActual;
         set
         {
             if (value < 0)
             {
-                _velocidadActual = 0;           
+                _velocidadActual = 0;
             }
-            else if (value > VelovidadMaxima)
+            else if (value > VelocidadMaxima)
             {
-                _velocidadActual = VelovidadMaxima;
+                _velocidadActual = VelocidadMaxima;
             }
             else
             {
@@ -27,31 +27,29 @@ public class Vehiculo
     }
 
     public int NumeroRuedas { get; set; }
+
     public string Marca { get; set; } = string.Empty;
+
     public string Modelo { get; set; } = string.Empty;
 
     public Vehiculo()
     {
-        VelovidadMaxima = 0;
-        NumeroRuedas = 0;
-        Marca = string.Empty;
-        Modelo = string.Empty;
     }
 
     public Vehiculo(
-        string marca, 
-        string modelo, 
-        decimal velocidadMaxima, 
+        string marca,
+        string modelo,
+        decimal velocidadMaxima,
         int numeroRuedas)
     {
         Marca = marca;
         Modelo = modelo;
-        VelovidadMaxima = velocidadMaxima;
+        VelocidadMaxima = velocidadMaxima;
         NumeroRuedas = numeroRuedas;
     }
+
     public virtual void Acelerar()
     {
-        Console.WriteLine("Acelerando..."); 
+        Console.WriteLine("Acelerando vehículo...");
     }
-
 }
