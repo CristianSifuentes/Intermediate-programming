@@ -1,6 +1,6 @@
 namespace AutoShop.Store;
 
-public class Moto: Vehiculo
+public class Moto: Vehiculo, IInspeccionable
 {
     public int Cilindrada { get; set; }
 
@@ -9,8 +9,22 @@ public class Moto: Vehiculo
     {
         Cilindrada = cilindrada;
     }
+
+    public void Moto()
+    {
+                
+    }
     public override void Acelerar()
     {
         Console.WriteLine("Acelerando Moto...");
+    }
+    public void Inspeccionar()
+    {
+        Console.WriteLine("Inspeccionando Moto...");
+        Console.WriteLine($"Marca: {Marca}");
+        Console.WriteLine($"Modelo: {Modelo}");
+        Console.WriteLine($"Velocidad Maxima: {VelovidadMaxima}");
+        Console.WriteLine($"Numero de Ruedas: {NumeroRuedas}");
+        Console.WriteLine($"Cilindrada: {Cilindrada}");
     }
 }
