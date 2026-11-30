@@ -83,3 +83,28 @@ Internal, acceso desde el mismo Proyecto
 Protected desde la misma clase o desde las clases que heredan
 Protected internal, combina protected e internal y nos permite acceder desde el mismo Proyecto o de clases que la derivan.
 Private protected, que permite acceder desde la clase actual o de la que derivan de ella.
+
+
+2 - Abstracción en programación orientada a objetos
+Nota: no confundir con abstracción en C# (post en el futuro).
+
+La abstracción es un concepto muy similar al de la encapsulación, con la diferencia principal de que la abstracción nos permite representar el mundo real de una forma mas sencilla. Podríamos definirlo también como la forma de identificar funcionalidades necesarias sin entrar en detalle de lo que estamos haciendo. 
+
+El ejemplo mas claro es cuando frenamos en el coche, para nosotros, el usuario, es únicamente pisar el freno, pero por detrás el coche realiza una gran cantidad de acciones. También imaginad que en todos los coches el conductor frena de la misma manera, independientemente de si los frenos son de disco o de tambor. Mientras que el coche realiza diferentes acciones.
+
+Pisar el freno sería el nivel de abstracción. 
+ 
+
+3 – Diferencias entre encapsulamiento y abstracción 
+Abstraccion	Encapsulamiento
+Búsca la solución en el diseño	Búsca la solución en la implementación
+Únicamente información relevante	Ocultación de código para protegerlo
+Centrado en la ejecución	Centrado en ejecución
+
+
+1 - Qué es una interfaz en programación orientada a objetos
+Una interfaz es un contrato entre dos entidades, esto quiere decir que una interfaz provee un servicio a una clase consumidora. Por ende, la interfaz solo nos muestra la declaración de los métodos que esta posee, no su implementación, permitiendo así su encapsulamiento.
+
+Aunque esta regla de utilizar únicamente la cabecera del método en la interfaz puede verse afectada en C#8, como ya vimos en el avance, ya que va a permitir añadir cuerpo en la declaración en las interfaces, pero por ahora, no se puede
+
+Una interfaz se define utilizando la palabra reservada “interfaz”. Y por norma general, indicamos en el nombre que es una interfaz haciendo empezar el nombre de la misma por la letra I mayúscula. 

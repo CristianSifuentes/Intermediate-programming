@@ -1,8 +1,14 @@
 namespace AutoShop.Store;
 
-public class Moto : Vehiculo, IInspeccionable
+public class Moto : Vehiculo, IInspeccionable, IEvaluable
 {
+    // Las propiedades permiten establecer información común entre diferentes clases.
     public int Cilindrada { get; set; }
+    public bool EstaAprobado { get; set; }
+    public DateTime FechaEvaluacion { get; private set; }
+    public string Observaciones { get; set; } = string.Empty;
+
+    public DateTime FechaInspeccion { get; private set; }
 
     public Moto(
         string marca,
@@ -22,7 +28,10 @@ public class Moto : Vehiculo, IInspeccionable
 
     public void Inspeccionar()
     {
+        FechaInspeccion = DateTime.Now;
         Console.WriteLine($"Inspeccionando motocicleta: {Marca} {Modelo}");
         Console.WriteLine($"Cilindrada: {Cilindrada} cc");
     }
+
+
 }
