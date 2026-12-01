@@ -60,3 +60,7 @@ foreach (IInspeccionable elemento in inspeccionables)
     elemento.Inspeccionar();
     Console.WriteLine("----------------------");
 }
+
+Document documento = new Document();
+((IImprimible)documento).Ejecutar();
+((IExportable)documento).Ejecutar();
