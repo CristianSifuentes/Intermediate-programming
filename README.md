@@ -246,6 +246,47 @@ public interface ILogger
 - No crees una interfaz por cada clase si no hay una necesidad real de abstracción.
 - No uses interfaces para reutilizar código: para eso están la herencia y la composición.
 
+### 5.9 Interfaces del proyecto `AutoShop`
+
+Todas viven en [src/AutoShop.Store/Interfaces/](src/AutoShop.Store/Interfaces/), dentro del namespace `AutoShop.Store`.
+
+| Interfaz | Miembros | Concepto que ilustra | Implementada por |
+|---|---|---|---|
+| `IInspeccionable` | `void Inspeccionar()` | Contrato de comportamiento + polimorfismo por interfaz | `Coche`, `Moto`, `Triciclo` |
+| `IEvaluable` | `bool EstaAprobado { get; }`<br>`DateTime FechaEvaluacion { get; }`<br>`string Observaciones { get; }`<br>`void Evaluar(bool aprobado, string observaciones)` | Propiedades de solo lectura en el contrato; la implementación añade `private set` y el estado solo cambia vía `Evaluar` | `Moto` |
+| `IImprimible` | `void Ejecutar()` | Implementación explícita | `Document` |
+| `IExportable` | `void Ejecutar()` | Implementación explícita (mismo nombre y firma que `IImprimible`) | `Document` |
+| `IPieza` | `decimal Area()`<br>`decimal Perimetro()` | Interfaz como capacidad ajena a la jerarquía `Vehiculo` | `Cuadrado` |
+| `IRegistroInspeccion` | `string this[int index] { get; set; }`<br>`int TotalObservaciones { get; }` | Indexadores en interfaces | `RegistroInspeccion` |
+
+#### Mapa de implementaciones
+
+```text
+Vehiculo
+├── Coche (sealed)  : IInspeccionable
+├── Moto            : IInspeccionable, IEvaluable
+└── Mixto
+    └── Triciclo    : IInspeccionable
+
+Document            : IImprimible, IExportable   (implementación explícita)
+Cuadrado            : IPieza
+RegistroInspeccion  : IRegistroInspeccion
+```
+
+#### Uso en `Program.cs`
+
+- `List<IInspeccionable>` agrupa `Moto`, `Coche` y `Triciclo` (clases distintas, incluso en distintos niveles de la jerarquía) y llama a `Inspeccionar()` sin conocer el tipo concreto.
+- `Document` solo expone `Ejecutar()` mediante un *cast* a la interfaz: `((IImprimible)documento).Ejecutar()` / `((IExportable)documento).Ejecutar()`. Sin el *cast*, `documento.Ejecutar()` no compila.
+- `Mixto` no implementa `IInspeccionable`, pero su derivada `Triciclo` sí: una interfaz puede añadirse en cualquier nivel de la herencia.
+- `moto.Evaluar(...)` asigna aprobación, observaciones y `FechaEvaluacion` de una sola vez.
+- `RegistroInspeccion` se recorre con el indexador (`registro[i]`) hasta `TotalObservaciones`.
+- `IPieza pieza = new Cuadrado(5m)` calcula área y perímetro a través del contrato.
+
+#### Notas de diseño
+
+- `IEvaluable` solo expone lectura: nadie puede marcar un vehículo como aprobado sin pasar por `Evaluar`, que además fija `FechaEvaluacion`.
+- `Moto` guarda `FechaInspeccion` al inspeccionar, pero `Coche` y `Triciclo` no: el contrato `IInspeccionable` no lo exige, cada implementación decide.
+
 ---
 
 ## 6. Modificador `sealed`
