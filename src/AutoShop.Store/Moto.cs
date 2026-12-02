@@ -4,9 +4,9 @@ public class Moto : Vehiculo, IInspeccionable, IEvaluable
 {
     // Las propiedades permiten establecer información común entre diferentes clases.
     public int Cilindrada { get; set; }
-    public bool EstaAprobado { get; set; }
+    public bool EstaAprobado { get; private set; }
     public DateTime FechaEvaluacion { get; private set; }
-    public string Observaciones { get; set; } = string.Empty;
+    public string Observaciones { get; private set; } = string.Empty;
 
     public DateTime FechaInspeccion { get; private set; }
 
@@ -31,6 +31,13 @@ public class Moto : Vehiculo, IInspeccionable, IEvaluable
         FechaInspeccion = DateTime.Now;
         Console.WriteLine($"Inspeccionando motocicleta: {Marca} {Modelo}");
         Console.WriteLine($"Cilindrada: {Cilindrada} cc");
+    }
+
+    public void Evaluar(bool aprobado, string observaciones)
+    {
+        EstaAprobado = aprobado;
+        Observaciones = observaciones;
+        FechaEvaluacion = DateTime.Now;
     }
 
 

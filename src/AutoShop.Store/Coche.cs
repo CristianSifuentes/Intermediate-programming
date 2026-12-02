@@ -1,8 +1,12 @@
 namespace AutoShop.Store;
 
-public class Coche : Vehiculo, IInspeccionable
+public sealed class Coche : Vehiculo, IInspeccionable
 {
     public string Traccion { get; set; } = string.Empty;
+
+    public Coche()
+    {
+    }
 
     public Coche(
         string marca,
