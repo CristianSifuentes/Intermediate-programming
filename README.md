@@ -1,110 +1,293 @@
-# Intermediate-programming
-In this module, we will cover intermediate-level programming concepts, such as object-oriented programming, as well as how to write code with this programming paradigm in mind.
+# Intermediate Programming (C# / .NET)
 
-# Herencia en POO
-Herencia es un concepto de la programación orientada a objetos. El cual es un mecanismo que permite derivar una clase a otra clase.
+Módulo de programación intermedia centrado en la **Programación Orientada a Objetos (POO)** con C#: qué es cada concepto, cómo se escribe y cuándo conviene usarlo.
 
-En otras palabras, tendremos unas clases que serán hijos, y otras clases que serán padres.
+Los ejemplos se apoyan en el proyecto `AutoShop` (clases `Vehiculo`, `Coche`, `Moto`, `Document`, interfaces `IInspeccionable`, `IEvaluable`, etc.).
 
-Las clases hijas pueden utilizar tanto sus métodos y propiedades como de la clase padre, siempre que su modificador de acceso lo permita.
+## Contenido
 
-Cuando heredamos de una clase padre únicamente podemos hacerlo de una sola clase. No podemos heredar de dos clases
+1. [Herencia](#1-herencia)
+2. [Polimorfismo](#2-polimorfismo)
+3. [Encapsulamiento](#3-encapsulamiento)
+4. [Abstracción](#4-abstracción)
+5. [Interfaces](#5-interfaces)
+6. [Modificador `sealed`](#6-modificador-sealed)
 
-# Declaración de constructores
+---
 
-Cuando creamos un constructor declaramos un método sin retorno y que se llama igual que la clase.
+## 1. Herencia
 
-.Net nos genera por defecto a través de la clase object el constructor por defecto, el cual es un constructor vacío sin argumentos. Pero, qué pasa si queremos tener uno personalizado, y la clase padre también posee un constructor.
+La herencia permite **derivar una clase de otra**. La clase hija (derivada) puede usar los métodos y propiedades de la clase padre (base), siempre que su modificador de acceso lo permita.
 
-Para ello debemos de seguir la jerarquía de que ambos constructores se van a ejecutar. Para ello deberemos de indicar desde el constructor de la clase hijo que parámetros vamos a pasar a la clase padre.
+- En C# una clase solo puede heredar de **una única clase base**.
+- Sí puede implementar **varias interfaces** (ver [Interfaces](#5-interfaces)).
 
-Los parámetros que vamos a enivar desde la clase hijo a la clase padre los indicaremos utilizando  :base(parametros) 
+```csharp
+public class Coche : Vehiculo
+{
+}
+```
 
+### 1.1 Constructores y `base`
 
-# Una clase hijo es también tipo de la clase padre
+Un constructor es un método sin tipo de retorno que se llama igual que la clase.
 
-Una clase hijo no solo hereda los métodos y propiedades de la clase padre. Sino que además también hereda el tipo de la clase padre.
+Si una clase no declara ningún constructor, el compilador genera uno vacío sin parámetros. **En cuanto declaras uno propio, ese constructor por defecto deja de existir.**
 
+Al crear un objeto derivado se ejecutan los dos constructores: primero el de la clase base y luego el de la hija. Si el constructor base pide parámetros, la clase hija debe pasárselos con `: base(...)`:
 
-# El polimorfismo en POO
+```csharp
+public Coche(string marca, string modelo, decimal velocidadMaxima, int numeroRuedas, string traccion)
+    : base(marca, modelo, velocidadMaxima, numeroRuedas)
+{
+    Traccion = traccion;
+}
+```
 
-1. ¿Qué es el polimorfismo en POO?
-La palabra polimorfismo significa muchas formas.
+> ⚠️ Error típico: `new Coche()` no compila (CS7036) si `Coche` solo tiene un constructor con parámetros.
 
-En programación orientada a objetos, permite que diferentes clases respondan de manera distinta ante una misma operación o contrato.
+### 1.2 Una clase hija también es del tipo de la clase padre
 
-Por ejemplo, podemos tener un método MostrarInformacion() en la clase base Vehiculo y sobrescribirlo en Moto y Coche.
-2. Polimorfismo dinámico (Runtime)
-Se produce cuando el método que se ejecutará se determina durante la ejecución del programa.
+La clase hija no solo hereda miembros, también **hereda el tipo**. Por eso un `Coche` se puede usar donde se espera un `Vehiculo`:
 
-En C# utilizamos principalmente:
-- virtual: permite sobrescribir un método.
-- override: proporciona una implementación diferente en la clase derivada.
-- abstract: obliga a las clases derivadas concretas a implementar el método.
+```csharp
+Vehiculo vehiculo = new Coche("Audi", "A4", 240m, 4, "Delantera");
+```
 
+---
 
-# Polimorfismo estático en C#
-2.1 – Utilizando la palabra clave new
-Para indicar que queremos sobrescribir un método debemos hacerlo utilizando la palabra reservada new antes del nombre del método en la clase hijo. La cual nos crea una nueva versión del método, únicamente para esa clase.
+## 2. Polimorfismo
 
-Con ello lo que conseguimos es permitir que llamando “al mismo método” se realicen acciones diferentes.
+*Polimorfismo* significa "muchas formas": distintas clases responden de manera diferente ante la misma operación o contrato.
 
-La diferencia central es que virtual + override habilita el polimorfismo en tiempo de ejecución (se ejecuta la versión del objeto real), mientras que new oculta el miembro de la clase base (se ejecuta según el tipo de la variable o referencia).
+### 2.1 Polimorfismo dinámico: `virtual` / `override` / `abstract`
 
-1. virtual y override (Polimorfismo real)
+El método que se ejecuta se decide **en tiempo de ejecución**, según el **tipo real del objeto**.
 
-• virtual se coloca en la clase base para permitir que las clases derivadas redefinan el miembro (método, propiedad, indexador o evento).
-• override se coloca en la clase derivada para reemplazar la implementación base.
-• Enlace: Se resuelve según el tipo real del objeto en tiempo de ejecución. Si tienes una referencia de tipo Base apuntando a una instancia de Derivada, se invoca el método override de Derivada.
+| Palabra clave | Dónde se usa | Qué hace |
+|---|---|---|
+| `virtual` | Clase base | Permite que las derivadas redefinan el miembro |
+| `override` | Clase derivada | Reemplaza la implementación de la base |
+| `abstract` | Clase base abstracta | Obliga a las derivadas concretas a implementarlo |
 
-2. new (Ocultamiento de miembros)
+```csharp
+public abstract class Vehiculo
+{
+    public abstract void Acelerar();
+}
 
-• new crea un miembro independiente en la clase derivada con el mismo nombre, ocultando el de la clase base (funcione o no como virtual).
-• Enlace: Se resuelve según el tipo declarado de la variable/referencia en tiempo de compilación. Si usas una variable de tipo Base que contiene una instancia de Derivada, se ejecutará el método de Base, no el marcado con new en Derivada.
+public class Coche : Vehiculo
+{
+    public override void Acelerar() => Console.WriteLine("Acelerando automóvil...");
+}
 
-# Encapsulamiento en programacion orientada a objetos
+Vehiculo v = new Coche(...);
+v.Acelerar(); // "Acelerando automóvil..." (versión de Coche)
+```
 
-Decimos que el encapsulamiento en la programación orientada a objetos es cuando limitamos el acceso o damos un acceso restringido de una propiedad a los elementos que necesita un miembro y no a ninguno más. 
+### 2.2 Ocultamiento de miembros: `new`
 
-El elemento más común de encapsulamiento son las clases, donde encapsulamos y englobamos tanto métodos como propiedades. 
+`new` crea en la clase derivada un miembro **independiente** con el mismo nombre, que **oculta** el de la base. Se resuelve **en tiempo de compilación**, según el **tipo declarado de la variable**.
 
-Otro ejemplo muy común de encapsulamiento son los getters y setters de las propiedades dentro de una clase. Por defecto nos dan el valor “normal” pero podemos modificarlos para que cambie.
+```csharp
+public class Base     { public void Saludar() => Console.WriteLine("Base"); }
+public class Derivada : Base { public new void Saludar() => Console.WriteLine("Derivada"); }
 
-# 1.1 – Modificadores de acceso
+Base b = new Derivada();
+b.Saludar();               // "Base"
+((Derivada)b).Saludar();   // "Derivada"
+```
 
- 
-Como hemos podido comprobar, el encapsulamiento va ligado a los modificadores de acceso, los cuales están explicados en el propio post destinado a los modificadores de acceso.(link)
+### 2.3 Resumen: `override` vs `new`
 
-Conviene bien recordarlos de todas maneras.
+| | `virtual` + `override` | `new` |
+|---|---|---|
+| Tipo de polimorfismo | Real (dinámico) | Ocultamiento (estático) |
+| Se resuelve por | Tipo real del objeto | Tipo de la variable |
+| Momento | Ejecución | Compilación |
 
-Public acceso total
-Private, acceso únicamente desde la clase o struct que los contiene
-Internal, acceso desde el mismo Proyecto
-Protected desde la misma clase o desde las clases que heredan
-Protected internal, combina protected e internal y nos permite acceder desde el mismo Proyecto o de clases que la derivan.
-Private protected, que permite acceder desde la clase actual o de la que derivan de ella.
+---
 
+## 3. Encapsulamiento
 
-2 - Abstracción en programación orientada a objetos
-Nota: no confundir con abstracción en C# (post en el futuro).
+Encapsular es **limitar el acceso** a los miembros de una clase, dejando visible solo lo necesario.
 
-La abstracción es un concepto muy similar al de la encapsulación, con la diferencia principal de que la abstracción nos permite representar el mundo real de una forma mas sencilla. Podríamos definirlo también como la forma de identificar funcionalidades necesarias sin entrar en detalle de lo que estamos haciendo. 
+- Las clases son la forma más básica de encapsulamiento: agrupan datos y comportamiento.
+- Las propiedades con `get` / `set` permiten controlar cómo se lee y se modifica un valor (validaciones, `private set`, `init`...).
 
-El ejemplo mas claro es cuando frenamos en el coche, para nosotros, el usuario, es únicamente pisar el freno, pero por detrás el coche realiza una gran cantidad de acciones. También imaginad que en todos los coches el conductor frena de la misma manera, independientemente de si los frenos son de disco o de tambor. Mientras que el coche realiza diferentes acciones.
+### 3.1 Modificadores de acceso
 
-Pisar el freno sería el nivel de abstracción. 
- 
+| Modificador | Accesible desde |
+|---|---|
+| `public` | Cualquier lugar |
+| `private` | Solo la clase o struct que lo contiene |
+| `protected` | La propia clase y sus derivadas |
+| `internal` | El mismo ensamblado (proyecto) |
+| `protected internal` | El mismo ensamblado **o** clases derivadas |
+| `private protected` | La propia clase y sus derivadas, **solo dentro del mismo ensamblado** |
 
-3 – Diferencias entre encapsulamiento y abstracción 
-Abstraccion	Encapsulamiento
-Búsca la solución en el diseño	Búsca la solución en la implementación
-Únicamente información relevante	Ocultación de código para protegerlo
-Centrado en la ejecución	Centrado en ejecución
+---
 
+## 4. Abstracción
 
-1 - Qué es una interfaz en programación orientada a objetos
-Una interfaz es un contrato entre dos entidades, esto quiere decir que una interfaz provee un servicio a una clase consumidora. Por ende, la interfaz solo nos muestra la declaración de los métodos que esta posee, no su implementación, permitiendo así su encapsulamiento.
+> No confundir con la palabra clave `abstract` de C#.
 
-Aunque esta regla de utilizar únicamente la cabecera del método en la interfaz puede verse afectada en C#8, como ya vimos en el avance, ya que va a permitir añadir cuerpo en la declaración en las interfaces, pero por ahora, no se puede
+La abstracción consiste en **representar el mundo real de forma simplificada**, mostrando solo lo relevante y ocultando los detalles.
 
-Una interfaz se define utilizando la palabra reservada “interfaz”. Y por norma general, indicamos en el nombre que es una interfaz haciendo empezar el nombre de la misma por la letra I mayúscula. 
+**Ejemplo:** para frenar, el conductor solo pisa el freno. Por detrás el coche hace muchas acciones distintas (frenos de disco o de tambor), pero el conductor frena siempre igual. *Pisar el freno* es el nivel de abstracción.
+
+### 4.1 Abstracción vs encapsulamiento
+
+| Abstracción | Encapsulamiento |
+|---|---|
+| Resuelve el problema en el **diseño** | Resuelve el problema en la **implementación** |
+| Muestra solo la información relevante | Oculta los datos y el código para protegerlos |
+| Se centra en **qué** hace el objeto | Se centra en **cómo** lo hace |
+
+---
+
+## 5. Interfaces
+
+Una **interfaz** (`interface`) es un **contrato**: define qué miembros debe tener una clase o struct, sin imponer cómo funcionan por dentro. Por convención su nombre empieza por `I` (`IInspeccionable`, `IEvaluable`).
+
+### 5.1 Características
+
+- No se pueden instanciar directamente.
+- Una clase puede implementar **varias** interfaces (a diferencia de la herencia de clases).
+- Una interfaz puede heredar de una o varias interfaces.
+- Favorecen el polimorfismo y reducen el acoplamiento.
+- Sus miembros sin implementación son públicos y abstractos por defecto.
+
+### 5.2 Miembros que puede declarar
+
+```csharp
+public interface IEjemplo
+{
+    void Procesar();                          // Método
+    int Id { get; }                           // Propiedad
+    string this[int indice] { get; set; }     // Indexador
+    event EventHandler? OperacionFinalizada;  // Evento
+}
+```
+
+- **Métodos:** comportamientos comunes sin depender de los detalles internos.
+- **Propiedades:** datos que se deben exponer. La implementación puede añadir accesores (p. ej. `private set` si la interfaz solo pide `get`).
+- **Indexadores:** acceso por índice, como en un arreglo.
+- **Eventos:** notificaciones desacopladas entre componentes.
+
+### 5.3 Implementación
+
+Una clase implementa una interfaz con `:` y debe implementar todos sus miembros (mientras tanto se pueden dejar con `throw new NotImplementedException()`).
+
+```csharp
+public class Servicio : IProcesable, INotificable
+{
+    public event EventHandler? OperacionFinalizada;
+
+    public void Procesar()
+    {
+        Console.WriteLine("Procesando...");
+        OperacionFinalizada?.Invoke(this, EventArgs.Empty);
+    }
+}
+```
+
+### 5.4 Implementación explícita
+
+Útil cuando dos interfaces tienen miembros con el mismo nombre y necesitan comportamientos distintos.
+
+```csharp
+public class Document : IImprimible, IExportable
+{
+    void IImprimible.Ejecutar() => Console.WriteLine("Imprimiendo documento...");
+    void IExportable.Ejecutar() => Console.WriteLine("Exportando documento...");
+}
+
+Document documento = new();
+((IImprimible)documento).Ejecutar();
+((IExportable)documento).Ejecutar();
+```
+
+### 5.5 Herencia de interfaces
+
+```csharp
+public interface IUsuarioSeguro : IAutenticable, IAutorizable
+{
+    void CerrarSesion();
+}
+```
+
+Quien implemente `IUsuarioSeguro` debe implementar sus miembros y los heredados.
+
+### 5.6 Implementaciones predeterminadas (C# 8+)
+
+Desde C# 8 una interfaz puede incluir cuerpo en algunos miembros:
+
+```csharp
+public interface ILogger
+{
+    void Registrar(string mensaje) => Console.WriteLine(mensaje);
+}
+```
+
+Úsalas con criterio para no crear interfaces con demasiadas responsabilidades.
+
+### 5.7 Ventajas y relación con SOLID
+
+- **Desacoplamiento, extensibilidad y testabilidad** (fácil sustituir dependencias por *mocks*).
+- **SRP:** contratos con una responsabilidad concreta.
+- **OCP:** extender con nuevas implementaciones sin tocar a los consumidores.
+- **ISP:** interfaces pequeñas y específicas.
+- **DIP:** depender de abstracciones, no de implementaciones.
+
+### 5.8 Buenas prácticas
+
+- Una interfaz representa una **capacidad**, no necesariamente una entidad del dominio.
+- No crees una interfaz por cada clase si no hay una necesidad real de abstracción.
+- No uses interfaces para reutilizar código: para eso están la herencia y la composición.
+
+---
+
+## 6. Modificador `sealed`
+
+`sealed` pone límites a la herencia y protege comportamientos concretos.
+
+### 6.1 Clases selladas
+
+Una clase `sealed` **no puede tener clases derivadas**. Sí puede instanciarse, heredar de otra clase e implementar interfaces:
+
+```csharp
+public sealed class Coche : Vehiculo, IInspeccionable { ... }
+
+public class Deportivo : Coche { } // ❌ Error: no se puede heredar de una clase sellada
+```
+
+Como implementa interfaces, una clase sellada **sigue participando en el polimorfismo** basado en interfaces.
+
+### 6.2 `sealed override` en métodos y propiedades
+
+Sobrescribe un miembro y **bloquea futuras sobrescrituras** en las clases que deriven de ella.
+
+```csharp
+public class Coche : Vehiculo
+{
+    public sealed override void Acelerar() => Console.WriteLine("Acelerando automóvil...");
+}
+
+public class Deportivo : Coche
+{
+    public override void Acelerar() { } // ❌ Error: Acelerar está sellado
+}
+```
+
+Funciona igual con propiedades virtuales. El miembro **sigue siendo polimórfico** respecto a `Vehiculo`: una variable `Vehiculo` que apunta a un `Coche` ejecuta la versión de `Coche`.
+
+### 6.3 `sealed` no es inmutabilidad
+
+| Mecanismo | Qué controla |
+|---|---|
+| `sealed` | La herencia |
+| `readonly` | La reasignación de campos |
+| `init` | Que una propiedad solo se asigne al inicializar |
+
+Una clase sellada puede ser totalmente mutable. La inmutabilidad requiere controlar todas las formas de modificar el estado.

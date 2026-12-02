@@ -1,3 +1,5 @@
+namespace AutoShop.Store;
+
 public interface IEvaluable
 {
    bool EstaAprobado { get; set;}

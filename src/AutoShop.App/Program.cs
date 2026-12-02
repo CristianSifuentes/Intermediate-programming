@@ -64,3 +64,11 @@ foreach (IInspeccionable elemento in inspeccionables)
 Document documento = new Document();
 ((IImprimible)documento).Ejecutar();
 ((IExportable)documento).Ejecutar();
+
+Coche coche2 = new Coche();
+coche2.Marca = "Audi";
+coche2.Modelo = "A4";
+coche2.Traccion = "Delantera";
+
+Console.WriteLine($"\nCoche 2: {coche2.Marca} {coche2.Modelo}, Tracción: {coche2.Traccion}");
+
