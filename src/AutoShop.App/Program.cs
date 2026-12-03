@@ -158,3 +158,13 @@ foreach (Vehiculo v in flota)
 {
     Console.WriteLine(v.MostrarInformacion());   // método concreto de la base que llama a miembros abstractos
 }
+
+// Paso 2 (abstract): Pieza es abstracta e implementa IPieza; cada figura sobrescribe Area y Perimetro
+Console.WriteLine("\n--- Pieza abstracta ---");
+List<Pieza> piezas = new() { new Cuadrado(3m), new Rectangulo(4m, 2.5m) };
+foreach (Pieza p in piezas)
+{
+    Console.WriteLine(p.Describir());   // código común de la clase abstracta
+}
+// ((Cuadrado)piezas[0]).Lado = -5;     // ❌ CS0200: Lado es de solo lectura
+// new Cuadrado(-5m);                    // compila, pero lanza ArgumentOutOfRangeException

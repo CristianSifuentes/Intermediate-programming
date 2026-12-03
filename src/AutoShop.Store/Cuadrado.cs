@@ -1,25 +1,20 @@
 namespace AutoShop.Store;
 
-public class Cuadrado : IPieza
+public sealed class Cuadrado : Pieza
 {
-    public decimal Lado { get; set; }
+    // Solo get: el lado se fija en el constructor y no se puede cambiar después.
+    // Antes tenía set público y cuadrado.Lado = -5 se saltaba la validación.
+    public decimal Lado { get; }
 
     public Cuadrado(decimal lado)
     {
-        if (lado <= 0)
-        {
-            throw new ArgumentException("El lado del cuadrado debe ser mayor que cero.");
-        }
-        Lado = lado;
+        Lado = ValidarMedida(lado, nameof(lado));
     }
 
-    public decimal Area()
-    {
-        return Lado * Lado;
-    }
+    public override string Nombre => "Cuadrado";
 
-    public decimal Perimetro()
-    {
-        return 4 * Lado;
-    }
+    // override: en una clase abstracta se SOBRESCRIBE; en una interfaz solo se implementa.
+    public override decimal Area() => Lado * Lado;
+
+    public override decimal Perimetro() => 4 * Lado;
 }
