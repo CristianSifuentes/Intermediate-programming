@@ -132,3 +132,18 @@ test.Revisar(moto);    // "Revisando moto": la variable es Moto
 // Para ver CS0121: añade Revisar(string texto) en Test.cs y descomenta:
 // test.Revisar(null!);            // ❌ CS0121: ambigua entre Revisar(Moto) y Revisar(string)
 test.Revisar((string?)null);    // ✅ el cast resuelve la ambigüedad
+
+// Clase abstracta: VehiculoMotorizado define el contrato y el estado común; Camion lo completa
+Console.WriteLine("\n--- Clase abstracta: VehiculoMotorizado ---");
+// VehiculoMotorizado vm = new VehiculoMotorizado(...);   // ❌ CS0144: no se puede crear una instancia de una clase abstracta
+
+Camion camion = new("Volvo", "FH16", 120m, 750m, "Diésel", 18000m, 3);
+camion.Arrancar();                 // implementación obligatoria del método abstracto
+camion.Cargar(12000m);
+camion.Acelerar();                 // override: decide según la carga
+camion.Inspeccionar();
+
+// Polimorfismo con la base abstracta: la variable es abstracta, el objeto es concreto
+VehiculoMotorizado motorizado = camion;
+motorizado.Apagar();               // método concreto heredado de la clase abstracta
+Console.WriteLine($"Motor encendido: {motorizado.MotorEncendido}");
