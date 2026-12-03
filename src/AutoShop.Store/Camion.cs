@@ -33,6 +33,11 @@ public class Camion : VehiculoMotorizado, IInspeccionable
         NumeroEjes = numeroEjes;
     }
 
+    public override string Tipo => "Camión";
+
+    protected override string DetalleEspecifico() =>
+        $"{NumeroEjes} ejes, {PotenciaMotor} hp, carga {CargaActual}/{CapacidadCarga} kg";
+
     // Obligatorio: si se omite, el compilador da CS0534 (no implementa el miembro abstracto).
     public override void Arrancar()
     {

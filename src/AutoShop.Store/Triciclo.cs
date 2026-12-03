@@ -20,6 +20,10 @@ public class Triciclo : Mixto, IInspeccionable
         NumeroRuedas = 3;
     }
 
+    public override string Tipo => "Triciclo";
+
+    protected override string DetalleEspecifico() => $"{TipoCombustible}, manillar {TipoManillar}";
+
     public override void Acelerar()
     {
         Console.WriteLine("Acelerando triciclo...");

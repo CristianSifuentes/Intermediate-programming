@@ -24,6 +24,10 @@ public sealed class Coche : Vehiculo, IInspeccionable
         Traccion = traccion;
     }
 
+    public override string Tipo => "Coche";
+
+    protected override string DetalleEspecifico() => $"tracción {Traccion}";
+
     public override void Acelerar()
     {
         Console.WriteLine("Acelerando automóvil...");

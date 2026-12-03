@@ -23,6 +23,10 @@ public class Moto : Vehiculo, IInspeccionable, IEvaluable
 
     
 
+    public override string Tipo => "Moto";
+
+    protected override string DetalleEspecifico() => $"{Cilindrada} cc";
+
     public override void Acelerar()
     {
         Console.WriteLine("Acelerando motocicleta...");

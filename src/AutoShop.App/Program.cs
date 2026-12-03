@@ -147,3 +147,14 @@ camion.Inspeccionar();
 VehiculoMotorizado motorizado = camion;
 motorizado.Apagar();               // método concreto heredado de la clase abstracta
 Console.WriteLine($"Motor encendido: {motorizado.MotorEncendido}");
+
+// Paso 1 (abstract): Vehiculo es abstracta; Tipo y DetalleEspecifico los aporta cada derivada
+Console.WriteLine("\n--- Vehiculo abstracta: MostrarInformacion ---");
+// Vehiculo generico = new Vehiculo();   // ❌ CS0144: Vehiculo es abstracta
+// Mixto mixto = new Mixto(...);         // ❌ CS0144: Mixto también es abstracta
+
+List<Vehiculo> flota = new() { moto, coche, triciclo, camion };
+foreach (Vehiculo v in flota)
+{
+    Console.WriteLine(v.MostrarInformacion());   // método concreto de la base que llama a miembros abstractos
+}
