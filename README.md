@@ -2,7 +2,24 @@
 
 Módulo de programación intermedia centrado en la **Programación Orientada a Objetos (POO)** con C#: qué es cada concepto, cómo se escribe y cuándo conviene usarlo.
 
-Los ejemplos se apoyan en el proyecto `AutoShop` (clases `Vehiculo`, `Coche`, `Moto`, `Document`, interfaces `IInspeccionable`, `IEvaluable`, etc.).
+Los ejemplos se apoyan en el proyecto `AutoShop` (clases `Vehiculo`, `VehiculoMotorizado`, `Coche`, `Moto`, `Camion`, `Pieza`, `Document`, interfaces `IInspeccionable`, `IEvaluable`, etc.).
+
+## Cómo ejecutarlo
+
+```bash
+dotnet build
+dotnet run --project src/AutoShop.App
+```
+
+`Program.cs` muestra cada concepto en orden y termina con **laboratorios de errores**: bloques comentados que, al descomentarlos uno a uno, producen un error de compilación concreto (CS0144, CS0712, CS1106…). Descomenta un caso, ejecuta `dotnet build`, lee el error y vuelve a comentarlo.
+
+| Carpeta | Contenido |
+|---|---|
+| [src/AutoShop.Store/](src/AutoShop.Store/) | Biblioteca de clases: jerarquía de vehículos, piezas, interfaces y utilidades |
+| [src/AutoShop.Store/Interfaces/](src/AutoShop.Store/Interfaces/) | Contratos (`IInspeccionable`, `IPieza`…) |
+| [src/AutoShop.Store/Extensions/](src/AutoShop.Store/Extensions/) | Métodos y propiedades de extensión |
+| [src/AutoShop.App/](src/AutoShop.App/) | Aplicación de consola con las demostraciones y los laboratorios |
+| [docs/](docs/) | Guías en PDF (ver [Documentación](#documentación)) |
 
 ## Contenido
 
@@ -12,6 +29,11 @@ Los ejemplos se apoyan en el proyecto `AutoShop` (clases `Vehiculo`, `Coche`, `M
 4. [Abstracción](#4-abstracción)
 5. [Interfaces](#5-interfaces)
 6. [Modificador `sealed`](#6-modificador-sealed)
+7. [Sobrecarga de métodos](#7-sobrecarga-de-métodos)
+8. [Clases abstractas](#8-clases-abstractas)
+9. [`static`](#9-static)
+10. [Métodos de extensión](#10-métodos-de-extensión)
+11. [Documentación](#documentación)
 
 ---
 
@@ -73,11 +95,13 @@ El método que se ejecuta se decide **en tiempo de ejecución**, según el **tip
 ```csharp
 public abstract class Vehiculo
 {
-    public abstract void Acelerar();
+    public abstract string Tipo { get; }                                  // obligatorio en cada derivada
+    public virtual void Acelerar() => Console.WriteLine("Acelerando vehículo...");   // opcional
 }
 
-public class Coche : Vehiculo
+public sealed class Coche : VehiculoMotorizado
 {
+    public override string Tipo => "Coche";
     public override void Acelerar() => Console.WriteLine("Acelerando automóvil...");
 }
 
@@ -252,35 +276,40 @@ Todas viven en [src/AutoShop.Store/Interfaces/](src/AutoShop.Store/Interfaces/),
 
 | Interfaz | Miembros | Concepto que ilustra | Implementada por |
 |---|---|---|---|
-| `IInspeccionable` | `void Inspeccionar()` | Contrato de comportamiento + polimorfismo por interfaz | `Coche`, `Moto`, `Triciclo` |
+| `IInspeccionable` | `void Inspeccionar()` | Contrato de comportamiento + polimorfismo por interfaz | `VehiculoMotorizado` (abstracta: deja `Inspeccionar` abstracto); lo heredan `Coche`, `Moto`, `Triciclo`, `Camion` |
 | `IEvaluable` | `bool EstaAprobado { get; }`<br>`DateTime FechaEvaluacion { get; }`<br>`string Observaciones { get; }`<br>`void Evaluar(bool aprobado, string observaciones)` | Propiedades de solo lectura en el contrato; la implementación añade `private set` y el estado solo cambia vía `Evaluar` | `Moto` |
 | `IImprimible` | `void Ejecutar()` | Implementación explícita | `Document` |
 | `IExportable` | `void Ejecutar()` | Implementación explícita (mismo nombre y firma que `IImprimible`) | `Document` |
-| `IPieza` | `decimal Area()`<br>`decimal Perimetro()` | Interfaz como capacidad ajena a la jerarquía `Vehiculo` | `Cuadrado` |
+| `IPieza` | `decimal Area()`<br>`decimal Perimetro()` | Interfaz como capacidad ajena a la jerarquía `Vehiculo` | `Pieza` (abstracta); la heredan `Cuadrado`, `Rectangulo` |
 | `IRegistroInspeccion` | `string this[int index] { get; set; }`<br>`int TotalObservaciones { get; }` | Indexadores en interfaces | `RegistroInspeccion` |
 
 #### Mapa de implementaciones
 
 ```text
-Vehiculo
-├── Coche (sealed)  : IInspeccionable
-├── Moto            : IInspeccionable, IEvaluable
-└── Mixto
-    └── Triciclo    : IInspeccionable
+Vehiculo (abstract)
+└── VehiculoMotorizado (abstract) : IInspeccionable
+    ├── Coche (sealed)
+    ├── Moto                      : IEvaluable
+    ├── Triciclo
+    └── Camion                    (Arrancar es sealed override)
+
+Pieza (abstract)    : IPieza
+├── Cuadrado (sealed)
+└── Rectangulo (sealed)
 
 Document            : IImprimible, IExportable   (implementación explícita)
-Cuadrado            : IPieza
 RegistroInspeccion  : IRegistroInspeccion
 ```
 
 #### Uso en `Program.cs`
 
-- `List<IInspeccionable>` agrupa `Moto`, `Coche` y `Triciclo` (clases distintas, incluso en distintos niveles de la jerarquía) y llama a `Inspeccionar()` sin conocer el tipo concreto.
+- `List<IInspeccionable>` agrupa `Moto`, `Coche` y `Triciclo` (clases distintas) y llama a `Inspeccionar()` sin conocer el tipo concreto.
 - `Document` solo expone `Ejecutar()` mediante un *cast* a la interfaz: `((IImprimible)documento).Ejecutar()` / `((IExportable)documento).Ejecutar()`. Sin el *cast*, `documento.Ejecutar()` no compila.
-- `Mixto` no implementa `IInspeccionable`, pero su derivada `Triciclo` sí: una interfaz puede añadirse en cualquier nivel de la herencia.
+- `VehiculoMotorizado` implementa `IInspeccionable` pero deja `Inspeccionar()` como `abstract`: la clase abstracta acepta el contrato y traslada la obligación a sus derivadas.
 - `moto.Evaluar(...)` asigna aprobación, observaciones y `FechaEvaluacion` de una sola vez.
 - `RegistroInspeccion` se recorre con el indexador (`registro[i]`) hasta `TotalObservaciones`.
 - `IPieza pieza = new Cuadrado(5m)` calcula área y perímetro a través del contrato.
+- `Moto` implementa además `IEvaluable`: una interfaz puede añadirse en cualquier nivel de la herencia.
 
 #### Notas de diseño
 
@@ -300,7 +329,7 @@ Una clase `sealed` **no puede tener clases derivadas**. Sí puede instanciarse, 
 ```csharp
 public sealed class Coche : Vehiculo, IInspeccionable { ... }
 
-public class Deportivo : Coche { } // ❌ Error: no se puede heredar de una clase sellada
+public class Deportivo : Coche { } // ❌ CS0509: no se puede heredar de una clase sellada
 ```
 
 Como implementa interfaces, una clase sellada **sigue participando en el polimorfismo** basado en interfaces.
@@ -310,14 +339,14 @@ Como implementa interfaces, una clase sellada **sigue participando en el polimor
 Sobrescribe un miembro y **bloquea futuras sobrescrituras** en las clases que deriven de ella.
 
 ```csharp
-public class Coche : Vehiculo
+public class Camion : VehiculoMotorizado
 {
-    public sealed override void Acelerar() => Console.WriteLine("Acelerando automóvil...");
+    public sealed override void Arrancar() { ... }
 }
 
-public class Deportivo : Coche
+public class CamionArticulado : Camion
 {
-    public override void Acelerar() { } // ❌ Error: Acelerar está sellado
+    public override void Arrancar() { } // ❌ CS0239: Arrancar está sellado
 }
 ```
 
@@ -332,3 +361,169 @@ Funciona igual con propiedades virtuales. El miembro **sigue siendo polimórfico
 | `init` | Que una propiedad solo se asigne al inicializar |
 
 Una clase sellada puede ser totalmente mutable. La inmutabilidad requiere controlar todas las formas de modificar el estado.
+
+---
+
+## 7. Sobrecarga de métodos
+
+Varios métodos con el **mismo nombre** y **distintos parámetros** (número, tipo u orden). El tipo de retorno no cuenta. A diferencia de `override`, la sobrecarga se resuelve **en compilación**, según el **tipo declarado** de los argumentos.
+
+```csharp
+public class Test
+{
+    public void Revisar(Vehiculo vehiculo) { ... }
+    public void Revisar(Moto moto) { ... }
+    public void Revisar(string? texto) { ... }
+}
+
+Vehiculo v = moto;
+test.Revisar(v);                 // Revisar(Vehiculo): decide el tipo de la VARIABLE, no del objeto
+test.Revisar(moto);              // Revisar(Moto)
+test.Revisar(null!);             // ❌ CS0121: ambigua entre Revisar(Moto) y Revisar(string)
+test.Revisar((string?)null);     // ✅ el cast elige la sobrecarga
+```
+
+En el proyecto:
+
+| Dónde | Qué muestra |
+|---|---|
+| `Vehiculo.Acelerar()` / `Acelerar(decimal)` | Sobrecarga junto a sobrescritura: `Acelerar()` es virtual, `Acelerar(decimal)` no |
+| `Moto.Evaluar(bool)` / `Evaluar(bool, string)` | Una sobrecarga que la interfaz `IEvaluable` no conoce (`e.Evaluar(true)` da CS7036) |
+| `RegistroInspeccion.Agregar(params string[])` | `params`: cada llamada crea un arreglo |
+| `Calculadora.Suma(int, int)` / `Suma(string, string)` | Sobrecarga en una clase estática |
+
+---
+
+## 8. Clases abstractas
+
+Una clase `abstract` representa un **concepto incompleto**: no se puede instanciar (CS0144), pero sí tener estado, constructores (normalmente `protected`) y código. Sus miembros `abstract` no tienen cuerpo y **toda derivada concreta debe implementarlos** (CS0534).
+
+| | Clase abstracta | Interfaz |
+|---|---|---|
+| Estado (campos) y constructores | Sí | No |
+| Herencia | Solo una | Varias |
+| Cuándo | Relación "es un" con código común | Capacidad que comparten tipos no relacionados |
+
+En el proyecto:
+
+- **`Vehiculo`**: `abstract string Tipo` y `protected abstract string DetalleEspecifico()`. `MostrarInformacion()` es un **método plantilla**: el formato vive en la base y el detalle lo aporta cada derivada.
+- **`VehiculoMotorizado`**: añade potencia, combustible y motor; `abstract void Arrancar()` y un `Apagar()` concreto que todos heredan.
+- **`Pieza`**: implementa `IPieza` dejando `Area()` y `Perimetro()` abstractos, y aporta `Describir()` y la validación común.
+
+| Regla | Error |
+|---|---|
+| `new Vehiculo()` | CS0144 |
+| Derivada concreta sin implementar un `abstract` | CS0534 |
+| `override` que cambia el acceso (`protected` → `public`) | CS0507 |
+| `abstract sealed class` | CS0418 |
+| Miembro `abstract` en una clase no abstracta | CS0513 |
+| Miembro `abstract` con cuerpo | CS0500 |
+
+---
+
+## 9. `static`
+
+Un miembro `static` pertenece a la **clase**, no a cada objeto: hay una sola copia y se usa con el nombre de la clase. Una **clase estática** no se puede instanciar ni heredar (en IL es `abstract sealed`) y todos sus miembros deben ser estáticos.
+
+**Cuándo usarlo:** si un método no usa nada del objeto (ni campos, ni `this`), es candidato a `static`.
+
+```csharp
+public static class Calculadora
+{
+    public static int Suma(int a, int b) => a + b;
+    public static decimal KmhAMph(decimal kmh) => Math.Round(kmh / KmPorMilla, 1);
+}
+
+int total = Calculadora.Suma(1, 2);   // sin new
+```
+
+En el proyecto:
+
+| Dónde | Qué muestra |
+|---|---|
+| `Calculadora` | Clase estática. `Suma` estaba en `Coche` como método de instancia, pero no usaba nada del coche |
+| `Validar.MayorQueCero` | La "clase Util" bien hecha: una regla repetida en `VehiculoMotorizado`, `Camion` y `Pieza`, ahora en un solo sitio |
+| `Vehiculo.TotalCreados` / `Vehiculo.Resumen()` | Campo y método estáticos en una clase **no** estática: un contador compartido por todos los vehículos |
+| `Pieza.ValidarMedida` | `protected static`: utilidad solo para las derivadas |
+
+| Regla | Error |
+|---|---|
+| `new Calculadora()` | CS0712 |
+| Variable de tipo estático | CS0723 |
+| Miembro de instancia en una clase estática | CS0708 |
+| Constructor de instancia en una clase estática | CS0710 |
+| Heredar de una clase estática | CS0709 |
+| Usar un miembro de instancia desde uno estático | CS0120 |
+| Llamar a un miembro estático a través de un objeto | CS0176 |
+
+> Una clase estática **sí** puede tener un **constructor estático** (`static Conversor() { ... }`), que se ejecuta una sola vez antes del primer uso.
+
+---
+
+## 10. Métodos de extensión
+
+Permiten **añadir métodos a un tipo sin modificarlo ni heredar de él**. Son métodos estáticos, en una clase estática no genérica, cuyo primer parámetro lleva `this`. Para el compilador, `"ducati".PrimeraMayuscula()` es exactamente `StringExtensions.PrimeraMayuscula("ducati")`.
+
+```csharp
+public static class StringExtensions
+{
+    public static string PrimeraMayuscula(this string texto) =>
+        string.IsNullOrEmpty(texto) ? texto : char.ToUpper(texto[0]) + texto[1..];
+}
+```
+
+Desde C# 14 existen los **bloques `extension`**, que además permiten **propiedades**:
+
+```csharp
+public static class CamionExtensions
+{
+    extension(Camion camion)
+    {
+        public decimal PorcentajeCarga => Math.Round(camion.CargaActual / camion.CapacidadCarga * 100, 1);
+        public bool EstaLleno => camion.CargaActual == camion.CapacidadCarga;
+    }
+}
+```
+
+En el proyecto ([src/AutoShop.Store/Extensions/](src/AutoShop.Store/Extensions/), namespace `AutoShop.Store.Extensions`):
+
+| Extensión | Extiende | Idea |
+|---|---|---|
+| `PrimeraMayuscula()` | `string` | Un tipo que no es nuestro |
+| `VelocidadMaximaMph()`, `EsDeportivo()` | `Vehiculo` | Nuestra jerarquía, sin tocarla (reutiliza `Calculadora`) |
+| `MasRapido()` | `IEnumerable<Vehiculo>` | Así funciona LINQ |
+| `InspeccionarTodos()` | `IEnumerable<IInspeccionable>` | Extender una interfaz |
+| `PorcentajeCarga`, `EstaLleno` | `Camion` | Propiedades de extensión (C# 14) |
+
+Reglas y sorpresas:
+
+| Caso | Resultado |
+|---|---|
+| Clase no estática o genérica | CS1106 |
+| `this` fuera del primer parámetro | CS1100 |
+| Clase de extensiones anidada | CS1109 |
+| Falta el `using` del namespace | CS1061 |
+| Acceder a miembros `private` | CS0122: una extensión solo ve lo público |
+| Mismo nombre que un método de instancia | Compila, pero **gana el de instancia** |
+| Llamada sobre `null` | No lanza excepción por sí misma: es una llamada estática |
+
+---
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/guia-poo-autoshop.pdf](docs/guia-poo-autoshop.pdf) | Guía general: cada concepto de POO señalado en el archivo y la línea del proyecto donde se aplica |
+| [docs/bajo-nivel/](docs/bajo-nivel/) | Siete guías a bajo nivel (IL, metadatos, distribución en memoria y código ARM64 del JIT), obtenidas compilando este proyecto |
+| [docs/sealed-herencia-propiedades-polimorfismo.pdf](docs/sealed-herencia-propiedades-polimorfismo.pdf) | Primera versión: `sealed`, herencia y polimorfismo |
+| [docs/sobrecarga-de-metodos.pdf](docs/sobrecarga-de-metodos.pdf) | Primera versión: sobrecarga de métodos |
+
+Guías de bajo nivel:
+
+1. [El objeto por dentro (herencia)](docs/bajo-nivel/01-herencia.pdf)
+2. [Cómo se despacha una llamada (polimorfismo)](docs/bajo-nivel/02-polimorfismo.pdf)
+3. [Propiedades y accesibilidad (encapsulamiento)](docs/bajo-nivel/03-encapsulamiento.pdf)
+4. [Contratos en los metadatos (interfaces)](docs/bajo-nivel/04-interfaces.pdf)
+5. [Cerrar la jerarquía (`sealed`)](docs/bajo-nivel/05-sealed.pdf)
+6. [Una decisión al compilar (sobrecarga)](docs/bajo-nivel/06-sobrecarga.pdf)
+7. [Ranuras sin código (clases abstractas)](docs/bajo-nivel/07-clases-abstractas.pdf)
