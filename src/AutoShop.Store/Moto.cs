@@ -21,6 +21,8 @@ public class Moto : Vehiculo, IInspeccionable, IEvaluable
         Cilindrada = cilindrada;
     }
 
+    
+
     public override void Acelerar()
     {
         Console.WriteLine("Acelerando motocicleta...");
@@ -38,6 +40,17 @@ public class Moto : Vehiculo, IInspeccionable, IEvaluable
         EstaAprobado = aprobado;
         Observaciones = observaciones;
         FechaEvaluacion = DateTime.Now;
+    }
+    
+    // Paso 3: encadenar sobrecargas; qué entra en la interfaz
+    public void Evaluar(bool aprobado){
+
+        Evaluar(aprobado, "Evaluación realizada");
+
+    }
+    public void Evaluar(IRegistroInspeccion registro)
+    {
+       Evaluar(true, "Evaluación realizada");
     }
 
 
