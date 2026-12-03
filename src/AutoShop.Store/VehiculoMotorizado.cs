@@ -4,7 +4,10 @@ namespace AutoShop.Store;
 // - No se puede instanciar: new VehiculoMotorizado(...) da CS0144.
 // - Puede tener estado, constructores y métodos con código (como una clase normal).
 // - Puede declarar métodos abstractos: sin cuerpo, cada derivada está obligada a implementarlos.
-public abstract class VehiculoMotorizado : Vehiculo
+//
+// Clase abstracta que implementa una interfaz: acepta el contrato IInspeccionable,
+// pero deja Inspeccionar() abstracto para que cada vehículo lo implemente.
+public abstract class VehiculoMotorizado : Vehiculo, IInspeccionable
 {
     public decimal PotenciaMotor { get; }          // caballos de fuerza (hp)
     public string TipoCombustible { get; }
@@ -33,6 +36,10 @@ public abstract class VehiculoMotorizado : Vehiculo
 
     // Método abstracto: la base dice QUÉ hay que hacer; cada vehículo decide CÓMO.
     public abstract void Arrancar();
+
+    // Viene de IInspeccionable. Al ser abstract, la obligación pasa a las derivadas,
+    // que lo implementan con override (ya no necesitan declarar la interfaz).
+    public abstract void Inspeccionar();
 
     // Método concreto: todas las derivadas lo heredan tal cual.
     public void Apagar()

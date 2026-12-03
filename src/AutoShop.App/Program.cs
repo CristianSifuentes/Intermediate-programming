@@ -1,4 +1,4 @@
-﻿using AutoShop.Store;
+using AutoShop.Store;
 
 // Crear vehículos
 Moto moto = new(
@@ -6,6 +6,8 @@ Moto moto = new(
     "Panigale V4",
     300m,
     2,
+    215m,
+    "Gasolina",
     1103
 );
 
@@ -14,6 +16,8 @@ Coche coche = new(
     "M3",
     250m,
     4,
+    480m,
+    "Gasolina",
     "Trasera"
 );
 
@@ -21,6 +25,7 @@ Triciclo triciclo = new(
     "Trek",
     "Triciclo Infantil",
     25m,
+    0.5m,
     "Eléctrico",
     "Recto"
 );
@@ -151,7 +156,6 @@ Console.WriteLine($"Motor encendido: {motorizado.MotorEncendido}");
 // Paso 1 (abstract): Vehiculo es abstracta; Tipo y DetalleEspecifico los aporta cada derivada
 Console.WriteLine("\n--- Vehiculo abstracta: MostrarInformacion ---");
 // Vehiculo generico = new Vehiculo();   // ❌ CS0144: Vehiculo es abstracta
-// Mixto mixto = new Mixto(...);         // ❌ CS0144: Mixto también es abstracta
 
 List<Vehiculo> flota = new() { moto, coche, triciclo, camion };
 foreach (Vehiculo v in flota)
@@ -168,3 +172,12 @@ foreach (Pieza p in piezas)
 }
 // ((Cuadrado)piezas[0]).Lado = -5;     // ❌ CS0200: Lado es de solo lectura
 // new Cuadrado(-5m);                    // compila, pero lanza ArgumentOutOfRangeException
+
+// Paso 3 (abstract): toda la flota motorizada hereda de VehiculoMotorizado
+Console.WriteLine("\n--- VehiculoMotorizado: Arrancar ---");
+List<VehiculoMotorizado> motorizados = new() { moto, coche, triciclo, camion };
+foreach (VehiculoMotorizado m in motorizados)
+{
+    m.Arrancar();   // abstracto en la base: cada vehículo tiene su versión
+}
+// class CamionArticulado : Camion { public override void Arrancar() { } }   // ❌ CS0239: Arrancar es sealed en Camion

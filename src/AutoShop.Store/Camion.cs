@@ -1,6 +1,6 @@
 namespace AutoShop.Store;
 
-public class Camion : VehiculoMotorizado, IInspeccionable
+public class Camion : VehiculoMotorizado
 {
     public decimal CapacidadCarga { get; }         // kilogramos
     public int NumeroEjes { get; }
@@ -39,7 +39,8 @@ public class Camion : VehiculoMotorizado, IInspeccionable
         $"{NumeroEjes} ejes, {PotenciaMotor} hp, carga {CargaActual}/{CapacidadCarga} kg";
 
     // Obligatorio: si se omite, el compilador da CS0534 (no implementa el miembro abstracto).
-    public override void Arrancar()
+    // sealed override: una clase que herede de Camion no podrá volver a sobrescribir Arrancar().
+    public sealed override void Arrancar()
     {
         MotorEncendido = true;
         Console.WriteLine($"Arrancando camión {Marca} {Modelo}: motor {TipoCombustible} de {PotenciaMotor} hp.");
@@ -70,7 +71,7 @@ public class Camion : VehiculoMotorizado, IInspeccionable
 
     public void Descargar() => CargaActual = 0;
 
-    public void Inspeccionar()
+    public override void Inspeccionar()
     {
         Console.WriteLine($"Inspeccionando camión: {Marca} {Modelo}");
         Console.WriteLine($"Ejes: {NumeroEjes} ({NumeroRuedas} ruedas), carga: {CargaActual}/{CapacidadCarga} kg");
