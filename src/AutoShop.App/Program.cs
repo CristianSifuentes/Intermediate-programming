@@ -1,4 +1,5 @@
 using AutoShop.Store;
+using AutoShop.Store.Extensions;   // sin este using, los métodos de extensión no aparecen (CS1061)
 
 // Crear vehículos
 Moto moto = new(
@@ -210,6 +211,26 @@ _ = new Moto("Honda", "CB500", 180m, 2, 47m, "Gasolina", 471);
 Console.WriteLine($"Tras crear otra moto: {Vehiculo.TotalCreados}");   // sube en 1 para TODOS
 
 // ============================================================================
+// Extension methods: añadir métodos a un tipo sin modificarlo ni heredar de él
+// ============================================================================
+
+// Paso 1 (extension): extender un tipo que NO es nuestro (string)
+Console.WriteLine("\n--- Extension methods ---");
+string marcaEnMinusculas = "ducati";
+Console.WriteLine(marcaEnMinusculas.PrimeraMayuscula());              // se lee como si fuera de string
+Console.WriteLine(StringExtensions.PrimeraMayuscula("ducati"));       // es exactamente la misma llamada
+Console.WriteLine($"Vacío seguro: '{"".PrimeraMayuscula()}'");
+
+// Paso 2 (extension): extender nuestros tipos e interfaces
+Console.WriteLine($"{coche.Marca}: {coche.VelocidadMaximaMph()} mph, deportivo: {coche.EsDeportivo()}");
+Console.WriteLine($"Más rápido de la flota: {flota.MasRapido()?.Marca}");
+new List<IInspeccionable> { triciclo }.InspeccionarTodos();
+
+// Paso 3 (extension): propiedades de extensión (C# 14)
+camion.Cargar(6000m);                 // ya llevaba 12000 de 18000
+Console.WriteLine($"Camión al {camion.PorcentajeCarga}%, lleno: {camion.EstaLleno}");
+
+// ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
 // Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
@@ -315,3 +336,36 @@ Console.WriteLine($"Tras crear otra moto: {Vehiculo.TotalCreados}");   // sube e
 // --- 7 · CS0176: a un miembro estático no se accede mediante un objeto ---
 // moto.Resumen();
 // Por qué: Resumen pertenece a la clase. Correcto: Vehiculo.Resumen().
+
+// ============================================================================
+// Paso 4 (extension): laboratorio de errores y sorpresas
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados.
+// ============================================================================
+
+// --- 1 · CS1106: el método de extensión debe estar en una clase estática NO genérica ---
+// class TextoExtensions { public static string Gritar(this string s) => s.ToUpper() + "!"; }
+// (static class TextoExtensions<T> { ... } da el mismo CS1106)
+
+// --- 2 · CS1100: 'this' solo puede ir en el PRIMER parámetro ---
+// static class TextoExtensions { public static string Repetir(int veces, this string s) => s; }
+
+// --- 3 · CS1109: la clase de extensiones no puede estar anidada en otra clase ---
+// class Taller { public static class TextoExtensions { public static string Gritar(this string s) => s; } }
+
+// --- 4 · CS1061: sin el 'using AutoShop.Store.Extensions;' de arriba ---
+// Comenta ese using y compila: "ducati".PrimeraMayuscula() deja de existir.
+// Por qué: el compilador solo busca extensiones en los namespaces importados.
+
+// --- 5 · CS0122: una extensión no ve lo privado ni lo protegido ---
+// static class VehiculoPrivado { public static decimal Real(this Vehiculo v) => v._velocidadActual; }
+// Por qué: es un método estático de OTRA clase; para el compilador es código externo.
+
+// --- 6 · Sorpresa (sin error): el método de instancia GANA a la extensión ---
+// Si añades a VehiculoExtensions: public static void Acelerar(this Vehiculo v) => Console.WriteLine("ext");
+// moto.Acelerar() sigue llamando a Moto.Acelerar(). La extensión solo se usa si el tipo
+// NO tiene un método aplicable con ese nombre: no se puede "sobrescribir" con extensiones.
+
+// --- 7 · Sorpresa (sin error): se puede llamar sobre null ---
+// string? nada = null;
+// nada.PrimeraMayuscula();   // NO lanza NullReferenceException: devuelve null (la comprobamos dentro).
+// Por qué: es una llamada estática, PrimeraMayuscula(null); no hay callvirt que compruebe el objeto.
