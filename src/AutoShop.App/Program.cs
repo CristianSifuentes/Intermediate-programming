@@ -180,4 +180,67 @@ foreach (VehiculoMotorizado m in motorizados)
 {
     m.Arrancar();   // abstracto en la base: cada vehículo tiene su versión
 }
-// class CamionArticulado : Camion { public override void Arrancar() { } }   // ❌ CS0239: Arrancar es sealed en Camion
+// Camion.Arrancar() es sealed override: ver el caso 8 del laboratorio (CS0239).
+
+// ============================================================================
+// Paso 4 (abstract): laboratorio de errores
+// Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
+// Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
+// Las clases pueden declararse aquí: en un Program.cs con instrucciones de nivel
+// superior, los tipos van siempre DESPUÉS de las instrucciones.
+// ============================================================================
+
+// --- 1 · CS0144: no se puede crear una instancia de un tipo abstracto ---
+// Vehiculo generico = new Vehiculo();
+// Por qué: Vehiculo está incompleta (le faltan Tipo y DetalleEspecifico). Usa una derivada concreta.
+
+// --- 2 · CS0534: la derivada no implementa un miembro abstracto heredado ---
+// class Patinete : VehiculoMotorizado
+// {
+//     public Patinete() : base("Xiaomi", "Pro 2", 25m, 2, 0.4m, "Eléctrico") { }
+//     public override string Tipo => "Patinete";
+//     protected override string DetalleEspecifico() => "plegable";
+//     public override void Inspeccionar() { }
+//     // Falta: public override void Arrancar()
+// }
+// Por qué: una clase concreta tiene que cumplir TODOS los abstract de su cadena de herencia.
+// Solución: implementar Arrancar(), o declarar Patinete como abstract y pasar la obligación.
+
+// --- 3 · CS0507: un override no puede cambiar el modificador de acceso ---
+// class Patinete : VehiculoMotorizado
+// {
+//     public Patinete() : base("Xiaomi", "Pro 2", 25m, 2, 0.4m, "Eléctrico") { }
+//     public override string Tipo => "Patinete";
+//     public override string DetalleEspecifico() => "plegable";   // en la base es protected
+//     public override void Inspeccionar() { }
+//     public override void Arrancar() { }
+// }
+// Por qué: es el error del artículo (protected abstract en la base, public override en la derivada).
+
+// --- 4 · CS0418: un tipo abstracto no puede ser sealed ni static ---
+// abstract sealed class Plantilla { }
+// Por qué: abstract exige heredar para completarla; sealed prohíbe heredar. Se contradicen.
+
+// --- 5 · CS0513: un miembro abstract solo puede estar en una clase abstract ---
+// class Taller
+// {
+//     public abstract void Reparar();
+// }
+// Por qué: si Taller fuera concreta, se podría hacer new Taller() y llamar a un método sin código.
+
+// --- 6 · CS0500: un miembro abstract no puede tener cuerpo ---
+// abstract class Taller
+// {
+//     public abstract void Reparar() { }
+// }
+// Por qué: si quieres un comportamiento por defecto que se pueda cambiar, usa virtual, no abstract.
+
+// --- 7 · CS0509: no se puede heredar de una clase sealed ---
+// class Deportivo : Coche { }
+
+// --- 8 · CS0239: no se puede sobrescribir un método sealed override ---
+// class CamionArticulado : Camion
+// {
+//     public CamionArticulado() : base("Scania", "R500", 110m, 500m, "Diésel", 40000m, 5) { }
+//     public override void Arrancar() { }   // Camion.Arrancar() es sealed override
+// }
