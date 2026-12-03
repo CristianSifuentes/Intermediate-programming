@@ -92,3 +92,43 @@ for (int i = 0; i < registro.TotalObservaciones; i++)
 // IPieza: una capacidad ajena a la jerarquía Vehiculo
 IPieza pieza = new Cuadrado(5m);
 Console.WriteLine($"\nCuadrado -> Área: {pieza.Area()}, Perímetro: {pieza.Perimetro()}");
+
+
+// Paso 1: sobrecarga de métodos (mismo nombre, distintos parámetros)
+Console.WriteLine("\n--- Sobrecarga: Suma ---");
+Console.WriteLine($"Suma(int, int):       {coche.Suma(2, 3)}");
+Console.WriteLine($"Suma(string, string): {coche.Suma("Auto", "Shop")}");
+
+
+// Paso 2: sobrecarga frente a sobrescritura
+// Observa: Acelerar() ejecuta la 
+// versión de Moto (dinámico); Acelerar(50m) siempre ejecuta 
+// la de Vehiculo (estático, no es virtual).
+// Se puede usar un objeto de tipo Vehiculo para referenciar a un objeto de tipo Moto
+Vehiculo v1 = moto;
+v1.Acelerar();
+v1.Acelerar(30m);
+
+IEvaluable e  = moto;
+// e.Evaluar(true);   // Paso 3: CS7036, IEvaluable solo conoce Evaluar(bool, string)
+moto.Evaluar(true);     // desde Moto sí existe la sobrecarga
+
+// Paso 4: params, reglas de resolución, coste del arreglo
+registro.Agregar("A");
+registro.Agregar("B", "C", "D");
+
+// Paso 5: la sobrecarga se resuelve por el tipo declarado de la variable
+Console.WriteLine("\n--- Paso 5: tipo declarado ---");
+Test test = new();
+Vehiculo v2 = moto;    // mismo objeto, variable de tipo Vehiculo
+
+test.Revisar(v2);      // "Revisando vehículo": decide el tipo de la variable (Vehiculo)
+test.Revisar(moto);    // "Revisando moto": la variable es Moto
+
+// null encaja en Vehiculo y en Moto; el compilador elige Revisar(Moto) por ser más específico.
+// Compila, pero lanza NullReferenceException al ejecutarse porque Revisar lee moto.Marca.
+// test.Revisar(null!);
+
+// Para ver CS0121: añade Revisar(string texto) en Test.cs y descomenta:
+// test.Revisar(null!);            // ❌ CS0121: ambigua entre Revisar(Moto) y Revisar(string)
+test.Revisar((string?)null);    // ✅ el cast resuelve la ambigüedad

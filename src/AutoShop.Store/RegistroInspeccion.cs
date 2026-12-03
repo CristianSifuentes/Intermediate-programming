@@ -20,4 +20,11 @@ public class RegistroInspeccion : IRegistroInspeccion
         }
         _observaciones.Add(observacion);
     }
+
+    // Paso 4: params, reglas de resolución, coste del arreglo
+    public void Agregar(params string[] observaciones)
+    {
+        Agregar(string.Join(", ", observaciones));
+    }
+
 }

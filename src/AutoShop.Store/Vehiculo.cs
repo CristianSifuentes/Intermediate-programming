@@ -52,4 +52,7 @@ public class Vehiculo
     {
         Console.WriteLine("Acelerando vehículo...");
     }
+    
+    // se agrego un método sobrecargado para acelerar con un incremento específico
+    public void Acelerar(decimal incremento) => VelocidadActual += incremento;
 }
