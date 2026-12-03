@@ -1,4 +1,5 @@
-﻿using AutoShop.Store;
+using AutoShop.Store;
+using AutoShop.Store.Extensions;   // sin este using, los métodos de extensión no aparecen (CS1061)
 
 // Crear vehículos
 Moto moto = new(
@@ -6,6 +7,8 @@ Moto moto = new(
     "Panigale V4",
     300m,
     2,
+    215m,
+    "Gasolina",
     1103
 );
 
@@ -14,6 +17,8 @@ Coche coche = new(
     "M3",
     250m,
     4,
+    480m,
+    "Gasolina",
     "Trasera"
 );
 
@@ -21,6 +26,7 @@ Triciclo triciclo = new(
     "Trek",
     "Triciclo Infantil",
     25m,
+    0.5m,
     "Eléctrico",
     "Recto"
 );
@@ -96,8 +102,9 @@ Console.WriteLine($"\nCuadrado -> Área: {pieza.Area()}, Perímetro: {pieza.Peri
 
 // Paso 1: sobrecarga de métodos (mismo nombre, distintos parámetros)
 Console.WriteLine("\n--- Sobrecarga: Suma ---");
-Console.WriteLine($"Suma(int, int):       {coche.Suma(2, 3)}");
-Console.WriteLine($"Suma(string, string): {coche.Suma("Auto", "Shop")}");
+// Movido a la clase estática Calculadora (ver paso 1 de static).
+Console.WriteLine($"Suma(int, int):       {Calculadora.Suma(2, 3)}");
+Console.WriteLine($"Suma(string, string): {Calculadora.Suma("Auto", "Shop")}");
 
 
 // Paso 2: sobrecarga frente a sobrescritura
@@ -132,3 +139,233 @@ test.Revisar(moto);    // "Revisando moto": la variable es Moto
 // Para ver CS0121: añade Revisar(string texto) en Test.cs y descomenta:
 // test.Revisar(null!);            // ❌ CS0121: ambigua entre Revisar(Moto) y Revisar(string)
 test.Revisar((string?)null);    // ✅ el cast resuelve la ambigüedad
+
+// Clase abstracta: VehiculoMotorizado define el contrato y el estado común; Camion lo completa
+Console.WriteLine("\n--- Clase abstracta: VehiculoMotorizado ---");
+// VehiculoMotorizado vm = new VehiculoMotorizado(...);   // ❌ CS0144: no se puede crear una instancia de una clase abstracta
+
+Camion camion = new("Volvo", "FH16", 120m, 750m, "Diésel", 18000m, 3);
+camion.Arrancar();                 // implementación obligatoria del método abstracto
+camion.Cargar(12000m);
+camion.Acelerar();                 // override: decide según la carga
+camion.Inspeccionar();
+
+// Polimorfismo con la base abstracta: la variable es abstracta, el objeto es concreto
+VehiculoMotorizado motorizado = camion;
+motorizado.Apagar();               // método concreto heredado de la clase abstracta
+Console.WriteLine($"Motor encendido: {motorizado.MotorEncendido}");
+
+// Paso 1 (abstract): Vehiculo es abstracta; Tipo y DetalleEspecifico los aporta cada derivada
+Console.WriteLine("\n--- Vehiculo abstracta: MostrarInformacion ---");
+// Vehiculo generico = new Vehiculo();   // ❌ CS0144: Vehiculo es abstracta
+
+List<Vehiculo> flota = new() { moto, coche, triciclo, camion };
+foreach (Vehiculo v in flota)
+{
+    Console.WriteLine(v.MostrarInformacion());   // método concreto de la base que llama a miembros abstractos
+}
+
+// Paso 2 (abstract): Pieza es abstracta e implementa IPieza; cada figura sobrescribe Area y Perimetro
+Console.WriteLine("\n--- Pieza abstracta ---");
+List<Pieza> piezas = new() { new Cuadrado(3m), new Rectangulo(4m, 2.5m) };
+foreach (Pieza p in piezas)
+{
+    Console.WriteLine(p.Describir());   // código común de la clase abstracta
+}
+// ((Cuadrado)piezas[0]).Lado = -5;     // ❌ CS0200: Lado es de solo lectura
+// new Cuadrado(-5m);                    // compila, pero lanza ArgumentOutOfRangeException
+
+// Paso 3 (abstract): toda la flota motorizada hereda de VehiculoMotorizado
+Console.WriteLine("\n--- VehiculoMotorizado: Arrancar ---");
+List<VehiculoMotorizado> motorizados = new() { moto, coche, triciclo, camion };
+foreach (VehiculoMotorizado m in motorizados)
+{
+    m.Arrancar();   // abstracto en la base: cada vehículo tiene su versión
+}
+// Camion.Arrancar() es sealed override: ver el caso 8 del laboratorio (CS0239).
+
+// ============================================================================
+// static: miembros que pertenecen a la CLASE, no a cada objeto
+// ============================================================================
+
+// Paso 1 (static): clase estática, se usa sin new
+Console.WriteLine("\n--- static: clase estática Calculadora ---");
+Console.WriteLine($"Calculadora.Suma(1, 2) = {Calculadora.Suma(1, 2)}");
+Console.WriteLine($"Velocidad máxima de la moto: {moto.VelocidadMaxima} km/h = {Calculadora.KmhAMph(moto.VelocidadMaxima)} mph");
+
+// Paso 2 (static): la validación compartida vive en una sola clase estática
+try
+{
+    camion.Cargar(-10m);
+}
+catch (ArgumentOutOfRangeException ex)
+{
+    Console.WriteLine($"Validar.MayorQueCero: {ex.Message}");
+}
+
+// Paso 3 (static): miembro estático en una clase normal. Una sola copia compartida.
+Console.WriteLine("\n--- static: contador compartido en Vehiculo ---");
+Console.WriteLine(Vehiculo.Resumen());            // se llama con la clase...
+// Console.WriteLine(moto.Resumen());             // ❌ CS0176: ...no con un objeto
+_ = new Moto("Honda", "CB500", 180m, 2, 47m, "Gasolina", 471);
+Console.WriteLine($"Tras crear otra moto: {Vehiculo.TotalCreados}");   // sube en 1 para TODOS
+
+// ============================================================================
+// Extension methods: añadir métodos a un tipo sin modificarlo ni heredar de él
+// ============================================================================
+
+// Paso 1 (extension): extender un tipo que NO es nuestro (string)
+Console.WriteLine("\n--- Extension methods ---");
+string marcaEnMinusculas = "ducati";
+Console.WriteLine(marcaEnMinusculas.PrimeraMayuscula());              // se lee como si fuera de string
+Console.WriteLine(StringExtensions.PrimeraMayuscula("ducati"));       // es exactamente la misma llamada
+Console.WriteLine($"Vacío seguro: '{"".PrimeraMayuscula()}'");
+
+// Paso 2 (extension): extender nuestros tipos e interfaces
+Console.WriteLine($"{coche.Marca}: {coche.VelocidadMaximaMph()} mph, deportivo: {coche.EsDeportivo()}");
+Console.WriteLine($"Más rápido de la flota: {flota.MasRapido()?.Marca}");
+new List<IInspeccionable> { triciclo }.InspeccionarTodos();
+
+// Paso 3 (extension): propiedades de extensión (C# 14)
+camion.Cargar(6000m);                 // ya llevaba 12000 de 18000
+Console.WriteLine($"Camión al {camion.PorcentajeCarga}%, lleno: {camion.EstaLleno}");
+
+// ============================================================================
+// Paso 4 (abstract): laboratorio de errores
+// Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
+// Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
+// Las clases pueden declararse aquí: en un Program.cs con instrucciones de nivel
+// superior, los tipos van siempre DESPUÉS de las instrucciones.
+// ============================================================================
+
+// --- 1 · CS0144: no se puede crear una instancia de un tipo abstracto ---
+// Vehiculo generico = new Vehiculo();
+// Por qué: Vehiculo está incompleta (le faltan Tipo y DetalleEspecifico). Usa una derivada concreta.
+
+// --- 2 · CS0534: la derivada no implementa un miembro abstracto heredado ---
+// class Patinete : VehiculoMotorizado
+// {
+//     public Patinete() : base("Xiaomi", "Pro 2", 25m, 2, 0.4m, "Eléctrico") { }
+//     public override string Tipo => "Patinete";
+//     protected override string DetalleEspecifico() => "plegable";
+//     public override void Inspeccionar() { }
+//     // Falta: public override void Arrancar()
+// }
+// Por qué: una clase concreta tiene que cumplir TODOS los abstract de su cadena de herencia.
+// Solución: implementar Arrancar(), o declarar Patinete como abstract y pasar la obligación.
+
+// --- 3 · CS0507: un override no puede cambiar el modificador de acceso ---
+// class Patinete : VehiculoMotorizado
+// {
+//     public Patinete() : base("Xiaomi", "Pro 2", 25m, 2, 0.4m, "Eléctrico") { }
+//     public override string Tipo => "Patinete";
+//     public override string DetalleEspecifico() => "plegable";   // en la base es protected
+//     public override void Inspeccionar() { }
+//     public override void Arrancar() { }
+// }
+// Por qué: es el error del artículo (protected abstract en la base, public override en la derivada).
+
+// --- 4 · CS0418: un tipo abstracto no puede ser sealed ni static ---
+// abstract sealed class Plantilla { }
+// Por qué: abstract exige heredar para completarla; sealed prohíbe heredar. Se contradicen.
+
+// --- 5 · CS0513: un miembro abstract solo puede estar en una clase abstract ---
+// class Taller
+// {
+//     public abstract void Reparar();
+// }
+// Por qué: si Taller fuera concreta, se podría hacer new Taller() y llamar a un método sin código.
+
+// --- 6 · CS0500: un miembro abstract no puede tener cuerpo ---
+// abstract class Taller
+// {
+//     public abstract void Reparar() { }
+// }
+// Por qué: si quieres un comportamiento por defecto que se pueda cambiar, usa virtual, no abstract.
+
+// --- 7 · CS0509: no se puede heredar de una clase sealed ---
+// class Deportivo : Coche { }
+
+// --- 8 · CS0239: no se puede sobrescribir un método sealed override ---
+// class CamionArticulado : Camion
+// {
+//     public CamionArticulado() : base("Scania", "R500", 110m, 500m, "Diésel", 40000m, 5) { }
+//     public override void Arrancar() { }   // Camion.Arrancar() es sealed override
+// }
+
+// ============================================================================
+// Paso 4 (static): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados.
+// ============================================================================
+
+// --- 1 · CS0712: no se puede crear una instancia de una clase estática ---
+// new Calculadora();
+// Por qué: una clase estática no tiene objetos; sus miembros se usan con Calculadora.Xxx.
+
+// --- 2 · CS0723: no se puede declarar una variable de tipo estático ---
+// Calculadora calc = null!;
+// Por qué: si no puede haber objetos, una variable de ese tipo no tendría nada que guardar.
+
+// --- 3 · CS0708: una clase estática no puede tener miembros de instancia ---
+// static class Conversor
+// {
+//     public decimal Factor() => 1.6m;   // falta static
+// }
+
+// --- 4 · CS0710: una clase estática no puede tener constructores de instancia ---
+// static class Conversor
+// {
+//     public Conversor() { }
+// }
+// Ojo: un constructor ESTÁTICO sí está permitido (se ejecuta una vez, antes del primer uso):
+// static class Conversor { public static decimal Factor; static Conversor() { Factor = 1.6m; } }
+
+// --- 5 · CS0709: no se puede heredar de una clase estática ---
+// class CalculadoraCientifica : Calculadora { }
+// Por qué: una clase estática es abstract + sealed en IL: no se instancia ni se hereda.
+// Sin herencia tampoco hay virtual/override: no hay polimorfismo con miembros estáticos.
+
+// --- 6 · CS0120: desde un miembro estático no se accede a miembros de instancia ---
+// class Taller
+// {
+//     public string Nombre = "Central";
+//     public static string Saludo() => $"Taller {Nombre}";   // ¿el Nombre de qué taller?
+// }
+// Por qué: un método estático no recibe 'this'. Solución: pasar el objeto como parámetro.
+
+// --- 7 · CS0176: a un miembro estático no se accede mediante un objeto ---
+// moto.Resumen();
+// Por qué: Resumen pertenece a la clase. Correcto: Vehiculo.Resumen().
+
+// ============================================================================
+// Paso 4 (extension): laboratorio de errores y sorpresas
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados.
+// ============================================================================
+
+// --- 1 · CS1106: el método de extensión debe estar en una clase estática NO genérica ---
+// class TextoExtensions { public static string Gritar(this string s) => s.ToUpper() + "!"; }
+// (static class TextoExtensions<T> { ... } da el mismo CS1106)
+
+// --- 2 · CS1100: 'this' solo puede ir en el PRIMER parámetro ---
+// static class TextoExtensions { public static string Repetir(int veces, this string s) => s; }
+
+// --- 3 · CS1109: la clase de extensiones no puede estar anidada en otra clase ---
+// class Taller { public static class TextoExtensions { public static string Gritar(this string s) => s; } }
+
+// --- 4 · CS1061: sin el 'using AutoShop.Store.Extensions;' de arriba ---
+// Comenta ese using y compila: "ducati".PrimeraMayuscula() deja de existir.
+// Por qué: el compilador solo busca extensiones en los namespaces importados.
+
+// --- 5 · CS0122: una extensión no ve lo privado ni lo protegido ---
+// static class VehiculoPrivado { public static decimal Real(this Vehiculo v) => v._velocidadActual; }
+// Por qué: es un método estático de OTRA clase; para el compilador es código externo.
+
+// --- 6 · Sorpresa (sin error): el método de instancia GANA a la extensión ---
+// Si añades a VehiculoExtensions: public static void Acelerar(this Vehiculo v) => Console.WriteLine("ext");
+// moto.Acelerar() sigue llamando a Moto.Acelerar(). La extensión solo se usa si el tipo
+// NO tiene un método aplicable con ese nombre: no se puede "sobrescribir" con extensiones.
+
+// --- 7 · Sorpresa (sin error): se puede llamar sobre null ---
+// string? nada = null;
+// nada.PrimeraMayuscula();   // NO lanza NullReferenceException: devuelve null (la comprobamos dentro).
+// Por qué: es una llamada estática, PrimeraMayuscula(null); no hay callvirt que compruebe el objeto.
