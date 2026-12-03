@@ -101,8 +101,9 @@ Console.WriteLine($"\nCuadrado -> Área: {pieza.Area()}, Perímetro: {pieza.Peri
 
 // Paso 1: sobrecarga de métodos (mismo nombre, distintos parámetros)
 Console.WriteLine("\n--- Sobrecarga: Suma ---");
-Console.WriteLine($"Suma(int, int):       {coche.Suma(2, 3)}");
-Console.WriteLine($"Suma(string, string): {coche.Suma("Auto", "Shop")}");
+// Movido a la clase estática Calculadora (ver paso 1 de static).
+Console.WriteLine($"Suma(int, int):       {Calculadora.Suma(2, 3)}");
+Console.WriteLine($"Suma(string, string): {Calculadora.Suma("Auto", "Shop")}");
 
 
 // Paso 2: sobrecarga frente a sobrescritura
@@ -183,6 +184,32 @@ foreach (VehiculoMotorizado m in motorizados)
 // Camion.Arrancar() es sealed override: ver el caso 8 del laboratorio (CS0239).
 
 // ============================================================================
+// static: miembros que pertenecen a la CLASE, no a cada objeto
+// ============================================================================
+
+// Paso 1 (static): clase estática, se usa sin new
+Console.WriteLine("\n--- static: clase estática Calculadora ---");
+Console.WriteLine($"Calculadora.Suma(1, 2) = {Calculadora.Suma(1, 2)}");
+Console.WriteLine($"Velocidad máxima de la moto: {moto.VelocidadMaxima} km/h = {Calculadora.KmhAMph(moto.VelocidadMaxima)} mph");
+
+// Paso 2 (static): la validación compartida vive en una sola clase estática
+try
+{
+    camion.Cargar(-10m);
+}
+catch (ArgumentOutOfRangeException ex)
+{
+    Console.WriteLine($"Validar.MayorQueCero: {ex.Message}");
+}
+
+// Paso 3 (static): miembro estático en una clase normal. Una sola copia compartida.
+Console.WriteLine("\n--- static: contador compartido en Vehiculo ---");
+Console.WriteLine(Vehiculo.Resumen());            // se llama con la clase...
+// Console.WriteLine(moto.Resumen());             // ❌ CS0176: ...no con un objeto
+_ = new Moto("Honda", "CB500", 180m, 2, 47m, "Gasolina", 471);
+Console.WriteLine($"Tras crear otra moto: {Vehiculo.TotalCreados}");   // sube en 1 para TODOS
+
+// ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
 // Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
@@ -244,3 +271,47 @@ foreach (VehiculoMotorizado m in motorizados)
 //     public CamionArticulado() : base("Scania", "R500", 110m, 500m, "Diésel", 40000m, 5) { }
 //     public override void Arrancar() { }   // Camion.Arrancar() es sealed override
 // }
+
+// ============================================================================
+// Paso 4 (static): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados.
+// ============================================================================
+
+// --- 1 · CS0712: no se puede crear una instancia de una clase estática ---
+// new Calculadora();
+// Por qué: una clase estática no tiene objetos; sus miembros se usan con Calculadora.Xxx.
+
+// --- 2 · CS0723: no se puede declarar una variable de tipo estático ---
+// Calculadora calc = null!;
+// Por qué: si no puede haber objetos, una variable de ese tipo no tendría nada que guardar.
+
+// --- 3 · CS0708: una clase estática no puede tener miembros de instancia ---
+// static class Conversor
+// {
+//     public decimal Factor() => 1.6m;   // falta static
+// }
+
+// --- 4 · CS0710: una clase estática no puede tener constructores de instancia ---
+// static class Conversor
+// {
+//     public Conversor() { }
+// }
+// Ojo: un constructor ESTÁTICO sí está permitido (se ejecuta una vez, antes del primer uso):
+// static class Conversor { public static decimal Factor; static Conversor() { Factor = 1.6m; } }
+
+// --- 5 · CS0709: no se puede heredar de una clase estática ---
+// class CalculadoraCientifica : Calculadora { }
+// Por qué: una clase estática es abstract + sealed en IL: no se instancia ni se hereda.
+// Sin herencia tampoco hay virtual/override: no hay polimorfismo con miembros estáticos.
+
+// --- 6 · CS0120: desde un miembro estático no se accede a miembros de instancia ---
+// class Taller
+// {
+//     public string Nombre = "Central";
+//     public static string Saludo() => $"Taller {Nombre}";   // ¿el Nombre de qué taller?
+// }
+// Por qué: un método estático no recibe 'this'. Solución: pasar el objeto como parámetro.
+
+// --- 7 · CS0176: a un miembro estático no se accede mediante un objeto ---
+// moto.Resumen();
+// Por qué: Resumen pertenece a la clase. Correcto: Vehiculo.Resumen().
