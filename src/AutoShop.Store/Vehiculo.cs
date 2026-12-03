@@ -1,6 +1,8 @@
-﻿namespace AutoShop.Store;
+namespace AutoShop.Store;
 
-public class Vehiculo
+// Clase abstracta: un "vehículo genérico" no existe; solo existen motos, coches, camiones...
+// new Vehiculo() da CS0144. Sirve como tipo de variable y como base del código común.
+public abstract class Vehiculo
 {
     private decimal _velocidadActual;
 
@@ -32,11 +34,12 @@ public class Vehiculo
 
     public string Modelo { get; set; } = string.Empty;
 
-    public Vehiculo()
+    // protected: solo las derivadas pueden llamar a los constructores (vía : base(...)).
+    protected Vehiculo()
     {
     }
 
-    public Vehiculo(
+    protected Vehiculo(
         string marca,
         string modelo,
         decimal velocidadMaxima,
@@ -48,6 +51,18 @@ public class Vehiculo
         NumeroRuedas = numeroRuedas;
     }
 
+    // Propiedad abstracta: sin implementación; cada derivada está obligada a darla.
+    public abstract string Tipo { get; }
+
+    // Método plantilla: el formato es común (vive aquí) y el detalle lo aporta cada derivada.
+    public string MostrarInformacion() =>
+        $"[{Tipo}] {Marca} {Modelo} · {VelocidadMaxima} km/h · {NumeroRuedas} ruedas · {DetalleEspecifico()}";
+
+    // protected abstract: obligatorio en las derivadas, pero invisible desde fuera de la jerarquía.
+    // Al sobrescribirlo, la derivada debe mantener protected (cambiarlo da CS0507).
+    protected abstract string DetalleEspecifico();
+
+    // virtual (no abstract): hay un comportamiento por defecto que las derivadas PUEDEN cambiar.
     public virtual void Acelerar()
     {
         Console.WriteLine("Acelerando vehículo...");

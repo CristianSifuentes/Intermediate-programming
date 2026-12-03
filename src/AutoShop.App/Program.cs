@@ -1,4 +1,4 @@
-﻿using AutoShop.Store;
+using AutoShop.Store;
 
 // Crear vehículos
 Moto moto = new(
@@ -6,6 +6,8 @@ Moto moto = new(
     "Panigale V4",
     300m,
     2,
+    215m,
+    "Gasolina",
     1103
 );
 
@@ -14,6 +16,8 @@ Coche coche = new(
     "M3",
     250m,
     4,
+    480m,
+    "Gasolina",
     "Trasera"
 );
 
@@ -21,6 +25,7 @@ Triciclo triciclo = new(
     "Trek",
     "Triciclo Infantil",
     25m,
+    0.5m,
     "Eléctrico",
     "Recto"
 );
@@ -132,3 +137,110 @@ test.Revisar(moto);    // "Revisando moto": la variable es Moto
 // Para ver CS0121: añade Revisar(string texto) en Test.cs y descomenta:
 // test.Revisar(null!);            // ❌ CS0121: ambigua entre Revisar(Moto) y Revisar(string)
 test.Revisar((string?)null);    // ✅ el cast resuelve la ambigüedad
+
+// Clase abstracta: VehiculoMotorizado define el contrato y el estado común; Camion lo completa
+Console.WriteLine("\n--- Clase abstracta: VehiculoMotorizado ---");
+// VehiculoMotorizado vm = new VehiculoMotorizado(...);   // ❌ CS0144: no se puede crear una instancia de una clase abstracta
+
+Camion camion = new("Volvo", "FH16", 120m, 750m, "Diésel", 18000m, 3);
+camion.Arrancar();                 // implementación obligatoria del método abstracto
+camion.Cargar(12000m);
+camion.Acelerar();                 // override: decide según la carga
+camion.Inspeccionar();
+
+// Polimorfismo con la base abstracta: la variable es abstracta, el objeto es concreto
+VehiculoMotorizado motorizado = camion;
+motorizado.Apagar();               // método concreto heredado de la clase abstracta
+Console.WriteLine($"Motor encendido: {motorizado.MotorEncendido}");
+
+// Paso 1 (abstract): Vehiculo es abstracta; Tipo y DetalleEspecifico los aporta cada derivada
+Console.WriteLine("\n--- Vehiculo abstracta: MostrarInformacion ---");
+// Vehiculo generico = new Vehiculo();   // ❌ CS0144: Vehiculo es abstracta
+
+List<Vehiculo> flota = new() { moto, coche, triciclo, camion };
+foreach (Vehiculo v in flota)
+{
+    Console.WriteLine(v.MostrarInformacion());   // método concreto de la base que llama a miembros abstractos
+}
+
+// Paso 2 (abstract): Pieza es abstracta e implementa IPieza; cada figura sobrescribe Area y Perimetro
+Console.WriteLine("\n--- Pieza abstracta ---");
+List<Pieza> piezas = new() { new Cuadrado(3m), new Rectangulo(4m, 2.5m) };
+foreach (Pieza p in piezas)
+{
+    Console.WriteLine(p.Describir());   // código común de la clase abstracta
+}
+// ((Cuadrado)piezas[0]).Lado = -5;     // ❌ CS0200: Lado es de solo lectura
+// new Cuadrado(-5m);                    // compila, pero lanza ArgumentOutOfRangeException
+
+// Paso 3 (abstract): toda la flota motorizada hereda de VehiculoMotorizado
+Console.WriteLine("\n--- VehiculoMotorizado: Arrancar ---");
+List<VehiculoMotorizado> motorizados = new() { moto, coche, triciclo, camion };
+foreach (VehiculoMotorizado m in motorizados)
+{
+    m.Arrancar();   // abstracto en la base: cada vehículo tiene su versión
+}
+// Camion.Arrancar() es sealed override: ver el caso 8 del laboratorio (CS0239).
+
+// ============================================================================
+// Paso 4 (abstract): laboratorio de errores
+// Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
+// Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
+// Las clases pueden declararse aquí: en un Program.cs con instrucciones de nivel
+// superior, los tipos van siempre DESPUÉS de las instrucciones.
+// ============================================================================
+
+// --- 1 · CS0144: no se puede crear una instancia de un tipo abstracto ---
+// Vehiculo generico = new Vehiculo();
+// Por qué: Vehiculo está incompleta (le faltan Tipo y DetalleEspecifico). Usa una derivada concreta.
+
+// --- 2 · CS0534: la derivada no implementa un miembro abstracto heredado ---
+// class Patinete : VehiculoMotorizado
+// {
+//     public Patinete() : base("Xiaomi", "Pro 2", 25m, 2, 0.4m, "Eléctrico") { }
+//     public override string Tipo => "Patinete";
+//     protected override string DetalleEspecifico() => "plegable";
+//     public override void Inspeccionar() { }
+//     // Falta: public override void Arrancar()
+// }
+// Por qué: una clase concreta tiene que cumplir TODOS los abstract de su cadena de herencia.
+// Solución: implementar Arrancar(), o declarar Patinete como abstract y pasar la obligación.
+
+// --- 3 · CS0507: un override no puede cambiar el modificador de acceso ---
+// class Patinete : VehiculoMotorizado
+// {
+//     public Patinete() : base("Xiaomi", "Pro 2", 25m, 2, 0.4m, "Eléctrico") { }
+//     public override string Tipo => "Patinete";
+//     public override string DetalleEspecifico() => "plegable";   // en la base es protected
+//     public override void Inspeccionar() { }
+//     public override void Arrancar() { }
+// }
+// Por qué: es el error del artículo (protected abstract en la base, public override en la derivada).
+
+// --- 4 · CS0418: un tipo abstracto no puede ser sealed ni static ---
+// abstract sealed class Plantilla { }
+// Por qué: abstract exige heredar para completarla; sealed prohíbe heredar. Se contradicen.
+
+// --- 5 · CS0513: un miembro abstract solo puede estar en una clase abstract ---
+// class Taller
+// {
+//     public abstract void Reparar();
+// }
+// Por qué: si Taller fuera concreta, se podría hacer new Taller() y llamar a un método sin código.
+
+// --- 6 · CS0500: un miembro abstract no puede tener cuerpo ---
+// abstract class Taller
+// {
+//     public abstract void Reparar() { }
+// }
+// Por qué: si quieres un comportamiento por defecto que se pueda cambiar, usa virtual, no abstract.
+
+// --- 7 · CS0509: no se puede heredar de una clase sealed ---
+// class Deportivo : Coche { }
+
+// --- 8 · CS0239: no se puede sobrescribir un método sealed override ---
+// class CamionArticulado : Camion
+// {
+//     public CamionArticulado() : base("Scania", "R500", 110m, 500m, "Diésel", 40000m, 5) { }
+//     public override void Arrancar() { }   // Camion.Arrancar() es sealed override
+// }

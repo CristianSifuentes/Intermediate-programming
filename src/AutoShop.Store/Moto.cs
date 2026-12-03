@@ -1,6 +1,6 @@
 namespace AutoShop.Store;
 
-public class Moto : Vehiculo, IInspeccionable, IEvaluable
+public class Moto : VehiculoMotorizado, IEvaluable
 {
     // Las propiedades permiten establecer información común entre diferentes clases.
     public int Cilindrada { get; set; }
@@ -15,20 +15,30 @@ public class Moto : Vehiculo, IInspeccionable, IEvaluable
         string modelo,
         decimal velocidadMaxima,
         int numeroRuedas,
+        decimal potenciaMotor,
+        string tipoCombustible,
         int cilindrada)
-        : base(marca, modelo, velocidadMaxima, numeroRuedas)
+        : base(marca, modelo, velocidadMaxima, numeroRuedas, potenciaMotor, tipoCombustible)
     {
         Cilindrada = cilindrada;
     }
 
-    
+    public override string Tipo => "Moto";
+
+    protected override string DetalleEspecifico() => $"{Cilindrada} cc";
 
     public override void Acelerar()
     {
         Console.WriteLine("Acelerando motocicleta...");
     }
 
-    public void Inspeccionar()
+    public override void Arrancar()
+    {
+        MotorEncendido = true;
+        Console.WriteLine($"Arrancando moto {Marca} {Modelo}: {Cilindrada} cc, {PotenciaMotor} hp.");
+    }
+
+    public override void Inspeccionar()
     {
         FechaInspeccion = DateTime.Now;
         Console.WriteLine($"Inspeccionando motocicleta: {Marca} {Modelo}");
