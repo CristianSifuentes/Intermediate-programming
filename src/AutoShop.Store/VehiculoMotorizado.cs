@@ -25,12 +25,8 @@ public abstract class VehiculoMotorizado : Vehiculo, IInspeccionable
         string tipoCombustible)
         : base(marca, modelo, velocidadMaxima, numeroRuedas)
     {
-        if (potenciaMotor <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(potenciaMotor), "La potencia debe ser mayor que cero.");
-        }
-
-        PotenciaMotor = potenciaMotor;
+        // Llamada a un método estático: Clase.Metodo(...), sin crear ningún objeto Validar.
+        PotenciaMotor = Validar.MayorQueCero(potenciaMotor, nameof(potenciaMotor));
         TipoCombustible = tipoCombustible;
     }
 

@@ -6,6 +6,17 @@ public abstract class Vehiculo
 {
     private decimal _velocidadActual;
 
+    // Campo estático: existe UNA sola copia para toda la clase, no una por objeto.
+    // Todos los vehículos (motos, coches, camiones...) comparten este contador.
+    private static int _totalCreados;
+
+    // Propiedad estática: se lee con el nombre de la clase, Vehiculo.TotalCreados.
+    public static int TotalCreados => _totalCreados;
+
+    // Método estático en una clase NO estática: no necesita ningún vehículo concreto.
+    // Desde aquí NO se puede usar Marca, Modelo ni this (CS0120): no hay objeto.
+    public static string Resumen() => $"Vehículos creados: {_totalCreados}";
+
     public decimal VelocidadMaxima { get; set; }
 
     public decimal VelocidadActual
@@ -37,6 +48,7 @@ public abstract class Vehiculo
     // protected: solo las derivadas pueden llamar a los constructores (vía : base(...)).
     protected Vehiculo()
     {
+        _totalCreados++;   // un constructor de instancia SÍ puede tocar lo estático
     }
 
     protected Vehiculo(
@@ -44,6 +56,7 @@ public abstract class Vehiculo
         string modelo,
         decimal velocidadMaxima,
         int numeroRuedas)
+        : this()   // reutiliza el constructor que cuenta, para no contar dos veces
     {
         Marca = marca;
         Modelo = modelo;

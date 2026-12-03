@@ -16,14 +16,8 @@ public abstract class Pieza : IPieza
     public string Describir() => $"{Nombre} -> Área: {Area()}, Perímetro: {Perimetro()}";
 
     // protected static: una utilidad común solo para las derivadas.
-    // Evita repetir la misma validación en cada figura.
-    protected static decimal ValidarMedida(decimal valor, string nombreParametro)
-    {
-        if (valor <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nombreParametro, "La medida debe ser mayor que cero.");
-        }
-
-        return valor;
-    }
+    // Un miembro estático dentro de una clase NO estática (incluso abstracta): convive con los de instancia.
+    // Delega en la clase estática Validar para no repetir la regla.
+    protected static decimal ValidarMedida(decimal valor, string nombreParametro) =>
+        Validar.MayorQueCero(valor, nombreParametro);
 }

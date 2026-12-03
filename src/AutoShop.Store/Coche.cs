@@ -52,8 +52,4 @@ public sealed class Coche : VehiculoMotorizado
         Console.WriteLine($"Inspeccionando coche: {Marca} {Modelo}");
         Console.WriteLine($"Tracción: {Traccion}");
     }
-
-    // Sobrecarga: mismo nombre, distintos parámetros
-    public int Suma(int a, int b) => a + b;
-    public string Suma(string a, string b) => a + b;
 }

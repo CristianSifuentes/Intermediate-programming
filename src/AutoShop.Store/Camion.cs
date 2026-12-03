@@ -24,12 +24,7 @@ public class Camion : VehiculoMotorizado
             throw new ArgumentOutOfRangeException(nameof(numeroEjes), "Un camión necesita al menos 2 ejes.");
         }
 
-        if (capacidadCarga <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(capacidadCarga), "La capacidad de carga debe ser mayor que cero.");
-        }
-
-        CapacidadCarga = capacidadCarga;
+        CapacidadCarga = Validar.MayorQueCero(capacidadCarga, nameof(capacidadCarga));
         NumeroEjes = numeroEjes;
     }
 
@@ -55,10 +50,7 @@ public class Camion : VehiculoMotorizado
 
     public void Cargar(decimal kilos)
     {
-        if (kilos <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(kilos), "La carga debe ser mayor que cero.");
-        }
+        Validar.MayorQueCero(kilos, nameof(kilos));
 
         if (CargaActual + kilos > CapacidadCarga)
         {
