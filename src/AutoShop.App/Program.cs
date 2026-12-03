@@ -92,3 +92,30 @@ for (int i = 0; i < registro.TotalObservaciones; i++)
 // IPieza: una capacidad ajena a la jerarquía Vehiculo
 IPieza pieza = new Cuadrado(5m);
 Console.WriteLine($"\nCuadrado -> Área: {pieza.Area()}, Perímetro: {pieza.Perimetro()}");
+
+
+// Paso 1: sobrecarga de métodos (mismo nombre, distintos parámetros)
+Console.WriteLine("\n--- Sobrecarga: Suma ---");
+Console.WriteLine($"Suma(int, int):       {coche.Suma(2, 3)}");
+Console.WriteLine($"Suma(string, string): {coche.Suma("Auto", "Shop")}");
+
+
+// Paso 2: sobrecarga frente a sobrescritura
+// Observa: Acelerar() ejecuta la 
+// versión de Moto (dinámico); Acelerar(50m) siempre ejecuta 
+// la de Vehiculo (estático, no es virtual).
+// Se puede usar un objeto de tipo Vehiculo para referenciar a un objeto de tipo Moto
+Vehiculo v1 = moto;
+v1.Acelerar();
+v1.Acelerar(30m);
+
+IEvaluable e  = moto;
+e.Evaluar(true);
+
+// Paso 4: params, reglas de resolución, coste del arreglo
+registro.Agregar("A");
+registro.Agregar("B", "C", "D");
+
+Vehiculo v2 = coche;
+
+
