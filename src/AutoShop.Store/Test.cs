@@ -19,6 +19,11 @@ public class Test
         Console.WriteLine($"Revisando moto: {moto.Marca} {moto.Modelo}");
     }
 
+    public void Revisar(string? texto)
+    {
+        Console.WriteLine($"Revisando texto: {texto}");
+    }
+
     
     
 

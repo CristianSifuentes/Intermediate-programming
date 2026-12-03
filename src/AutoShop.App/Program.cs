@@ -110,12 +110,25 @@ v1.Acelerar();
 v1.Acelerar(30m);
 
 IEvaluable e  = moto;
-e.Evaluar(true);
+// e.Evaluar(true);   // Paso 3: CS7036, IEvaluable solo conoce Evaluar(bool, string)
+moto.Evaluar(true);     // desde Moto sí existe la sobrecarga
 
 // Paso 4: params, reglas de resolución, coste del arreglo
 registro.Agregar("A");
 registro.Agregar("B", "C", "D");
 
-Vehiculo v2 = coche;
+// Paso 5: la sobrecarga se resuelve por el tipo declarado de la variable
+Console.WriteLine("\n--- Paso 5: tipo declarado ---");
+Test test = new();
+Vehiculo v2 = moto;    // mismo objeto, variable de tipo Vehiculo
 
+test.Revisar(v2);      // "Revisando vehículo": decide el tipo de la variable (Vehiculo)
+test.Revisar(moto);    // "Revisando moto": la variable es Moto
 
+// null encaja en Vehiculo y en Moto; el compilador elige Revisar(Moto) por ser más específico.
+// Compila, pero lanza NullReferenceException al ejecutarse porque Revisar lee moto.Marca.
+// test.Revisar(null!);
+
+// Para ver CS0121: añade Revisar(string texto) en Test.cs y descomenta:
+// test.Revisar(null!);            // ❌ CS0121: ambigua entre Revisar(Moto) y Revisar(string)
+test.Revisar((string?)null);    // ✅ el cast resuelve la ambigüedad
