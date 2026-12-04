@@ -81,7 +81,7 @@ Console.WriteLine($"\nCoche 2: {coche2.Marca} {coche2.Modelo}, Tracción: {coche
 
 // IEvaluable: la evaluación se hace a través de un método, no asignando propiedades
 moto.Evaluar(true, "Frenos y luces en buen estado");
-Console.WriteLine($"\nMoto aprobada: {moto.EstaAprobado} ({moto.FechaEvaluacion:g}) - {moto.Observaciones}");
+Console.WriteLine($"\nMoto: {moto.EstadoEvaluacion()} - {moto.Observaciones}");
 
 // IRegistroInspeccion: acceso por indexador
 RegistroInspeccion registro = new();
@@ -349,6 +349,28 @@ Console.WriteLine($"Resúmenes con nombre: {resumenes.Count}");
 // Funciones locales con dynamic (van aquí, dentro de las instrucciones de nivel superior).
 static string MarcaLocal(dynamic dato) => (string)dato.Marca;
 static string MarcaMalEscrita(dynamic dato) => (string)dato.Marka;   // compila: dynamic no se comprueba
+
+// ============================================================================
+// Tipos nullables: T? permite que un tipo de VALOR (int, decimal, DateTime...) sea null
+// ============================================================================
+
+// Paso 1 (nullables): una moto recién creada todavía no tiene fecha de evaluación.
+Console.WriteLine("\n--- Tipos nullables: FechaEvaluacion ---");
+Moto motoNueva = new("Yamaha", "MT-07", 214m, 2, 73m, "Gasolina", 689);
+
+Console.WriteLine($"¿Evaluada? {motoNueva.FueEvaluada}");              // False: FechaEvaluacion es null
+Console.WriteLine($"Estado: {motoNueva.EstadoEvaluacion()}");           // Pendiente de evaluación
+// DateTime fecha = motoNueva.FechaEvaluacion;                          // ❌ CS0266 (DateTime? no se convierte solo en DateTime) + CS8629 (puede ser null)
+
+motoNueva.Evaluar(true, "Revisión de los 1000 km");
+
+Console.WriteLine($"¿Evaluada? {motoNueva.FueEvaluada}");              // True
+if (motoNueva.FechaEvaluacion.HasValue)
+{
+    DateTime fecha = motoNueva.FechaEvaluacion.Value;                   // patrón del artículo: HasValue y luego Value
+    Console.WriteLine($"Evaluada el {fecha:dd/MM/yyyy}");
+}
+Console.WriteLine($"Estado: {motoNueva.EstadoEvaluacion()}");
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores

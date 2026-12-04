@@ -5,10 +5,28 @@ public class Moto : VehiculoMotorizado, IEvaluable
     // Las propiedades permiten establecer información común entre diferentes clases.
     public int Cilindrada { get; set; }
     public bool EstaAprobado { get; private set; }
-    public DateTime FechaEvaluacion { get; private set; }
+    // Tipo nullable: empieza en null (sin evaluar) y solo Evaluar() le da un valor.
+    public DateTime? FechaEvaluacion { get; private set; }
     public string Observaciones { get; private set; } = string.Empty;
 
-    public DateTime FechaInspeccion { get; private set; }
+    public DateTime? FechaInspeccion { get; private set; }
+
+    // HasValue: true si hay fecha, false si es null. Es una PROPIEDAD, no un método
+    // (el artículo escribe HasValue(), que da CS1955).
+    public bool FueEvaluada => FechaEvaluacion.HasValue;
+
+    // Leer un nullable de forma segura: comprobar HasValue ANTES de usar Value.
+    // (Value sobre un null lanza InvalidOperationException).
+    public string EstadoEvaluacion()
+    {
+        if (FechaEvaluacion.HasValue)
+        {
+            DateTime fecha = FechaEvaluacion.Value;   // aquí es seguro: sabemos que hay valor
+            return $"{(EstaAprobado ? "Aprobada" : "Suspendida")} el {fecha:dd/MM/yyyy HH:mm}";
+        }
+
+        return "Pendiente de evaluación";
+    }
 
     public Moto(
         string marca,
