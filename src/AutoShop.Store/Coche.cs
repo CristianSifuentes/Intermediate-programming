@@ -30,6 +30,31 @@ public sealed class Coche : VehiculoMotorizado
         Traccion = traccion;
     }
 
+    // Lección 23 · Un array de STRUCTS dentro de una CLASE.
+    // El array es un objeto en el heap, y los 4 Neumatico van DENTRO de él, uno detrás de otro
+    // (no son 4 objetos sueltos con 4 referencias). Un struct no vive "siempre en el stack":
+    // vive donde vive lo que lo contiene. Aquí, en el heap, dentro del array, dentro del coche.
+    private readonly Neumatico[] _neumaticos = [Neumatico.Nuevo, Neumatico.Nuevo, Neumatico.Nuevo, Neumatico.Nuevo];
+
+    // Se devuelve una vista de solo lectura (lección 3): leer un Neumatico da una COPIA del valor.
+    // Ojo: 'IReadOnlyList<Neumatico> Neumaticos => _neumaticos;' NO bastaría: el objeto devuelto
+    // seguiría siendo el array (una referencia al MISMO objeto) y '(Neumatico[])coche.Neumaticos'
+    // permitiría escribir en él. AsReadOnly() envuelve el array en un objeto que no deja escribir.
+    public IReadOnlyList<Neumatico> Neumaticos => _vistaNeumaticos ??= _neumaticos.AsReadOnly();
+
+    private System.Collections.ObjectModel.ReadOnlyCollection<Neumatico>? _vistaNeumaticos;
+
+    public void CambiarNeumatico(int posicion, Neumatico nuevo) => _neumaticos[posicion] = nuevo;
+
+    // _neumaticos[i] = ... escribe DIRECTAMENTE en el elemento del array (un array da acceso a la variable).
+    public void InflarTodos()
+    {
+        for (int i = 0; i < _neumaticos.Length; i++)
+        {
+            _neumaticos[i] = _neumaticos[i].Inflado();
+        }
+    }
+
     public override string Tipo => "Coche";
 
     protected override string DetalleEspecifico() => $"tracción {Traccion}";

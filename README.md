@@ -44,7 +44,8 @@ dotnet run --project src/AutoShop.App
 19. [Expresiones regulares](#19-expresiones-regulares)
 20. [Tuplas](#20-tuplas)
 21. [Operadores de conversión](#21-operadores-de-conversión-implicit--explicit)
-22. [Documentación](#documentación)
+22. [22. Tipos por valor y por referencia](#22-tipos-por-valor-y-por-referencia)
+23. [Documentación](#documentación)
 
 ---
 
@@ -848,6 +849,41 @@ Límites: no hay conversiones propias desde/hacia interfaces (CS0552, y CS0029 a
 | `implicit` y `explicit` para los mismos tipos | CS0557 |
 | Operador no `public static` | CS0558 |
 | Conversión hacia una interfaz | CS0552 |
+
+---
+
+## 22. Tipos por valor y por referencia
+
+- **Valor** (`struct`, `record struct`, `int`, `decimal`, `enum`…): la variable **contiene** los datos; asignar **copia** los datos.
+- **Referencia** (`class`, `record`, `string`, arrays…): la variable contiene la **dirección** de un objeto del heap; asignar copia la dirección y las dos variables **comparten** el objeto.
+
+Demostración en [Leccion23ValorYReferencia.cs](src/AutoShop.App/Lecciones/Leccion23ValorYReferencia.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Neumatico` (`readonly record struct`) | Tipo por valor del dominio: pequeño, inmutable, sin identidad. `Inflado()` devuelve uno nuevo con `with` |
+| `Coche._neumaticos` | Un array de structs dentro de una clase: los 4 valores viven **en el heap**, dentro del array. Leer un elemento da una copia |
+| `Coche.Neumaticos` | `AsReadOnly()`: devolver el array como `IReadOnlyList` dejaría escribir con un *cast* (es la misma referencia) |
+| Paso 2 | Por defecto se pasa una copia de la variable: con una clase, la copia de la referencia (se puede cambiar el objeto, no reasignar la variable de fuera). `ref`, `in`, `out` |
+| Paso 4 | Structs mutables: CS1612 con `lista[0].X = …`, y copias silenciosas en `foreach` y al leer de una lista |
+| Paso 6 | 10.000 puntos de dos `int`: unos 320 KB como clase y 80 KB como struct |
+
+Correcciones al artículo:
+
+- Un struct **no** vive siempre en el stack: vive donde vive lo que lo contiene (campo de clase o elemento de array → heap).
+- La pauta es unos **16 bytes** (no 16 KB), y es una recomendación, no un límite. `Neumatico` mide 24 bytes.
+- Lo que tiene que sobrevivir a la función va en el **heap**, no en el stack (el artículo lo dice al revés).
+- `record` también puede ser de valor: `record struct` (C# 10).
+
+| Regla | Error |
+|---|---|
+| Modificar un miembro de la copia devuelta (`lista[0].Presion = …`) | CS1612 |
+| Asignar una propiedad de un `readonly record struct` | CS8852 |
+| Un struct que hereda de otro struct | CS0527 |
+| Asignar `null` a un struct sin `?` | CS0037 |
+| Asignar a un parámetro `in` | CS8331 |
+| Salir sin asignar un parámetro `out` | CS0177 |
+| `ReferenceEquals` con un tipo de valor | CA2013 |
 
 ---
 
