@@ -53,7 +53,8 @@ dotnet run --project src/AutoShop.App
 28. [28. Colas de prioridad (PriorityQueue<TElement, TPriority>)](#28-colas-de-prioridad-priorityqueuetelement-tpriority)
 29. [29. Dobles de prueba: stub, fake y mock](#29-dobles-de-prueba-stub-fake-y-mock)
 30. [30. El atributo [Flags]](#30-el-atributo-flags)
-31. [Documentación](#documentación)
+31. [31. Asignación condicional nula (?.=, C# 14)](#31-asignación-condicional-nula--c-14)
+32. [Documentación](#documentación)
 
 ---
 
@@ -1100,6 +1101,29 @@ Corrección importante al artículo: en `ThirdValue = 10` el 10 es **diez** en d
 | `a && b` entre enums | CS0019 |
 | Valor que no cabe en el tipo subyacente | CS0031 |
 | `\|` entre dos enums distintos | CS0019 |
+
+---
+
+## 31. Asignación condicional nula (`?.=`, C# 14)
+
+Hasta C# 13, `?.` y `?[]` solo servían para leer. Desde C# 14 también para escribir: `cliente?.Email = "…"` equivale a `if (cliente is not null) cliente.Email = "…";`. Funciona con `=`, con las asignaciones compuestas (`+=`, `??=`…) y con indexadores; no con `++`/`--`.
+
+Demostración en [Leccion32AsignacionCondicionalNula.cs](src/AutoShop.App/Lecciones/Leccion32AsignacionCondicionalNula.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `ServicioInspeccion` | `vehiculo.Propietario?.Email ??= emailDueno;` y `vehiculo.Propietario?.AvisosRecibidos += 1;` (un vehículo puede no tener dueño) |
+| Paso 2 | Si la izquierda es null, la parte derecha **ni se evalúa** (una llamada a un método no ocurre) |
+| Paso 3 | `diccionario?["PF-123"] = 10` y `+= 5`; el valor de la expresión es lo asignado o `null` |
+| Paso 4 | Escribir `x?.` hace que el análisis de nulos considere que `x` puede ser null a partir de ahí |
+
+El artículo es de la época de la preview; hoy es estable y no hace falta `<LangVersion>preview</LangVersion>`.
+
+| Regla | Error |
+|---|---|
+| `cliente?.Avisos++` | CS1059 |
+| Usar `x.Miembro` después de `x?.Miembro = …` | CS8602 |
+| Asignar a una llamada (`coche?.Metodo() = …`) | CS0131 |
 
 ---
 
