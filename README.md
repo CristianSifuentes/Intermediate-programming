@@ -1250,6 +1250,7 @@ También se activa `CentralPackageTransitivePinningEnabled`: una dependencia ind
 |---|---|
 | [docs/guia-poo-autoshop.pdf](docs/guia-poo-autoshop.pdf) | Guía general (3.ª edición, 17 hojas): cada concepto de POO señalado en el archivo y la línea del proyecto donde se aplica, y un mapa de dónde vive cada lección de la 12 a la 36 |
 | [docs/bajo-nivel/](docs/bajo-nivel/) | Siete guías a bajo nivel (IL, metadatos, distribución en memoria y código ARM64 del JIT), obtenidas compilando este proyecto |
+| [docs/lo-que-no-haria.pdf](docs/lo-que-no-haria.pdf) | Antipatrones (2.ª edición, 25 hojas): 40 reglas de «lo que no haría» para los conceptos de las lecciones 1 a 11, cada una comprobada contra el código actual. 13 fallos siguen abiertos, 3 ya están resueltos, y el documento cierra con un plan de refactor por prioridad |
 | [docs/fuentes/](docs/fuentes/) | Fuentes HTML/Python de las guías y cómo regenerar los PDF cuando cambie el código |
 | [docs/sealed-herencia-propiedades-polimorfismo.pdf](docs/sealed-herencia-propiedades-polimorfismo.pdf) | Primera versión: `sealed`, herencia y polimorfismo |
 | [docs/sobrecarga-de-metodos.pdf](docs/sobrecarga-de-metodos.pdf) | Primera versión: sobrecarga de métodos |
