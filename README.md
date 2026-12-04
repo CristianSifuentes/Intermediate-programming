@@ -46,7 +46,8 @@ dotnet run --project src/AutoShop.App
 21. [Operadores de conversión](#21-operadores-de-conversión-implicit--explicit)
 22. [22. Tipos por valor y por referencia](#22-tipos-por-valor-y-por-referencia)
 23. [23. Comprobar valores nulos](#23-comprobar-valores-nulos)
-24. [Documentación](#documentación)
+24. [24. Colas (Queue<T>)](#24-colas-queuet)
+25. [Documentación](#documentación)
 
 ---
 
@@ -918,6 +919,28 @@ Correcciones al artículo: `int i = null` no compila (CS0037); la sintaxis `para
 | `==` sin `!=` | CS0216 |
 | Comparar con null un struct (siempre false) | CS8073 |
 | `string texto!!` | CS1003 |
+
+---
+
+## 24. Colas (`Queue<T>`)
+
+FIFO: el primero que entra es el primero que sale. `Enqueue` (al final), `Dequeue` (saca el primero), `Peek` (mira el primero sin sacarlo), todas O(1). `TryDequeue`/`TryPeek` evitan la `InvalidOperationException` con la cola vacía.
+
+Demostración en [Leccion25Colas.cs](src/AutoShop.App/Lecciones/Leccion25Colas.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `ColaTaller` | Vehículos esperando turno: encapsula un `Queue<VehiculoMotorizado>` con capacidad y sin duplicados; se vacía con `while (TryAtenderSiguiente(out …))` |
+| `Colecciones/ColaCircular<T>` | El ejercicio de entrevista del artículo: `Dequeue` sobre un array. Buffer circular con cabeza y final que dan la vuelta, crecimiento al doble y detección de cambios durante el `foreach` |
+| Paso 2 | `foreach` no saca nada; sacar dentro del `foreach` lanza "Collection was modified"; `Peek` devuelve el mismo objeto |
+| Paso 4 | Sacar 100.000 del principio: `List.RemoveAt(0)` es O(n) cada vez (cientos de ms) y `Queue.Dequeue` es O(1) (menos de 1 ms) |
+| Paso 5 | `Queue<T>` con varios hilos se corrompe; `ConcurrentQueue<T>` no. Para productor/consumidor, `Channel<T>` |
+
+| Regla | Error |
+|---|---|
+| `cola[0]` (no hay indexador) | CS0021 |
+| `cola.Add(…)` (es `Enqueue`) | CS1061 |
+| `cola.Dequeue("Opel")` (no se elige cuál sale) | CS1501 |
 
 ---
 
