@@ -1,5 +1,7 @@
 using AutoShop.Store;
 using AutoShop.Store.Extensions;   // sin este using, los métodos de extensión no aparecen (CS1061)
+using System.Reflection;                // ParameterInfo, NullabilityInfoContext (paso 4 de nullables)
+using System.Runtime.CompilerServices;  // Unsafe.SizeOf (paso 4 de nullables)
 
 // Crear vehículos
 Moto moto = new(
@@ -448,6 +450,42 @@ object? cajaVacia = indiceFrenos;
 object? cajaLlena = indiceAceite;
 Console.WriteLine($"object de int? null: {(cajaVacia is null ? "null" : cajaVacia.GetType().Name)}");
 Console.WriteLine($"object de int? 1:    {cajaLlena?.GetType().Name}");     // Int32, no Nullable<Int32>
+
+// Paso 4 (nullables): '?' significa DOS cosas distintas según el tipo.
+//   int?, DateTime?  (tipos de VALOR)      → otro tipo real: System.Nullable<T>, un struct con HasValue + valor.
+//   string?, Vehiculo? (tipos de REFERENCIA) → el MISMO tipo; '?' solo es una anotación para el compilador
+//                                              (activada con <Nullable>enable</Nullable> en Directory.Build.props).
+Console.WriteLine("\n--- Tipos nullables: valor frente a referencia ---");
+
+// a) Tipo de valor: int? NO es int.
+Console.WriteLine($"typeof(int?) == typeof(int): {typeof(int?) == typeof(int)}");                 // False
+Console.WriteLine($"typeof(int?).Name: {typeof(int?).Name}, tipo de dentro: {Nullable.GetUnderlyingType(typeof(int?))?.Name}");
+
+// Lo que cuesta en memoria: el valor + un bool HasValue, redondeado por alineación.
+Console.WriteLine($"Tamaño int: {Unsafe.SizeOf<int>()} B → int?: {Unsafe.SizeOf<int?>()} B");
+Console.WriteLine($"Tamaño DateTime: {Unsafe.SizeOf<DateTime>()} B → DateTime?: {Unsafe.SizeOf<DateTime?>()} B");
+Console.WriteLine($"Tamaño decimal: {Unsafe.SizeOf<decimal>()} B → decimal?: {Unsafe.SizeOf<decimal?>()} B");
+
+// b) En tu proyecto: Moto.FechaEvaluacion (paso 1) es de verdad Nullable<DateTime>.
+Type tipoFecha = typeof(Moto).GetProperty(nameof(Moto.FechaEvaluacion))!.PropertyType;
+Console.WriteLine($"Moto.FechaEvaluacion → {tipoFecha.Name}<{Nullable.GetUnderlyingType(tipoFecha)?.Name}>");
+
+// c) Tipo de referencia: el '?' de Test.Revisar(string?) y de MasRapido() → Vehiculo? NO cambia el tipo.
+//    El compilador lo guarda como un atributo ([Nullable]) que solo él lee para avisarte.
+NullabilityInfoContext nulabilidad = new();
+
+ParameterInfo parametroTexto = typeof(Test).GetMethod(nameof(Test.Revisar), [typeof(string)])!.GetParameters()[0];
+Console.WriteLine($"Test.Revisar(string? texto) → tipo real: {parametroTexto.ParameterType.Name}, anotación: {nulabilidad.Create(parametroTexto).ReadState}");
+
+ParameterInfo retornoMasRapido = typeof(VehiculoExtensions).GetMethod(nameof(VehiculoExtensions.MasRapido))!.ReturnParameter;
+Console.WriteLine($"MasRapido() → Vehiculo?    → tipo real: {retornoMasRapido.ParameterType.Name}, anotación: {nulabilidad.Create(retornoMasRapido).ReadState}");
+
+// typeof(string?)                        // ❌ CS8639: typeof no admite un tipo de referencia anotado: no es otro tipo
+
+// d) Consecuencia práctica:
+//    - int? se comprueba SIEMPRE, también al ejecutar (Value lanza InvalidOperationException).
+//    - string? solo se comprueba AL COMPILAR (avisos CS86xx). Al ejecutar, un string puede ser null
+//      igualmente si viene de código sin anotar o se fuerza con '!'.
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
