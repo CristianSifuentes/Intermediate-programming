@@ -119,6 +119,14 @@ public abstract class Vehiculo
     public string MostrarInformacion() =>
         $"[{Tipo}] {Marca} {Modelo} · {VelocidadMaxima} km/h · {NumeroRuedas} ruedas · {DetalleEspecifico()}";
 
+    // sealed override en la BASE (lección 5): Vehiculo sobrescribe object.ToString() y lo sella.
+    // Así TODOS los vehículos se imprimen con el mismo formato (el del método plantilla).
+    // Una derivada que quiera cambiar lo que se ve no toca ToString: sobrescribe DetalleEspecifico().
+    //   - Sigue siendo polimórfico: object o = moto; o.ToString() ejecuta ESTA versión.
+    //   - Pero la cadena de overrides se corta aquí: en Moto, "override ToString" da CS0239.
+    // Es la forma de decir "esto es parte del diseño, no un punto de extensión".
+    public sealed override string ToString() => MostrarInformacion();
+
     // protected abstract: obligatorio en las derivadas, pero invisible desde fuera de la jerarquía.
     // Al sobrescribirlo, la derivada debe mantener protected (cambiarlo da CS0507).
     protected abstract string DetalleEspecifico();
