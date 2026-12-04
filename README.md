@@ -39,7 +39,8 @@ dotnet run --project src/AutoShop.App
 14. [Generics](#14-generics)
 15. [Indexadores](#15-indexadores)
 16. [Tests unitarios](#16-tests-unitarios)
-17. [Documentación](#documentación)
+17. [Mocks](#17-mocks)
+18. [Documentación](#documentación)
 
 ---
 
@@ -712,6 +713,32 @@ Trampas encontradas al escribirlos:
 | `[InlineData(0.01)]` para un `decimal` | Un atributo no admite `decimal`: llega `0,0100000000000000002…` y el test falla. Usa `TheoryData<decimal, decimal>` + `[MemberData]` |
 | `Moto.Evaluar` usa `DateTime.Now` | El test solo puede comprobar un intervalo (`Assert.InRange`). Dependencia oculta del reloj: se arregla en la lección de mocks |
 | `Vehiculo.ErrorVelocimetro` es `internal` | Los tests lo ven gracias a `InternalsVisibleTo` (en la App, CS0117) |
+
+---
+
+## 17. Mocks
+
+Un test unitario prueba **una** clase. Si esa clase usa una base de datos, un email o el reloj, esas dependencias se sustituyen por objetos simulados que el test controla. Requisito de diseño: la clase **recibe** sus dependencias (por constructor) y depende de **interfaces** o clases abstractas.
+
+```csharp
+Mock<IRepositorioVehiculos> repo = new();
+repo.Setup(r => r.Buscar("1234ABC")).Returns(moto);                     // qué devolver
+ServicioInspeccion servicio = new(repo.Object, notificador.Object, reloj.Object);
+servicio.Inspeccionar("1234ABC", ["Frenos"], email);
+repo.Verify(r => r.GuardarInspeccion("1234ABC", false, ahora), Times.Once);   // qué se llamó
+```
+
+Tests en [ServicioInspeccionTests.cs](tests/AutoShop.Tests/ServicioInspeccionTests.cs) (Moq 4.21); demostración sin librería en [Leccion18Mock.cs](src/AutoShop.App/Lecciones/Leccion18Mock.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `ServicioInspeccion` | Lógica con tres dependencias: `IRepositorioVehiculos`, `INotificador`, `TimeProvider` |
+| `Moto.Reloj` (`TimeProvider`, `init`) | El reloj como dependencia: el test de la lección 17 pasa de `InRange` a una fecha **exacta**, y "pasan 40 días" sin esperar |
+| Tests | `Setup/Returns`, `It.IsAny`, `It.Is(...)`, `Verify` + `Times`, `Callback`, `Throws`, `VerifyNoOtherCalls`, `MockBehavior.Strict` |
+| `MockDeClasesTests` | Moq crea una derivada en ejecución: miembro `virtual` ✅, no virtual → `NotSupportedException`, clase `sealed` (`Coche`) → `NotSupportedException` |
+| `RepositorioQueRecuerda`, `RelojFijo` | Lo que Moq genera, escrito a mano |
+
+Nota: en 2023 Moq 4.20.0 incluyó *SponsorLink* (leía el email de git); se retiró en 4.20.2. Alternativas: NSubstitute, FakeItEasy.
 
 ---
 
