@@ -131,6 +131,23 @@ public abstract class Vehiculo
     // Al sobrescribirlo, la derivada debe mantener protected (cambiarlo da CS0507).
     protected abstract string DetalleEspecifico();
 
+    // Lección 21 · Deconstruct: permite "desmontar" un vehículo en variables, igual que una tupla.
+    //   var (marca, modelo) = moto;      →  el compilador llama a moto.Deconstruct(out marca, out modelo)
+    // No hace falta interfaz: el compilador busca un método con ese nombre y parámetros out (patrón).
+    // Los record (como ResumenVehiculo) lo generan solos para sus parámetros posicionales.
+    public void Deconstruct(out string marca, out string modelo)
+    {
+        marca = Marca;
+        modelo = Modelo;
+    }
+
+    // Sobrecarga con tres valores: se elige por el NÚMERO de variables de la izquierda.
+    public void Deconstruct(out string marca, out string modelo, out decimal velocidadMaxima)
+    {
+        (marca, modelo) = this;   // reutiliza el de dos (deconstrucción dentro de la propia clase)
+        velocidadMaxima = VelocidadMaxima;
+    }
+
     // virtual (no abstract): hay un comportamiento por defecto que las derivadas PUEDEN cambiar.
     public virtual void Acelerar()
     {
