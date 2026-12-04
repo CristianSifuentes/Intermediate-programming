@@ -47,7 +47,8 @@ dotnet run --project src/AutoShop.App
 22. [22. Tipos por valor y por referencia](#22-tipos-por-valor-y-por-referencia)
 23. [23. Comprobar valores nulos](#23-comprobar-valores-nulos)
 24. [24. Colas (Queue<T>)](#24-colas-queuet)
-25. [Documentación](#documentación)
+25. [25. Pilas (Stack<T>)](#25-pilas-stackt)
+26. [Documentación](#documentación)
 
 ---
 
@@ -941,6 +942,29 @@ Demostración en [Leccion25Colas.cs](src/AutoShop.App/Lecciones/Leccion25Colas.c
 | `cola[0]` (no hay indexador) | CS0021 |
 | `cola.Add(…)` (es `Enqueue`) | CS1061 |
 | `cola.Dequeue("Opel")` (no se elige cuál sale) | CS1501 |
+
+---
+
+## 25. Pilas (`Stack<T>`)
+
+LIFO: el último que entra es el primero que sale. `Push` (arriba), `Pop` (saca el de arriba), `Peek` (lo mira), todas O(1); `TryPop`/`TryPeek` sin excepción.
+
+Demostración en [Leccion26Stack.cs](src/AutoShop.App/Lecciones/Leccion26Stack.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `OrdenTrabajo` | Deshacer y rehacer con dos pilas de cambios (`Cambio`, un `readonly record struct` privado). Deshacer un "quitar" devuelve la tarea a su posición; un cambio nuevo vacía la pila de rehacer |
+| Paso 2 | `foreach` recorre de la cima al fondo; `new Stack<T>(pila)` deja la copia **invertida** |
+| Paso 3 | Almacén de neumáticos: una pila vende siempre el lote más nuevo y deja envejecer el fondo; una cola rota bien el stock |
+| Paso 4 | La pila de llamadas y `StackOverflowException`; recorrer la jerarquía de `Vehiculo` con un `Stack<T>` en lugar de recursión |
+
+El `Stack` no genérico guarda `object`: mete cada valor en una caja y obliga a hacer *cast* (CS0266). Siempre `Stack<T>`.
+
+| Regla | Error |
+|---|---|
+| `pila[0]` (no hay indexador) | CS0021 |
+| `Push()` sin elemento | CS7036 |
+| `int x = pilaNoGenerica.Pop()` | CS0266 |
 
 ---
 
