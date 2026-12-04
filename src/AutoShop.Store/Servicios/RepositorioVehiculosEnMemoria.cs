@@ -5,16 +5,27 @@ namespace AutoShop.Store;
 // una implementación de verdad, pero simplificada (memoria en vez de base de datos).
 public sealed class RepositorioVehiculosEnMemoria : IRepositorioVehiculos
 {
-    private readonly Dictionary<string, VehiculoMotorizado> _vehiculos = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<string> _historial = new();
+    // Lección 28 · La CLAVE es una Matricula (readonly record struct, lección 22), no un string.
+    // Antes era Dictionary<string, ...> con StringComparer.OrdinalIgnoreCase: Registrar normalizaba,
+    // pero Buscar("1234bcd") no, y no encontraba el "1234 BCD" guardado (el comparador ignora
+    // mayúsculas, no espacios ni guiones). Con Matricula como clave, la normalización la hace el
+    // TIPO al construirse, y Equals/GetHashCode por valor (generados por 'record') hacen el resto.
+    private readonly Dictionary<Matricula, VehiculoMotorizado> _vehiculos = [];
+    private readonly List<string> _historial = [];
 
-    public IReadOnlyList<string> Historial => _historial;
+    public IReadOnlyList<string> Historial => _historial.AsReadOnly();
 
-    // Se guarda normalizada ("1234 BCD") para que "1234bcd" y "1234-BCD" encuentren el mismo vehículo.
+    public int Count => _vehiculos.Count;
+
+    // Indexador de escritura: añade si no existe y SUSTITUYE si ya existía (no lanza).
     public void Registrar(string matricula, VehiculoMotorizado vehiculo) =>
-        _vehiculos[Patrones.NormalizarMatricula(matricula) ?? throw new ArgumentException("Matrícula inválida.", nameof(matricula))] = vehiculo;
+        _vehiculos[Matricula.TryParse(matricula, null, out Matricula clave)
+            ? clave
+            : throw new ArgumentException("Matrícula inválida.", nameof(matricula))] = vehiculo;
 
-    public VehiculoMotorizado? Buscar(string matricula) => _vehiculos.GetValueOrDefault(matricula);
+    // Una sola búsqueda en el diccionario. Una matrícula inválida no puede estar: null sin buscar.
+    public VehiculoMotorizado? Buscar(string matricula) =>
+        Matricula.TryParse(matricula, null, out Matricula clave) ? _vehiculos.GetValueOrDefault(clave) : null;
 
     public void GuardarInspeccion(string matricula, bool aprobado, DateTimeOffset fecha) =>
         _historial.Add($"{fecha:yyyy-MM-dd} {matricula}: {(aprobado ? "favorable" : "desfavorable")}");
