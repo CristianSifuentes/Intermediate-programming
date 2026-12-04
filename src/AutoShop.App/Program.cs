@@ -280,6 +280,32 @@ var claveB = new { TipoCombustible = "Gasolina", Deportivo = true };
 Console.WriteLine($"claveA.Equals(claveB): {claveA.Equals(claveB)}");   // True: compara valores
 Console.WriteLine($"claveA == claveB:      {claveA == claveB}");        // False: == compara referencias
 
+// Paso 3 (anónimos): qué genera el compilador por dentro.
+Console.WriteLine("\n--- Tipos anónimos: por dentro ---");
+
+var oferta = new { Marca = "BMW", Precio = 85000m };
+
+// a) Es una clase de verdad, con un nombre que tú no puedes escribir (empieza por '<').
+//    internal sealed y genérica: un parámetro de tipo por propiedad.
+Type tipoOferta = oferta.GetType();
+Console.WriteLine($"Nombre real: {tipoOferta.Name}");
+Console.WriteLine($"Clase: {tipoOferta.IsClass}, sealed: {tipoOferta.IsSealed}, public: {tipoOferta.IsPublic}");
+
+// b) Inmutable: las propiedades solo tienen get.
+// oferta.Precio = 80000m;                     // ❌ CS0200: la propiedad es de solo lectura
+// Para "cambiar" un dato se crea una COPIA con 'with' (C# 10+); el original no cambia.
+var rebajada = oferta with { Precio = 79900m };
+Console.WriteLine($"Original: {oferta}");
+Console.WriteLine($"Copia:    {rebajada}");
+
+// c) Mismos nombres + mismos tipos + mismo ORDEN = el compilador reutiliza la MISMA clase.
+var otraOferta = new { Marca = "Audi", Precio = 62000m };
+var alReves = new { Precio = 62000m, Marca = "Audi" };
+Console.WriteLine($"oferta y otraOferta, mismo tipo: {tipoOferta == otraOferta.GetType()}");   // True
+Console.WriteLine($"oferta y alReves, mismo tipo:    {tipoOferta == alReves.GetType()}");      // False: otro orden
+oferta = otraOferta;                       // ✅ compila: son del mismo tipo
+// oferta = alReves;                       // ❌ CS0029: otro orden, otro tipo
+
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
