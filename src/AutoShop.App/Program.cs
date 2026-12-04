@@ -498,6 +498,7 @@ Console.WriteLine($"MasRapido() → Vehiculo?    → tipo real: {retornoMasRapid
 // ============================================================================
 Leccion03Encapsulamiento.Ejecutar();
 Leccion05Sealed.Ejecutar();
+Leccion12Excepciones.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
