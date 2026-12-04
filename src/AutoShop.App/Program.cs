@@ -518,6 +518,7 @@ Leccion29PriorityQueue.Ejecutar();
 Leccion30DoblesDePrueba.Ejecutar();
 Leccion31Flags.Ejecutar();
 Leccion32AsignacionCondicionalNula.Ejecutar();
+Leccion33ExtensionMembers.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
