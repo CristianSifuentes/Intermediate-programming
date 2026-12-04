@@ -74,10 +74,13 @@ Document documento = new Document();
 ((IImprimible)documento).Ejecutar();
 ((IExportable)documento).Ejecutar();
 
-Coche coche2 = new Coche();
-coche2.Marca = "Audi";
-coche2.Modelo = "A4";
-coche2.Traccion = "Delantera";
+// Marca y Modelo son init (lección 3, encapsulamiento): se dan al crear el objeto, con un inicializador.
+Coche coche2 = new Coche
+{
+    Marca = "Audi",
+    Modelo = "A4",
+    Traccion = "Delantera",
+};
 
 Console.WriteLine($"\nCoche 2: {coche2.Marca} {coche2.Modelo}, Tracción: {coche2.Traccion}");
 

@@ -17,7 +17,26 @@ public abstract class Vehiculo
     // Desde aquí NO se puede usar Marca, Modelo ni this (CS0120): no hay objeto.
     public static string Resumen() => $"Vehículos creados: {_totalCreados}";
 
-    public decimal VelocidadMaxima { get; set; }
+    private decimal _velocidadMaxima;
+
+    // Encapsulamiento de un INVARIANTE: "la velocidad actual nunca supera la máxima".
+    // Con un { get; set; } automático, bajar la máxima dejaba un coche a 200 con máxima 120.
+    // Ahora el setter protege la regla en los dos sentidos.
+    public decimal VelocidadMaxima
+    {
+        get => _velocidadMaxima;
+        set
+        {
+            // 0 se permite: Coche() crea un coche "en blanco" que se completa después.
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            _velocidadMaxima = value;
+
+            if (_velocidadActual > value)
+            {
+                _velocidadActual = value;   // se recorta la actual para no romper la regla
+            }
+        }
+    }
 
     public decimal VelocidadActual
     {
@@ -60,11 +79,19 @@ public abstract class Vehiculo
     // Parado (0 km/h) el velocímetro marca 0, no 2.
     public decimal VelocidadMarcada => VelocidadActual == 0 ? 0 : VelocidadActual + ErrorVelocimetro;
 
-    public int NumeroRuedas { get; set; }
+    // protected set: desde fuera se lee, pero solo la jerarquía de Vehiculo puede cambiarlo.
+    // Antes era { get; set; } y moto.NumeroRuedas = 7 compilaba. Triciclo.AsignarRuedas() sigue
+    // funcionando porque Triciclo es una derivada.
+    public int NumeroRuedas { get; protected set; }
 
-    public string Marca { get; set; } = string.Empty;
+    // init: se asigna al crear el objeto (constructor o inicializador { Marca = ... }) y después
+    // queda fija. Una moto no cambia de marca a mitad de su vida.
+    //   new Coche { Marca = "Audi" }   ✅      coche.Marca = "Audi";   ❌ CS8852
+    // Por debajo: el accesor sigue siendo un método set_Marca, marcado con modreq(IsExternalInit);
+    // el compilador solo deja llamarlo durante la inicialización.
+    public string Marca { get; init; } = string.Empty;
 
-    public string Modelo { get; set; } = string.Empty;
+    public string Modelo { get; init; } = string.Empty;
 
     // protected: solo las derivadas pueden llamar a los constructores (vía : base(...)).
     protected Vehiculo()
