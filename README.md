@@ -51,7 +51,8 @@ dotnet run --project src/AutoShop.App
 26. [26. Listas (List<T>)](#26-listas-listt)
 27. [27. Diccionarios (Dictionary<TKey, TValue>)](#27-diccionarios-dictionarytkey-tvalue)
 28. [28. Colas de prioridad (PriorityQueue<TElement, TPriority>)](#28-colas-de-prioridad-priorityqueuetelement-tpriority)
-29. [Documentación](#documentación)
+29. [29. Dobles de prueba: stub, fake y mock](#29-dobles-de-prueba-stub-fake-y-mock)
+30. [Documentación](#documentación)
 
 ---
 
@@ -1046,6 +1047,33 @@ Correcciones al artículo: con la misma prioridad **no** salen en orden inverso 
 | Prioridad de otro tipo | CS1503 |
 | `cola[0]` | CS0021 |
 | `foreach` sobre la cola (no es `IEnumerable`) | CS1579 |
+
+---
+
+## 29. Dobles de prueba: stub, fake y mock
+
+Un doble sustituye a una dependencia real en una prueba. Los cinco tipos de Gerard Meszaros:
+
+| Tipo | Qué hace | En el proyecto |
+|---|---|---|
+| Dummy | Se pasa porque hace falta; no debe usarse | `NotificadorDummy` (lanza si se usa) |
+| Stub | Respuestas fijas | `RepositorioStub` |
+| Spy | Stub que apunta lo que le hicieron | `NotificadorEspia` |
+| Mock | Expectativas sobre las llamadas (`Verify`) | `Mock<INotificador>` en Moq |
+| Fake | Implementación real pero simplificada | `RelojFalso` (`TimeProvider`), `RepositorioVehiculosEnMemoria` |
+
+Los dobles escritos a mano están en [tests/AutoShop.Tests/Dobles/Dobles.cs](tests/AutoShop.Tests/Dobles/Dobles.cs), y [DoblesDePruebaTests.cs](tests/AutoShop.Tests/DoblesDePruebaTests.cs) prueba el mismo comportamiento con cada uno. Demostración en [Leccion30DoblesDePrueba.cs](src/AutoShop.App/Lecciones/Leccion30DoblesDePrueba.cs).
+
+- Stub, spy y fake verifican el **estado** final; un mock verifica el **comportamiento** (las llamadas), lo que ata el test a la implementación.
+- Un `Mock<T>` de Moq con solo `Setup`/`Returns` es en realidad un stub.
+- Cuanto más simple el doble, menos detecta: el stub "encuentra" cualquier matrícula; el fake detecta si la normalización falla.
+- Un fake no es solo para tests: `RepositorioVehiculosEnMemoria` lo usa la consola.
+
+| Regla | Error |
+|---|---|
+| Doble que no implementa todos los miembros de la interfaz | CS0535 |
+| Miembro con otro tipo de retorno | CS0738 |
+| `override` de un método que no existe en la base | CS0115 |
 
 ---
 
