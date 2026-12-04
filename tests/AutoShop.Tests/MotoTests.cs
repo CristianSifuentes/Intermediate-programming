@@ -49,9 +49,9 @@ public class MotoTests
 
         Assert.True(moto.EstaAprobado);
         Assert.Equal("Todo correcto", moto.Observaciones);
-        // ⚠️ Moto usa DateTime.Now por dentro: el test no puede saber la hora EXACTA,
-        // solo comprobar un intervalo. Es una dependencia oculta del reloj.
-        // En la lección 18 (mocks) se arregla inyectando un TimeProvider.
+        // ⚠️ Con el reloj real (TimeProvider.System) el test no puede saber la hora EXACTA,
+        // solo comprobar un intervalo. En la lección 18 se inyectó un TimeProvider en Moto:
+        // ver MockDeClasesTests.Moto_ConRelojSimulado_GuardaLaFechaExacta.
         Assert.InRange(moto.FechaEvaluacion!.Value, antes, DateTime.Now);
     }
 }
