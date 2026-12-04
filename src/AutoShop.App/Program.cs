@@ -1,5 +1,7 @@
 using AutoShop.Store;
 using AutoShop.Store.Extensions;   // sin este using, los métodos de extensión no aparecen (CS1061)
+using System.Reflection;                // ParameterInfo, NullabilityInfoContext (paso 4 de nullables)
+using System.Runtime.CompilerServices;  // Unsafe.SizeOf (paso 4 de nullables)
 
 // Crear vehículos
 Moto moto = new(
@@ -81,7 +83,7 @@ Console.WriteLine($"\nCoche 2: {coche2.Marca} {coche2.Modelo}, Tracción: {coche
 
 // IEvaluable: la evaluación se hace a través de un método, no asignando propiedades
 moto.Evaluar(true, "Frenos y luces en buen estado");
-Console.WriteLine($"\nMoto aprobada: {moto.EstaAprobado} ({moto.FechaEvaluacion:g}) - {moto.Observaciones}");
+Console.WriteLine($"\nMoto: {moto.EstadoEvaluacion()} - {moto.Observaciones}");
 
 // IRegistroInspeccion: acceso por indexador
 RegistroInspeccion registro = new();
@@ -351,6 +353,141 @@ static string MarcaLocal(dynamic dato) => (string)dato.Marca;
 static string MarcaMalEscrita(dynamic dato) => (string)dato.Marka;   // compila: dynamic no se comprueba
 
 // ============================================================================
+// Tipos nullables: T? permite que un tipo de VALOR (int, decimal, DateTime...) sea null
+// ============================================================================
+
+// Paso 1 (nullables): una moto recién creada todavía no tiene fecha de evaluación.
+Console.WriteLine("\n--- Tipos nullables: FechaEvaluacion ---");
+Moto motoNueva = new("Yamaha", "MT-07", 214m, 2, 73m, "Gasolina", 689);
+
+Console.WriteLine($"¿Evaluada? {motoNueva.FueEvaluada}");              // False: FechaEvaluacion es null
+Console.WriteLine($"Estado: {motoNueva.EstadoEvaluacion()}");           // Pendiente de evaluación
+// DateTime fecha = motoNueva.FechaEvaluacion;                          // ❌ CS0266 (DateTime? no se convierte solo en DateTime) + CS8629 (puede ser null)
+
+motoNueva.Evaluar(true, "Revisión de los 1000 km");
+
+Console.WriteLine($"¿Evaluada? {motoNueva.FueEvaluada}");              // True
+if (motoNueva.FechaEvaluacion.HasValue)
+{
+    DateTime fecha = motoNueva.FechaEvaluacion.Value;                   // patrón del artículo: HasValue y luego Value
+    Console.WriteLine($"Evaluada el {fecha:dd/MM/yyyy}");
+}
+Console.WriteLine($"Estado: {motoNueva.EstadoEvaluacion()}");
+
+// Paso 2 (nullables): un método que puede no tener resultado devuelve int?.
+Console.WriteLine("\n--- Tipos nullables: BuscarIndice devuelve int? ---");
+int? indiceAceite = registro.BuscarIndice("aceite");    // 1: "Aceite cambiado"
+int? indiceFrenos = registro.BuscarIndice("frenos");    // null: no hay ninguna observación de frenos
+
+// a) HasValue / Value: el patrón del artículo.
+if (indiceAceite.HasValue)
+{
+    Console.WriteLine($"Aceite en la posición {indiceAceite.Value}: {registro[indiceAceite.Value]}");
+}
+
+// b) Patrón 'is int': comprueba y extrae el valor en un solo paso (más corto que HasValue + Value).
+Console.WriteLine(indiceFrenos is int posicion
+    ? $"Frenos: {registro[posicion]}"
+    : "Frenos: sin observaciones");
+
+// c) ?? (operador de fusión de null): "si es null, usa este otro valor".
+int posicionSegura = indiceFrenos ?? -1;
+Console.WriteLine($"indiceFrenos ?? -1 = {posicionSegura}");
+
+// d) GetValueOrDefault(): si es null devuelve el valor por defecto del tipo (0 para int)...
+Console.WriteLine($"GetValueOrDefault() = {indiceFrenos.GetValueOrDefault()}, GetValueOrDefault(99) = {indiceFrenos.GetValueOrDefault(99)}");
+// ...cuidado: 0 también es una posición válida. Por eso aquí es mejor ?? -1 o 'is int'.
+
+// e) ??= : asigna SOLO si la variable es null (útil para "el primero que encuentre").
+int? primeraAlerta = null;
+primeraAlerta ??= registro.BuscarIndice("neumáticos");   // era null → se asigna 0
+primeraAlerta ??= registro.BuscarIndice("aceite");       // ya tiene valor → no cambia
+Console.WriteLine($"Primera alerta: posición {primeraAlerta}");
+
+// f) Value sobre un null.
+// En ESTE proyecto, indiceFrenos.Value ni siquiera compila: el análisis de flujo sabe que aquí
+// es null y avisa con CS8629, que TreatWarningsAsErrors convierte en error. El artículo no lo cuenta.
+// Con '!' (operador que perdona el null) le dices al compilador "confía en mí"... y falla al ejecutar.
+try
+{
+    Console.WriteLine(indiceFrenos!.Value);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"indiceFrenos.Value → {ex.GetType().Name}");
+}
+
+// Paso 3 (nullables): sorpresas con operadores, bool? y object.
+Console.WriteLine("\n--- Tipos nullables: sorpresas ---");
+Moto motoSinEvaluar = new("KTM", "Duke 390", 167m, 2, 44m, "Gasolina", 373);
+
+// a) Operadores elevados: si un operando es null, el resultado es null.
+int? dias = motoSinEvaluar.DiasDesdeEvaluacion;                  // null: nunca evaluada
+Console.WriteLine($"Días desde la evaluación: {dias?.ToString() ?? "null"}");
+Console.WriteLine($"dias + 1 es null: {(dias + 1) is null}");
+
+// b) La trampa: con null, TODAS las comparaciones <, >, <=, >= dan false.
+//    "Si han pasado más de 30 días, revisar" NO detecta una moto que nunca se evaluó.
+Console.WriteLine($"dias > 30:  {dias > 30}");                   // False
+Console.WriteLine($"dias <= 30: {dias <= 30}");                  // False también: ni una cosa ni la otra
+bool necesitaRevision = dias is null || dias > 30;               // ✅ tratar el null explícitamente
+Console.WriteLine($"¿Necesita revisión? {necesitaRevision}");
+// == y != sí funcionan como esperas: dias == null es True.
+
+// c) bool? tiene lógica de TRES valores: true, false y null ("todavía no se sabe").
+bool? frenosOk = null;                                           // inspección pendiente
+bool? lucesOk = true;
+bool? lucesMal = false;
+Console.WriteLine($"frenos (null) & luces (true)  = {(frenosOk & lucesOk)?.ToString() ?? "null"}");   // null: depende de los frenos
+Console.WriteLine($"frenos (null) & luces (false) = {frenosOk & lucesMal}");                        // False: ya falla una
+Console.WriteLine($"frenos (null) | luces (true)  = {frenosOk | lucesOk}");                         // True: ya vale una
+// if (frenosOk) { }                       // ❌ CS0266: un bool? no vale como condición → if (frenosOk == true)
+
+// d) Al convertir a object (boxing) el Nullable desaparece:
+//    sin valor → una referencia null; con valor → un int normal en caja.
+// object? y no object: el compilador sabe que el boxing de un int? puede dar null (con object, CS8600).
+object? cajaVacia = indiceFrenos;
+object? cajaLlena = indiceAceite;
+Console.WriteLine($"object de int? null: {(cajaVacia is null ? "null" : cajaVacia.GetType().Name)}");
+Console.WriteLine($"object de int? 1:    {cajaLlena?.GetType().Name}");     // Int32, no Nullable<Int32>
+
+// Paso 4 (nullables): '?' significa DOS cosas distintas según el tipo.
+//   int?, DateTime?  (tipos de VALOR)      → otro tipo real: System.Nullable<T>, un struct con HasValue + valor.
+//   string?, Vehiculo? (tipos de REFERENCIA) → el MISMO tipo; '?' solo es una anotación para el compilador
+//                                              (activada con <Nullable>enable</Nullable> en Directory.Build.props).
+Console.WriteLine("\n--- Tipos nullables: valor frente a referencia ---");
+
+// a) Tipo de valor: int? NO es int.
+Console.WriteLine($"typeof(int?) == typeof(int): {typeof(int?) == typeof(int)}");                 // False
+Console.WriteLine($"typeof(int?).Name: {typeof(int?).Name}, tipo de dentro: {Nullable.GetUnderlyingType(typeof(int?))?.Name}");
+
+// Lo que cuesta en memoria: el valor + un bool HasValue, redondeado por alineación.
+Console.WriteLine($"Tamaño int: {Unsafe.SizeOf<int>()} B → int?: {Unsafe.SizeOf<int?>()} B");
+Console.WriteLine($"Tamaño DateTime: {Unsafe.SizeOf<DateTime>()} B → DateTime?: {Unsafe.SizeOf<DateTime?>()} B");
+Console.WriteLine($"Tamaño decimal: {Unsafe.SizeOf<decimal>()} B → decimal?: {Unsafe.SizeOf<decimal?>()} B");
+
+// b) En tu proyecto: Moto.FechaEvaluacion (paso 1) es de verdad Nullable<DateTime>.
+Type tipoFecha = typeof(Moto).GetProperty(nameof(Moto.FechaEvaluacion))!.PropertyType;
+Console.WriteLine($"Moto.FechaEvaluacion → {tipoFecha.Name}<{Nullable.GetUnderlyingType(tipoFecha)?.Name}>");
+
+// c) Tipo de referencia: el '?' de Test.Revisar(string?) y de MasRapido() → Vehiculo? NO cambia el tipo.
+//    El compilador lo guarda como un atributo ([Nullable]) que solo él lee para avisarte.
+NullabilityInfoContext nulabilidad = new();
+
+ParameterInfo parametroTexto = typeof(Test).GetMethod(nameof(Test.Revisar), [typeof(string)])!.GetParameters()[0];
+Console.WriteLine($"Test.Revisar(string? texto) → tipo real: {parametroTexto.ParameterType.Name}, anotación: {nulabilidad.Create(parametroTexto).ReadState}");
+
+ParameterInfo retornoMasRapido = typeof(VehiculoExtensions).GetMethod(nameof(VehiculoExtensions.MasRapido))!.ReturnParameter;
+Console.WriteLine($"MasRapido() → Vehiculo?    → tipo real: {retornoMasRapido.ParameterType.Name}, anotación: {nulabilidad.Create(retornoMasRapido).ReadState}");
+
+// typeof(string?)                        // ❌ CS8639: typeof no admite un tipo de referencia anotado: no es otro tipo
+
+// d) Consecuencia práctica:
+//    - int? se comprueba SIEMPRE, también al ejecutar (Value lanza InvalidOperationException).
+//    - string? solo se comprueba AL COMPILAR (avisos CS86xx). Al ejecutar, un string puede ser null
+//      igualmente si viene de código sin anotar o se fuerza con '!'.
+
+// ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
 // Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
@@ -540,3 +677,44 @@ static string MarcaMalEscrita(dynamic dato) => (string)dato.Marka;   // compila:
 // Por qué: un campo necesita un tipo escrito, y el tipo anónimo no tiene nombre.
 // Por eso un tipo anónimo no puede ser campo, propiedad, parámetro ni retorno: se queda
 // dentro del método donde nace. Para sacarlo → record (paso 4).
+
+// ============================================================================
+// Paso 5 (nullables): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados en este proyecto.
+// Recuerda: con TreatWarningsAsErrors, los AVISOS de nulabilidad (CS86xx) también son errores.
+// ============================================================================
+
+// --- 1 · CS0037: un tipo de valor normal no acepta null ---
+// int cilindradaLab = null;
+// Solución: int? cilindradaLab = null;
+
+// --- 2 · CS0266 (+ CS8629): int? no se convierte solo en int ---
+// int posicionLab = registro.BuscarIndice("aceite");
+// Por qué: BuscarIndice puede devolver null y un int no puede guardarlo.
+// Soluciones: ?? -1   ·   .GetValueOrDefault()   ·   is int p   ·   (int) con cast (lanza si es null)
+
+// --- 3 · CS1955: HasValue es una propiedad, no un método (el error del artículo) ---
+// if (indiceAceite.HasValue()) { }
+
+// --- 4 · CS8629: leer .Value cuando el compilador sabe que puede ser null ---
+// int diasLab = motoSinEvaluar.DiasDesdeEvaluacion.Value;
+// Por qué: el análisis de flujo no ve ningún HasValue antes. Compruébalo primero o usa ??.
+
+// --- 5 · CS8600: null en una referencia NO anotada ---
+// string marcaLab = null;
+// Console.WriteLine(marcaLab);
+// Solución: string? marcaLab = null;  (o darle un valor real)
+
+// --- 6 · CS8625: pasar null a un parámetro que no lo acepta ---
+// motoNueva.Evaluar(true, null);
+// Evaluar(bool, string) declara string, no string?: el contrato dice "aquí no quiero null".
+
+// --- 7 · CS8602: usar una referencia que puede ser null ---
+// Vehiculo? rapidoLab = flota.MasRapido();
+// Console.WriteLine(rapidoLab.Marca);
+// Soluciones: rapidoLab?.Marca   ·   if (rapidoLab is not null) { ... }
+
+// --- 8 · CS0453: Nullable<T> solo existe para tipos de VALOR ---
+// Nullable<string> textoLab = null;
+// _ = textoLab;
+// Por qué: string ya es una referencia y puede ser null; string? es solo una anotación (paso 4).
