@@ -40,7 +40,8 @@ dotnet run --project src/AutoShop.App
 15. [Indexadores](#15-indexadores)
 16. [Tests unitarios](#16-tests-unitarios)
 17. [Mocks](#17-mocks)
-18. [Documentación](#documentación)
+18. [LINQ](#18-linq)
+19. [Documentación](#documentación)
 
 ---
 
@@ -739,6 +740,32 @@ Tests en [ServicioInspeccionTests.cs](tests/AutoShop.Tests/ServicioInspeccionTes
 | `RepositorioQueRecuerda`, `RelojFijo` | Lo que Moq genera, escrito a mano |
 
 Nota: en 2023 Moq 4.20.0 incluyó *SponsorLink* (leía el email de git); se retiró en 4.20.2. Alternativas: NSubstitute, FakeItEasy.
+
+---
+
+## 18. LINQ
+
+LINQ son **métodos de extensión sobre `IEnumerable<T>`** que reciben lambdas. La sintaxis de consulta (`from … where … select`) se traduce a esas mismas llamadas.
+
+Demostración en [Leccion19Linq.cs](src/AutoShop.App/Lecciones/Leccion19Linq.cs); operadores propios en [LinqExtensions.cs](src/AutoShop.Store/Extensions/LinqExtensions.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| Paso 1 | Las dos sintaxis dan lo mismo (`SequenceEqual`); `let` en la de consulta |
+| Paso 2 | **Ejecución diferida**: definir la consulta no evalúa nada; cada `Count()` la repite entera; ve los cambios de la lista; `ToList()` hace una "foto"; borrar mientras se recorre lanza `InvalidOperationException` |
+| Paso 3 | `foreach` por dentro: `GetEnumerator()`, `MoveNext()`, `Current`, `Dispose()` |
+| Paso 4 | `First`/`Single`/`…OrDefault`. Corrección al artículo: `Count() == 1` + `First()` recorre dos veces; `Single()` lo hace en una y se para en la segunda coincidencia |
+| Paso 5 | `OrderBy` + `ThenBy`, `GroupBy`, `Average`, `MaxBy`, `Any`/`All`, `CountBy` e `Index` (.NET 9), `OfType<T>` |
+| `LinqExtensions.Filtro<T>` | El filtro del artículo con `yield return` (máquina de estados) y la validación fuera del iterador para que falle al llamar |
+| `LinqExtensions.MasRapidosQue` | Un operador del dominio construido con `Where` + `OrderByDescending` |
+
+| Regla | Error |
+|---|---|
+| Asignar `Where(...)` a una `List<T>` | CS0266 |
+| `from x in` sobre un tipo sin `Select`/`Where` | CS1936 |
+| `yield` en un método que devuelve `List<T>` | CS1624 |
+| `yield return` dentro de un `try` con `catch` | CS1626 |
+| Iterador con parámetros `ref`/`out` | CS1623 |
 
 ---
 

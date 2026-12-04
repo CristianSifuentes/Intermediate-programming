@@ -504,6 +504,7 @@ Leccion14Dynamic.Ejecutar();
 Leccion15Generics.Ejecutar();
 Leccion16Indexers.Ejecutar();
 Leccion18Mock.Ejecutar();
+Leccion19Linq.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
