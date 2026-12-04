@@ -40,9 +40,9 @@ public sealed class Coche : VehiculoMotorizado
     // Ojo: 'IReadOnlyList<Neumatico> Neumaticos => _neumaticos;' NO bastaría: el objeto devuelto
     // seguiría siendo el array (una referencia al MISMO objeto) y '(Neumatico[])coche.Neumaticos'
     // permitiría escribir en él. AsReadOnly() envuelve el array en un objeto que no deja escribir.
-    public IReadOnlyList<Neumatico> Neumaticos => _vistaNeumaticos ??= _neumaticos.AsReadOnly();
-
-    private System.Collections.ObjectModel.ReadOnlyCollection<Neumatico>? _vistaNeumaticos;
+    // Lección 34 · Inicialización perezosa con 'field': se crea la vista la primera vez que se pide.
+    // Antes: un campo '_vistaNeumaticos' aparte, visible (y modificable) desde toda la clase.
+    public IReadOnlyList<Neumatico> Neumaticos => field ??= _neumaticos.AsReadOnly();
 
     public void CambiarNeumatico(int posicion, Neumatico nuevo) => _neumaticos[posicion] = nuevo;
 

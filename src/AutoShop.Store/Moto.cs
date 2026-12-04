@@ -3,7 +3,14 @@ namespace AutoShop.Store;
 public class Moto : VehiculoMotorizado, IEvaluable
 {
     // Las propiedades permiten establecer información común entre diferentes clases.
-    public int Cilindrada { get; set; }
+    // Lección 34 · Antes era { get; set; } y solo el CONSTRUCTOR validaba: 'moto.Cilindrada = 0' compilaba
+    // y dejaba una moto imposible. Con 'field' la validación va en el setter sin escribir un campo a mano,
+    // y el constructor pasa por ella como cualquier otro.
+    public int Cilindrada
+    {
+        get;
+        set => field = Validar.MayorQueCero(value, nameof(Cilindrada));
+    }
     public bool EstaAprobado { get; private set; }
     // Tipo nullable: empieza en null (sin evaluar) y solo Evaluar() le da un valor.
     public DateTime? FechaEvaluacion { get; private set; }
@@ -51,7 +58,7 @@ public class Moto : VehiculoMotorizado, IEvaluable
         : base(marca, modelo, velocidadMaxima, numeroRuedas, potenciaMotor, tipoCombustible)
     {
         // Lección 15: el mismo Validar.MayorQueCero, ahora genérico, sirve para un int (T = int).
-        Cilindrada = Validar.MayorQueCero(cilindrada, nameof(cilindrada));
+        Cilindrada = cilindrada;   // el setter valida (lección 34)
     }
 
     public override string Tipo => "Moto";

@@ -55,7 +55,8 @@ dotnet run --project src/AutoShop.App
 30. [30. El atributo [Flags]](#30-el-atributo-flags)
 31. [31. Asignación condicional nula (?.=, C# 14)](#31-asignación-condicional-nula--c-14)
 32. [32. Extension members (C# 14)](#32-extension-members-c-14)
-33. [Documentación](#documentación)
+33. [33. La palabra clave field (C# 14)](#33-la-palabra-clave-field-c-14)
+34. [Documentación](#documentación)
 
 ---
 
@@ -1148,6 +1149,28 @@ Demostración en [Leccion33ExtensionMembers.cs](src/AutoShop.App/Lecciones/Lecci
 | Usar un miembro estático de extensión desde un valor | CS0176 |
 | Propiedad automática o campo dentro de un bloque `extension` | CS9282 |
 | Bloque `extension` en una clase no `static` | CS9283 |
+
+---
+
+## 33. La palabra clave `field` (C# 14)
+
+Para poner lógica en un `get` o un `set` ya no hace falta declarar el campo a mano: `field` es el campo que el compilador crea para esa propiedad, y solo existe dentro de sus accesores. Se puede mezclar un accesor automático con otro con cuerpo: `{ get; set => field = Validar(value); }`.
+
+Demostración en [Leccion34FieldKeyword.cs](src/AutoShop.App/Lecciones/Leccion34FieldKeyword.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Moto.Cilindrada` | **Arregla un fallo**: era `{ get; set; }` y solo validaba el constructor, así que `moto.Cilindrada = 0` funcionaba. Ahora valida el setter |
+| `Vehiculo.VelocidadMaxima` / `VelocidadActual` | Sin `_velocidadMaxima` ni `_velocidadActual`. Como el campo de una propiedad no se ve desde otra, la regla "la actual no supera la máxima" pasa por el setter (`Math.Clamp`) |
+| `Coche.Neumaticos` | Inicialización perezosa: `=> field ??= _neumaticos.AsReadOnly();` |
+| Paso 3 | Por dentro el campo se llama `<Cilindrada>k__BackingField`, igual que en una propiedad automática |
+| Paso 4 | Un inicializador (`= -3`) escribe directo en el campo y **no** pasa por el setter; un miembro antiguo llamado `field` necesita `@field` o `this.field` (CS9258) |
+
+| Regla | Error |
+|---|---|
+| `field` fuera de los accesores | CS0103 |
+| Asignar una propiedad con solo `get` | CS0200 |
+| Miembro llamado `field` usado en un accesor | CS9258 |
 
 ---
 
