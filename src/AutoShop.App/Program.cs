@@ -508,6 +508,7 @@ Leccion19Linq.Ejecutar();
 Leccion20Regex.Ejecutar();
 Leccion21Tuplas.Ejecutar();
 Leccion22OperadorImplicito.Ejecutar();
+Leccion23ValorYReferencia.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
