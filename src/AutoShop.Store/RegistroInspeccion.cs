@@ -1,8 +1,30 @@
+using System.Collections.ObjectModel;
+
 namespace AutoShop.Store;
 
 public class RegistroInspeccion : IRegistroInspeccion
 {
     private readonly List<string> _observaciones = new();
+
+    // Encapsular una COLECCIÓN: exponer una vista de solo lectura, nunca la lista interna.
+    //
+    //   public List<string> Observaciones => _observaciones;            ❌ cualquiera hace .Clear()
+    //   public IReadOnlyList<string> Observaciones => _observaciones;   ⚠️ el TIPO dice "solo lectura",
+    //        pero el objeto sigue siendo la List: (List<string>)registro.Observaciones y a borrar.
+    //   public IReadOnlyList<string> Observaciones => _vista;           ✅ el objeto es un envoltorio
+    //        ReadOnlyCollection: no hay List detrás a la que hacer cast, y sus Add/Clear lanzan
+    //        NotSupportedException.
+    //
+    // La vista es "en vivo": no copia los datos, mira la misma lista. Si se añade una observación,
+    // la vista la muestra. Se crea una sola vez (en el constructor) para no reservar memoria en cada lectura.
+    private readonly ReadOnlyCollection<string> _vista;
+
+    public IReadOnlyList<string> Observaciones => _vista;
+
+    public RegistroInspeccion()
+    {
+        _vista = _observaciones.AsReadOnly();
+    }
 
     public string this[int index]
     {

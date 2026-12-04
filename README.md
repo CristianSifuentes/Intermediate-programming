@@ -150,6 +150,23 @@ Encapsular es **limitar el acceso** a los miembros de una clase, dejando visible
 | `protected internal` | El mismo ensamblado **o** clases derivadas |
 | `private protected` | La propia clase y sus derivadas, **solo dentro del mismo ensamblado** |
 
+Truco: `protected internal` = protected **o** internal (basta una); `private protected` = protected **y** internal (hacen falta las dos).
+
+### 3.2 En el proyecto
+
+Demostración en [Leccion03Encapsulamiento.cs](src/AutoShop.App/Lecciones/Leccion03Encapsulamiento.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Vehiculo.VelocidadMarcada` | El ejemplo del artículo (el velocímetro marca +2 km/h), corregido: el +2 va en **otra** propiedad de solo lectura. Si va en el `get` de `VelocidadActual`, lo que guardas deja de ser lo que lees (`v += 10` suma 12) |
+| `Vehiculo.VelocidadMaxima` | Un invariante protegido en el setter: nunca negativa, y si baja, recorta la velocidad actual |
+| `Vehiculo.Marca` / `Modelo` | `init`: se asignan al crear (`new Coche { Marca = "Audi" }`) y luego no cambian (CS8852) |
+| `Vehiculo.NumeroRuedas` | `protected set`: desde fuera solo se lee (CS0272) |
+| `RegistroInspeccion.Observaciones` | Colección expuesta como `ReadOnlyCollection`: un `IReadOnlyList` que devuelve la `List` interna se puede "romper" con un cast |
+| `Concesionario` | Un miembro por modificador, probado desde una derivada en Store (`ConcesionarioOficial`), otra clase en Store (`Taller`) y una derivada en App (`Franquicia`) |
+
+Sorpresa al compilar desde **otro ensamblado**: un miembro `internal` o `private` da CS1061/CS0103 ("no existe") y no CS0122 ("inaccesible"), porque el ensamblado de referencia ni siquiera lo incluye. Un `protected internal` sí da CS0122.
+
 ---
 
 ## 4. Abstracción
