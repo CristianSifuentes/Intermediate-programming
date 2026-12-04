@@ -52,8 +52,13 @@ public sealed class ServicioInspeccion
     public InformeInspeccion Inspeccionar(string matriculaEntrada, IReadOnlyList<string> defectos, string emailDueno)
     {
         // Lección 20: la matrícula se valida y normaliza con una expresión regular ("1234-bcd" → "1234 BCD").
-        string matricula = Patrones.NormalizarMatricula(matriculaEntrada)
-            ?? throw new ArgumentException($"'{matriculaEntrada}' no es una matrícula válida (formato 1234 BCD).", nameof(matriculaEntrada));
+        // Lección 22: ahora a través del tipo Matricula (TryParse usa esa misma regex).
+        if (!Matricula.TryParse(matriculaEntrada, null, out Matricula matricula))
+        {
+            throw new ArgumentException($"'{matriculaEntrada}' no es una matrícula válida (formato 1234 BCD).", nameof(matriculaEntrada));
+        }
+        // A partir de aquí, 'matricula' se pasa a métodos que piden string (Buscar, GuardarInspeccion...)
+        // sin escribir nada: la conversión implícita Matricula → string lo hace sola.
 
         VehiculoMotorizado vehiculo = _repositorio.Buscar(matricula)
             ?? throw new VehiculoNoEncontradoException(matricula);

@@ -507,6 +507,7 @@ Leccion18Mock.Ejecutar();
 Leccion19Linq.Ejecutar();
 Leccion20Regex.Ejecutar();
 Leccion21Tuplas.Ejecutar();
+Leccion22OperadorImplicito.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores

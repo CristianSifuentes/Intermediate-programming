@@ -43,7 +43,8 @@ dotnet run --project src/AutoShop.App
 18. [LINQ](#18-linq)
 19. [Expresiones regulares](#19-expresiones-regulares)
 20. [Tuplas](#20-tuplas)
-21. [Documentación](#documentación)
+21. [Operadores de conversión](#21-operadores-de-conversión-implicit--explicit)
+22. [Documentación](#documentación)
 
 ---
 
@@ -819,6 +820,34 @@ Demostración en [Leccion21Tuplas.cs](src/AutoShop.App/Lecciones/Leccion21Tuplas
 | Deconstruir en más variables | CS8132 |
 | Nombres distintos a los del destino | CS8123 (aviso, error aquí) |
 | Asignar a `Item1` de un `Tuple<…>` | CS0200 |
+
+---
+
+## 21. Operadores de conversión (`implicit` / `explicit`)
+
+Un operador de conversión es un método estático (`op_Implicit` / `op_Explicit`) que el compilador llama por ti al convertir.
+
+- `implicit`: solo si la conversión **nunca falla y no pierde información** (como `int → long`).
+- `explicit`: si puede fallar o perder información; obliga a escribir el *cast* (como `long → int`).
+
+Demostración en [Leccion22OperadorImplicito.cs](src/AutoShop.App/Lecciones/Leccion22OperadorImplicito.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Resultado<T>` ← `T` (`implicit`) | El ejemplo del artículo: `Garaje.Aparcar` hace `return vehiculo;` en vez de `Ok(vehiculo)`. Una conversión estándar puede ir antes: `Resultado<decimal> r = 5;` |
+| `Matricula` → `string` (`implicit`) | Objeto de valor (`readonly record struct`): se usa donde se pide un `string` sin escribir nada |
+| `Matricula` ← `string` (`explicit`) | `(Matricula)"hola"` lanza `FormatException`; para entradas de usuario, `TryParse` (`IParsable<T>`) |
+| `ServicioInspeccion` | Valida la entrada con `Matricula.TryParse` y luego pasa la `Matricula` a métodos que piden `string` |
+
+Límites: no hay conversiones propias desde/hacia interfaces (CS0552, y CS0029 al usarlas con `T` = interfaz); un `struct` siempre admite `default`, que se salta la validación; y una conversión implícita es invisible al leer, así que solo para tipos pequeños y obvios.
+
+| Regla | Error |
+|---|---|
+| Usar una conversión `explicit` sin *cast* | CS0266 |
+| Conversión que no es desde/hacia el tipo que la declara | CS0556 |
+| `implicit` y `explicit` para los mismos tipos | CS0557 |
+| Operador no `public static` | CS0558 |
+| Conversión hacia una interfaz | CS0552 |
 
 ---
 
