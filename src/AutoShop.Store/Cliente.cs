@@ -29,6 +29,9 @@ public sealed class Cliente : IEquatable<Cliente>
     // Un cliente puede no haber dado email: null aquí significa "no lo sabemos", no un error.
     public string? Email { get; set; }
 
+    // Lección 32: lo incrementa ServicioInspeccion con 'Propietario?.AvisosRecibidos += 1'.
+    public int AvisosRecibidos { get; internal set; }
+
     public bool Equals(Cliente? other) =>
         other is not null && (ReferenceEquals(this, other) || Nif == other.Nif);
 

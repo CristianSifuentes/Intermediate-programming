@@ -79,6 +79,12 @@ public sealed class ServicioInspeccion
 
         vehiculo.Inspeccionar();
 
+        // Lección 32 · Asignación condicional nula (C# 14): 'a?.B = valor' asigna SOLO si 'a' no es null.
+        // Un vehículo puede no tener propietario registrado (Propietario es Cliente?). Si lo tiene y aún no
+        // conocíamos su email, se guarda el que nos han dado. Antes de C# 14:
+        //   if (vehiculo.Propietario is not null) { vehiculo.Propietario.Email ??= emailDueno; }
+        vehiculo.Propietario?.Email ??= emailDueno;
+
         DateTimeOffset ahora = _reloj.GetUtcNow();
         bool aprobado = defectos.Count == 0;
         DateTimeOffset? limite = aprobado ? null : ahora + PlazoReparacion;
@@ -92,6 +98,9 @@ public sealed class ServicioInspeccion
                 emailDueno,
                 $"{vehiculo.Marca} {vehiculo.Modelo} ({matricula}) no ha superado la inspección: " +
                 $"{string.Join(", ", defectos)}. Plazo para repararlo: {limite:dd/MM/yyyy}.");
+
+            // También con asignación compuesta (+=, -=, ??=...). Con ++ no: CS1059 (laboratorio 32).
+            vehiculo.Propietario?.AvisosRecibidos += 1;
         }
 
         return new InformeInspeccion(matricula, aprobado, ahora, limite, defectos);
