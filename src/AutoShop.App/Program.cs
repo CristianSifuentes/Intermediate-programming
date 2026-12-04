@@ -521,6 +521,7 @@ Leccion32AsignacionCondicionalNula.Ejecutar();
 Leccion33ExtensionMembers.Ejecutar();
 Leccion34FieldKeyword.Ejecutar();
 Leccion35PrimaryConstructors.Ejecutar();
+Leccion36CentralPackageManagement.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
