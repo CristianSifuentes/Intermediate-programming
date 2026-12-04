@@ -71,3 +71,43 @@ public class PiezaTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new Rectangulo(4m, 0m));
     }
 }
+
+public class LinqExtensionsTests
+{
+    [Fact]
+    public void Filtro_EsDiferido_NoEvaluaHastaRecorrer()
+    {
+        int evaluaciones = 0;
+        int[] numeros = [1, 2, 3, 4];
+
+        IEnumerable<int> pares = numeros.Filtro(n => { evaluaciones++; return n % 2 == 0; });
+
+        Assert.Equal(0, evaluaciones);
+        Assert.Equal([2, 4], pares);
+        Assert.Equal(4, evaluaciones);
+    }
+
+    [Fact]
+    public void Filtro_ConOrigenNull_LanzaAlLlamar_NoAlRecorrer()
+    {
+        IEnumerable<int>? nada = null;
+
+        // Gracias a separar la validación del bloque con yield, el error salta en la llamada.
+        Assert.Throws<ArgumentNullException>(() => nada!.Filtro(n => n > 0));
+    }
+
+    [Fact]
+    public void MasRapidosQue_FiltraYOrdenaDeMayorAMenor()
+    {
+        List<Coche> coches =
+        [
+            new("Fiat", "Panda", 150m, 4, 70m, "Gasolina", "Delantera"),
+            new("Porsche", "911", 300m, 4, 450m, "Gasolina", "Trasera"),
+            new("BMW", "M3", 250m, 4, 480m, "Gasolina", "Trasera"),
+        ];
+
+        IEnumerable<string> marcas = coches.MasRapidosQue(200m).Select(c => c.Marca);
+
+        Assert.Equal(["Porsche", "BMW"], marcas);
+    }
+}
