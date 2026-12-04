@@ -20,13 +20,11 @@ internal sealed class NotificadorDummy : INotificador
 }
 
 // Stub: da igual qué matrícula pidan, siempre el mismo vehículo. Guardar no hace nada.
-internal sealed class RepositorioStub : IRepositorioVehiculos
+// Lección 35: constructor primario. Aquí SÍ se usa el parámetro dentro de un método (Buscar), así que el
+// compilador lo captura en un campo oculto. Para un doble de prueba de dos líneas es razonable.
+internal sealed class RepositorioStub(VehiculoMotorizado? vehiculo) : IRepositorioVehiculos
 {
-    private readonly VehiculoMotorizado? _vehiculo;
-
-    public RepositorioStub(VehiculoMotorizado? vehiculo) => _vehiculo = vehiculo;
-
-    public VehiculoMotorizado? Buscar(string matricula) => _vehiculo;
+    public VehiculoMotorizado? Buscar(string matricula) => vehiculo;
 
     public void GuardarInspeccion(string matricula, bool aprobado, DateTimeOffset fecha)
     {

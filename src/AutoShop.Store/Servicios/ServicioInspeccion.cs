@@ -34,29 +34,27 @@ public sealed class VehiculoNoEncontradoException : AutoShopException
 //   INotificador          → efectos hacia fuera (emails)
 //   TimeProvider          → la hora
 // Un test unitario prueba la lógica y SIMULA las tres: sin base de datos, sin emails y con una hora fija.
-public sealed class ServicioInspeccion
+//
+// Lección 35 · CONSTRUCTOR PRIMARIO: los parámetros van junto al nombre de la clase y el constructor
+// clásico desaparece. Los parámetros se pueden usar en TODA la clase... pero NO son campos readonly:
+// si un método usara 'repositorio' directamente, el compilador lo guardaría en un campo oculto MUTABLE
+// (cualquier método podría hacer repositorio = null). Por eso aquí cada parámetro se usa UNA vez, para
+// inicializar un campo 'private readonly' con la convención de siempre (_nombre). Así se mantienen:
+//   - readonly (nadie lo reasigna),
+//   - la validación de la lección 24 (en el inicializador, con ?? throw: no hay cuerpo de constructor),
+//   - y la duda del artículo sobre nombres desaparece: dentro de los métodos solo se ve _repositorio.
+public sealed class ServicioInspeccion(IRepositorioVehiculos repositorio, INotificador notificador, TimeProvider reloj)
 {
     public static readonly TimeSpan PlazoReparacion = TimeSpan.FromDays(30);
 
-    private readonly IRepositorioVehiculos _repositorio;
-    private readonly INotificador _notificador;
-    private readonly TimeProvider _reloj;
-
-    public ServicioInspeccion(IRepositorioVehiculos repositorio, INotificador notificador, TimeProvider reloj)
-    {
-        // Lección 24: los tipos sin '?' son una PROMESA que comprueba el compilador, no el CLR.
-        // Aun así puede llegar null: código sin Nullable activado, 'null!', reflexión o un contenedor
-        // de dependencias mal configurado. Mejor fallar AQUÍ, con el nombre del parámetro, que con un
-        // NullReferenceException en mitad de una inspección.
-        // ThrowIfNull usa [CallerArgumentExpression]: el compilador le pasa el texto "repositorio" solo.
-        // (Es lo que el artículo esperaba con 'repositorio!!': esa sintaxis se propuso y se retiró en C# 11.)
-        ArgumentNullException.ThrowIfNull(repositorio);
-        ArgumentNullException.ThrowIfNull(notificador);
-        ArgumentNullException.ThrowIfNull(reloj);
-        _repositorio = repositorio;
-        _notificador = notificador;
-        _reloj = reloj;
-    }
+    // Lección 24: los tipos sin '?' son una PROMESA que comprueba el compilador, no el CLR.
+    // Aun así puede llegar null: código sin Nullable activado, 'null!', reflexión o un contenedor
+    // de dependencias mal configurado. Mejor fallar AQUÍ, con el nombre del parámetro, que con un
+    // NullReferenceException en mitad de una inspección. (Antes: ArgumentNullException.ThrowIfNull
+    // en el cuerpo del constructor; ThrowIfNull no devuelve nada, así que en un inicializador va ?? throw.)
+    private readonly IRepositorioVehiculos _repositorio = repositorio ?? throw new ArgumentNullException(nameof(repositorio));
+    private readonly INotificador _notificador = notificador ?? throw new ArgumentNullException(nameof(notificador));
+    private readonly TimeProvider _reloj = reloj ?? throw new ArgumentNullException(nameof(reloj));
 
     public InformeInspeccion Inspeccionar(string matriculaEntrada, IReadOnlyList<string> defectos, string emailDueno)
     {

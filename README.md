@@ -56,7 +56,8 @@ dotnet run --project src/AutoShop.App
 31. [31. Asignación condicional nula (?.=, C# 14)](#31-asignación-condicional-nula--c-14)
 32. [32. Extension members (C# 14)](#32-extension-members-c-14)
 33. [33. La palabra clave field (C# 14)](#33-la-palabra-clave-field-c-14)
-34. [Documentación](#documentación)
+34. [34. Constructores primarios](#34-constructores-primarios)
+35. [Documentación](#documentación)
 
 ---
 
@@ -1171,6 +1172,32 @@ Demostración en [Leccion34FieldKeyword.cs](src/AutoShop.App/Lecciones/Leccion34
 | `field` fuera de los accesores | CS0103 |
 | Asignar una propiedad con solo `get` | CS0200 |
 | Miembro llamado `field` usado en un accesor | CS9258 |
+
+---
+
+## 34. Constructores primarios
+
+Desde C# 12 cualquier clase o struct puede declarar los parámetros del constructor junto a su nombre: `class ServicioInspeccion(IRepositorioVehiculos repositorio, …)`. Los parámetros se pueden usar en toda la clase.
+
+Demostración en [Leccion35PrimaryConstructors.cs](src/AutoShop.App/Lecciones/Leccion35PrimaryConstructors.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `ServicioInspeccion` | Cada dependencia inicializa un campo `private readonly _x = x ?? throw …`: sigue siendo readonly, sigue validando y mantiene la convención `_nombre` (la duda de nombres del artículo) |
+| `OrdenTrabajo` | `public VehiculoMotorizado Vehiculo { get; } = vehiculo ?? throw …` |
+| `ColaTaller` | Inicializadores que validan, ejecutados en el orden en que están escritos |
+| `RepositorioStub` (tests) | El parámetro se usa en un método: el compilador lo guarda en un campo oculto |
+| Paso 2 | Con reflexión: `ServicioInspeccion` solo tiene sus tres campos readonly; `PiezaClase` tiene `<referencia>P` y `<precio>P`, **sin** readonly |
+| Paso 3 | Ese campo oculto es mutable: un método puede reasignar el parámetro |
+
+Correcciones al artículo: en una clase los parámetros **no** son "propiedades privadas", son parámetros (y como mucho un campo oculto mutable); y `record ItemDto(int Id, …)` genera `int Id { get; init; }` además de constructor, `Deconstruct` e igualdad.
+
+| Regla | Error |
+|---|---|
+| Leer un parámetro primario desde fuera | CS1061 |
+| Otro constructor sin `: this(...)` | CS8862 |
+| Parámetro que inicializa un miembro y además se captura | CS9124 |
+| Un inicializador que lee otra propiedad de instancia | CS0236 |
 
 ---
 
