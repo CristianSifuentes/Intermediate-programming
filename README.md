@@ -48,7 +48,8 @@ dotnet run --project src/AutoShop.App
 23. [23. Comprobar valores nulos](#23-comprobar-valores-nulos)
 24. [24. Colas (Queue<T>)](#24-colas-queuet)
 25. [25. Pilas (Stack<T>)](#25-pilas-stackt)
-26. [Documentación](#documentación)
+26. [26. Listas (List<T>)](#26-listas-listt)
+27. [Documentación](#documentación)
 
 ---
 
@@ -965,6 +966,33 @@ El `Stack` no genérico guarda `object`: mete cada valor en una caja y obliga a 
 | `pila[0]` (no hay indexador) | CS0021 |
 | `Push()` sin elemento | CS7036 |
 | `int x = pilaNoGenerica.Pop()` | CS0266 |
+
+---
+
+## 26. Listas (`List<T>`)
+
+Un array que crece solo. Índice O(1), `Add` al final O(1) amortizado, `Insert`/`RemoveAt` en medio O(n), `Contains`/`Find` O(n) y `BinarySearch` O(log n) si está ordenada.
+
+Demostración en [Leccion27Listas.cs](src/AutoShop.App/Lecciones/Leccion27Listas.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Catalogo` | `List<Oferta>` siempre ordenada por precio: `BinarySearch` (y `~` para la posición de inserción) + `Insert`; `RemoveAll(predicado)`, `GetRange`, `Find` |
+| `ComparadorPorPrecio` | `IComparer<T>`: la interfaz que usan `Sort` y `BinarySearch` |
+| Paso 2 | `Count` frente a `Capacity`: crece 4 → 8 → 16…; 100.000 `Add` reservan unos 1 MB sin capacidad inicial y 400 KB con `new(cantidad)` |
+| Paso 3 | `IList<T>` no es de solo lectura; `IReadOnlyList<T>` se recupera con un *cast*; `AsReadOnly()` sí protege (pero es una vista, no una copia) |
+| Paso 4 | Borrar recorriendo: `foreach` lanza, un `for` hacia delante se salta elementos, `RemoveAll` es lo correcto |
+| Paso 5 | `List.Sort` no es estable (cambia el orden de los iguales); `OrderBy` sí |
+| Paso 6 | `SortedList<TKey, TValue>` es un diccionario ordenado (no admite claves repetidas) |
+
+Correcciones al artículo: convertirla a `IList<T>` no la hace inmutable, `RemoveAll` necesita un predicado (vaciar es `Clear`) y desde otra colección lo habitual es `.ToList()`.
+
+| Regla | Error |
+|---|---|
+| `Add` en un `IReadOnlyList<T>` | CS1061 |
+| Asignar con el indexador de un `IReadOnlyList<T>` | CS0200 |
+| `RemoveAll()` sin predicado | CS7036 |
+| `BinarySearch` con un comparador de otro tipo | CS1503 |
 
 ---
 

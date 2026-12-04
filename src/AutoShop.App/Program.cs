@@ -512,6 +512,7 @@ Leccion23ValorYReferencia.Ejecutar();
 Leccion24ComprobarNulos.Ejecutar();
 Leccion25Colas.Ejecutar();
 Leccion26Stack.Ejecutar();
+Leccion27Listas.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
