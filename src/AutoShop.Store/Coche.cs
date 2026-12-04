@@ -61,7 +61,7 @@ public sealed class Coche : VehiculoMotorizado
     // |= enciende bits (los que ya estaban, siguen).
     public void Equipar(Equipamiento extras)
     {
-        if (!extras.EsValido())
+        if (!extras.EsValido)
         {
             throw new ArgumentOutOfRangeException(nameof(extras), extras, "Hay bits que no corresponden a ningún extra.");
         }

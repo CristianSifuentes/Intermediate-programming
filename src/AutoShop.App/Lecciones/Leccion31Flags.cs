@@ -75,7 +75,7 @@ public static class Leccion31Flags
         Console.WriteLine($"  Con sensores o cámara: {string.Join(", ", conAyudaAparcar)}");
 
         void Mostrar(string paso) =>
-            Console.WriteLine($"  {paso}: {coche.Equipamiento} · {(ushort)coche.Equipamiento} = 0b{Convert.ToString((ushort)coche.Equipamiento, 2).PadLeft(8, '0')} · {coche.Equipamiento.Cantidad()} extras");
+            Console.WriteLine($"  {paso}: {coche.Equipamiento} · {(ushort)coche.Equipamiento} = 0b{Convert.ToString((ushort)coche.Equipamiento, 2).PadLeft(8, '0')} · {coche.Equipamiento.Cantidad} extras");
     }
 
     // Paso 3: lo que el atributo cambia de verdad: ToString y Parse.
@@ -92,7 +92,7 @@ public static class Leccion31Flags
         Console.WriteLine($"Enum.Parse(\"Navegador, TechoSolar\") → {(ushort)leido}");
 
         // Para guardar en una base de datos: el número (2 bytes), no el texto. Y al leer, validar.
-        Console.WriteLine($"Extras sueltos de PackConfort: {string.Join(" + ", Equipamiento.PackConfort.Extras())}");
+        Console.WriteLine($"Extras sueltos de PackConfort: {string.Join(" + ", Equipamiento.PackConfort.Extras)}");
     }
 
     // Paso 4: trampas.
@@ -109,7 +109,7 @@ public static class Leccion31Flags
 
         // c) Cualquier número cabe en el enum, exista o no.
         Equipamiento raro = (Equipamiento)300;
-        Console.WriteLine($"(Equipamiento)300 → \"{raro}\" · IsDefined: {Enum.IsDefined(raro)} · EsValido: {raro.EsValido()}");
+        Console.WriteLine($"(Equipamiento)300 → \"{raro}\" · IsDefined: {Enum.IsDefined(raro)} · EsValido: {raro.EsValido}");
         try
         {
             new Coche().Equipar(raro);
