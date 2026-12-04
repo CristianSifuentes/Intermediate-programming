@@ -500,6 +500,7 @@ Leccion03Encapsulamiento.Ejecutar();
 Leccion05Sealed.Ejecutar();
 Leccion12Excepciones.Ejecutar();
 Leccion13OperadorTernario.Ejecutar();
+Leccion14Dynamic.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores

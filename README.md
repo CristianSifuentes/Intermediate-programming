@@ -35,7 +35,8 @@ dotnet run --project src/AutoShop.App
 10. [Métodos de extensión](#10-métodos-de-extensión)
 11. [Excepciones personalizadas](#11-excepciones-personalizadas)
 12. [Operador ternario](#12-operador-ternario)
-13. [Documentación](#documentación)
+13. [`dynamic`](#13-dynamic)
+14. [Documentación](#documentación)
 
 ---
 
@@ -599,6 +600,29 @@ Demostración en [Leccion13OperadorTernario.cs](src/AutoShop.App/Lecciones/Lecci
 - Tipo: con `var`, las ramas necesitan un tipo común (`Moto` y `Coche` → CS0173). Desde C# 9 el tipo de destino lo resuelve: `Vehiculo v = b ? moto : coche;`.
 - Extras: una rama puede ser `throw` (C# 7) y existe el ternario `ref` (C# 7.2).
 - Trampas: `"x" + b ? ... ` (precedencia, CS0029), `$"{b ? 1 : 2}"` sin paréntesis (CS8361), usarlo como instrucción (CS0201) o con métodos `void` (CS8209).
+
+---
+
+## 13. `dynamic`
+
+`dynamic` es `object` con una marca (`[Dynamic]`) que le dice al compilador "no compruebes nada": cada uso (propiedad, método, operador, **sobrecarga**) se resuelve **al ejecutar**. `var`, en cambio, es solo una forma corta de escribir un tipo que el compilador sí comprueba.
+
+Demostración en [Leccion14Dynamic.cs](src/AutoShop.App/Lecciones/Leccion14Dynamic.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Test.Revisar(dynamic)` | La sobrecarga se elige con el tipo **real** (`Revisar(Moto)`), al revés que en la lección de sobrecarga: despacho múltiple |
+| `FichaFabricante : DynamicObject` | Uso legítimo: fichas técnicas con campos que no se conocen al compilar (`TryGetMember`) |
+| `ExpandoObject` | Bolsa de propiedades que se crean al asignarlas (por dentro, un `IDictionary<string, object?>`) |
+| `Reportes.MarcaDesdeDinamico` | En reflexión el parámetro es `Object` con `[Dynamic]` |
+
+Riesgos: un nombre mal escrito compila y lanza `RuntimeBinderException`; los **métodos de extensión no funcionan** sobre `dynamic` (el binder no ve los `using`); el resultado de una operación `dynamic` también es `dynamic` ("contagio"), así que conviene salir pronto asignando a un tipo. Coste: cada uso es un *CallSite* con caché; la primera llamada usa reflexión.
+
+| Regla | Error |
+|---|---|
+| `M(object)` y `M(dynamic)` a la vez | CS0111 (misma firma) |
+| Lambda como argumento de una llamada dinámica | CS1977 |
+| Extensión con un argumento `dynamic` | CS1973 |
 
 ---
 
