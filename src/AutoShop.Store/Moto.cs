@@ -17,7 +17,15 @@ public class Moto : VehiculoMotorizado, IEvaluable
 
     // Operador "elevado" (lifted): DateTime - DateTime? da TimeSpan?.
     // Si FechaEvaluacion es null, la resta da null y ?.Days también: sin if y sin excepción.
-    public int? DiasDesdeEvaluacion => (DateTime.Now - FechaEvaluacion)?.Days;
+    public int? DiasDesdeEvaluacion => (Reloj.GetLocalNow().DateTime - FechaEvaluacion)?.Days;
+
+    // Lección 18 · El reloj como DEPENDENCIA.
+    // Antes, Evaluar() usaba DateTime.Now directamente: un test no podía saber la hora exacta ni
+    // simular "han pasado 40 días". TimeProvider (.NET 8+) es una clase ABSTRACTA con métodos
+    // virtuales (GetUtcNow, GetLocalNow...): en producción se usa TimeProvider.System (el reloj real)
+    // y en un test se pasa uno simulado (un mock o un fake).
+    // init: se puede cambiar al crear la moto (new Moto(...) { Reloj = relojDePrueba }) y luego no.
+    public TimeProvider Reloj { get; init; } = TimeProvider.System;
 
     // Leer un nullable de forma segura: comprobar HasValue ANTES de usar Value.
     // (Value sobre un null lanza InvalidOperationException).
@@ -80,7 +88,7 @@ public class Moto : VehiculoMotorizado, IEvaluable
 
     public override void Inspeccionar()
     {
-        FechaInspeccion = DateTime.Now;
+        FechaInspeccion = Reloj.GetLocalNow().DateTime;
         Console.WriteLine($"Inspeccionando motocicleta: {Marca} {Modelo}");
         Console.WriteLine($"Cilindrada: {Cilindrada} cc");
     }
@@ -89,7 +97,7 @@ public class Moto : VehiculoMotorizado, IEvaluable
     {
         EstaAprobado = aprobado;
         Observaciones = observaciones;
-        FechaEvaluacion = DateTime.Now;
+        FechaEvaluacion = Reloj.GetLocalNow().DateTime;
     }
     
     // Paso 3: encadenar sobrecargas; qué entra en la interfaz
