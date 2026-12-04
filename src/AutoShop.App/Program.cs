@@ -231,6 +231,126 @@ camion.Cargar(6000m);                 // ya llevaba 12000 de 18000
 Console.WriteLine($"Camión al {camion.PorcentajeCarga}%, lleno: {camion.EstaLleno}");
 
 // ============================================================================
+// Tipos anónimos: clases sin nombre que el compilador genera por nosotros
+// ============================================================================
+
+// Paso 1 (anónimos): proyección. De cada vehículo quiero SOLO unos datos,
+// sin crear una clase FichaVehiculo que usaría en una sola línea.
+Console.WriteLine("\n--- Tipos anónimos: proyección de la flota ---");
+
+var fichas = flota.Select(v => new
+{
+    v.Tipo,                        // nombre inferido: la propiedad se llama Tipo
+    v.Marca,                       // nombre inferido: Marca
+    Mph = v.VelocidadMaximaMph(),  // expresión: aquí el nombre es obligatorio (sin él, CS0746)
+});
+
+foreach (var ficha in fichas)      // 'var' es obligatorio: el tipo no tiene nombre que escribir
+{
+    Console.WriteLine($"{ficha.Tipo,-9} {ficha.Marca,-8} {ficha.Mph,6} mph");
+}
+
+// El compilador genera ToString(): muestra todas las propiedades.
+Console.WriteLine(fichas.First());
+
+// Paso 2 (anónimos): agrupar por una CLAVE COMPUESTA (varios datos a la vez).
+// Funciona porque el compilador genera Equals y GetHashCode POR VALOR:
+// la clave de la moto y la del coche son objetos distintos, pero con los mismos valores
+// { TipoCombustible = Gasolina, Deportivo = True }, así que caen en el mismo grupo.
+Console.WriteLine("\n--- Tipos anónimos: agrupar por clave compuesta ---");
+
+var grupos = motorizados
+    .GroupBy(v => new { v.TipoCombustible, Deportivo = v.EsDeportivo() })   // clave anónima
+    .Select(g => new                                                       // resultado anónimo
+    {
+        g.Key.TipoCombustible,
+        g.Key.Deportivo,
+        Cantidad = g.Count(),
+        Marcas = string.Join(", ", g.Select(v => v.Marca)),
+    });
+
+foreach (var grupo in grupos)
+{
+    Console.WriteLine($"{grupo.TipoCombustible,-9} deportivo: {grupo.Deportivo,-5} → {grupo.Cantidad}: {grupo.Marcas}");
+}
+
+// La prueba de la igualdad por valor: dos objetos distintos, mismos datos.
+var claveA = new { TipoCombustible = "Gasolina", Deportivo = true };
+var claveB = new { TipoCombustible = "Gasolina", Deportivo = true };
+Console.WriteLine($"claveA.Equals(claveB): {claveA.Equals(claveB)}");   // True: compara valores
+Console.WriteLine($"claveA == claveB:      {claveA == claveB}");        // False: == compara referencias
+
+// Paso 3 (anónimos): qué genera el compilador por dentro.
+Console.WriteLine("\n--- Tipos anónimos: por dentro ---");
+
+var oferta = new { Marca = "BMW", Precio = 85000m };
+
+// a) Es una clase de verdad, con un nombre que tú no puedes escribir (empieza por '<').
+//    internal sealed y genérica: un parámetro de tipo por propiedad.
+Type tipoOferta = oferta.GetType();
+Console.WriteLine($"Nombre real: {tipoOferta.Name}");
+Console.WriteLine($"Clase: {tipoOferta.IsClass}, sealed: {tipoOferta.IsSealed}, public: {tipoOferta.IsPublic}");
+
+// b) Inmutable: las propiedades solo tienen get.
+// oferta.Precio = 80000m;                     // ❌ CS0200: la propiedad es de solo lectura
+// Para "cambiar" un dato se crea una COPIA con 'with' (C# 10+); el original no cambia.
+var rebajada = oferta with { Precio = 79900m };
+Console.WriteLine($"Original: {oferta}");
+Console.WriteLine($"Copia:    {rebajada}");
+
+// c) Mismos nombres + mismos tipos + mismo ORDEN = el compilador reutiliza la MISMA clase.
+var otraOferta = new { Marca = "Audi", Precio = 62000m };
+var alReves = new { Precio = 62000m, Marca = "Audi" };
+Console.WriteLine($"oferta y otraOferta, mismo tipo: {tipoOferta == otraOferta.GetType()}");   // True
+Console.WriteLine($"oferta y alReves, mismo tipo:    {tipoOferta == alReves.GetType()}");      // False: otro orden
+oferta = otraOferta;                       // ✅ compila: son del mismo tipo
+// oferta = alReves;                       // ❌ CS0029: otro orden, otro tipo
+
+// Paso 4 (anónimos): sacar un tipo anónimo del método donde nace.
+// El tipo no tiene nombre, así que no se puede escribir como parámetro. El artículo propone 'dynamic'.
+Console.WriteLine("\n--- Tipos anónimos: dynamic frente a record ---");
+
+var anonimo = new { Tipo = "Coche", Marca = "BMW", Mph = 155.3m };
+
+// a) dynamic en el MISMO ensamblado: funciona...
+Console.WriteLine($"Mismo ensamblado: {MarcaLocal(anonimo)}");
+
+// ...pero un nombre mal escrito compila igual y solo falla al ejecutar.
+try
+{
+    Console.WriteLine(MarcaMalEscrita(anonimo));
+}
+catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException ex)
+{
+    Console.WriteLine($"Nombre mal escrito → {ex.GetType().Name}: {ex.Message}");
+}
+
+// b) dynamic en OTRO ensamblado (AutoShop.Store): falla aunque Marca exista.
+try
+{
+    Console.WriteLine(Reportes.MarcaDesdeDinamico(anonimo));
+}
+catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException ex)
+{
+    Console.WriteLine($"Otro ensamblado   → {ex.GetType().Name}: {ex.Message}");
+}
+
+// c) La solución: un tipo con nombre (record). El compilador lo comprueba todo.
+ResumenVehiculo resumen = coche.ToResumen();
+Console.WriteLine(Reportes.Linea(resumen));
+Console.WriteLine(resumen);                                    // ToString generado, como el anónimo
+Console.WriteLine($"record == por valor: {resumen == coche.ToResumen()}");   // True (el anónimo daba False)
+// Reportes.Linea(anonimo);                // ❌ CS1503: un tipo anónimo no se convierte en ResumenVehiculo
+
+// La proyección del paso 1, ahora con nombre: se puede devolver, guardar o pasar a Store.
+List<ResumenVehiculo> resumenes = flota.Select(v => v.ToResumen()).ToList();
+Console.WriteLine($"Resúmenes con nombre: {resumenes.Count}");
+
+// Funciones locales con dynamic (van aquí, dentro de las instrucciones de nivel superior).
+static string MarcaLocal(dynamic dato) => (string)dato.Marca;
+static string MarcaMalEscrita(dynamic dato) => (string)dato.Marka;   // compila: dynamic no se comprueba
+
+// ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
 // Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
@@ -369,3 +489,54 @@ Console.WriteLine($"Camión al {camion.PorcentajeCarga}%, lleno: {camion.EstaLle
 // string? nada = null;
 // nada.PrimeraMayuscula();   // NO lanza NullReferenceException: devuelve null (la comprobamos dentro).
 // Por qué: es una llamada estática, PrimeraMayuscula(null); no hay callvirt que compruebe el objeto.
+
+// ============================================================================
+// Paso 5 (anónimos): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados.
+// Los nombres (prueba, a1...) no coinciden con variables de arriba, para no mezclar
+// el error buscado con CS0136 (nombre ya usado en este ámbito).
+// ============================================================================
+
+// --- 1 · CS0200: las propiedades de un tipo anónimo son de solo lectura ---
+// var prueba = new { moto.Marca, moto.VelocidadMaxima };
+// prueba.VelocidadMaxima = 320m;
+// Solución: crear una copia con  prueba with { VelocidadMaxima = 320m }
+
+// --- 2 · CS0828: null no tiene tipo, el compilador no puede inferir la propiedad ---
+// var prueba = new { moto.Marca, Observaciones = null };
+// Solución: darle tipo →  Observaciones = (string?)null
+
+// --- 3 · CS0828: tampoco una lambda ni un método void (no son valores con tipo) ---
+// var prueba = new { Calcular = () => 1 };
+// var prueba = new { Resultado = moto.Acelerar() };          // Acelerar() es void
+// Las lambdas no tienen tipo propio; asigna un tipo explícito:  Calcular = (Func<int>)(() => 1)
+
+// --- 4 · CS0746: con una llamada a método el nombre no se puede inferir ---
+// var prueba = new { moto.Marca, moto.VelocidadMaximaMph() };
+// Solución: nombrarla →  Mph = moto.VelocidadMaximaMph()
+// (Solo se infiere el nombre de propiedades y campos: moto.Marca → Marca)
+
+// --- 5 · CS0833: dos propiedades con el mismo nombre ---
+// var prueba = new { moto.Marca, Marca = "Ducati" };
+
+// --- 6 · CS0029: mismas propiedades en otro orden = otro tipo ---
+// var a1 = new { moto.Marca, moto.Modelo };
+// a1 = new { moto.Modelo, moto.Marca };
+
+// --- 7 · CS1061: un nombre mal escrito se detecta AL COMPILAR (con var, no con dynamic) ---
+// var prueba = new { moto.Marca };
+// Console.WriteLine(prueba.Marka);
+// Compara con el paso 4: con dynamic el mismo error solo aparece al ejecutar.
+
+// --- 8 · CS1503: un tipo anónimo no se convierte en un tipo con nombre ---
+// Reportes.Linea(new { Tipo = "Moto", Marca = "Ducati", Mph = 186.4m });
+// Aunque coincidan nombres y tipos con ResumenVehiculo. Solución: moto.ToResumen()
+
+// --- 9 · CS0825: 'var' solo vale para variables locales ---
+// class Concesionario
+// {
+//     private var _oferta = new { Marca = "BMW", Precio = 85000m };
+// }
+// Por qué: un campo necesita un tipo escrito, y el tipo anónimo no tiene nombre.
+// Por eso un tipo anónimo no puede ser campo, propiedad, parámetro ni retorno: se queda
+// dentro del método donde nace. Para sacarlo → record (paso 4).
