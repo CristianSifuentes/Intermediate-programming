@@ -415,6 +415,40 @@ catch (InvalidOperationException ex)
     Console.WriteLine($"indiceFrenos.Value → {ex.GetType().Name}");
 }
 
+// Paso 3 (nullables): sorpresas con operadores, bool? y object.
+Console.WriteLine("\n--- Tipos nullables: sorpresas ---");
+Moto motoSinEvaluar = new("KTM", "Duke 390", 167m, 2, 44m, "Gasolina", 373);
+
+// a) Operadores elevados: si un operando es null, el resultado es null.
+int? dias = motoSinEvaluar.DiasDesdeEvaluacion;                  // null: nunca evaluada
+Console.WriteLine($"Días desde la evaluación: {dias?.ToString() ?? "null"}");
+Console.WriteLine($"dias + 1 es null: {(dias + 1) is null}");
+
+// b) La trampa: con null, TODAS las comparaciones <, >, <=, >= dan false.
+//    "Si han pasado más de 30 días, revisar" NO detecta una moto que nunca se evaluó.
+Console.WriteLine($"dias > 30:  {dias > 30}");                   // False
+Console.WriteLine($"dias <= 30: {dias <= 30}");                  // False también: ni una cosa ni la otra
+bool necesitaRevision = dias is null || dias > 30;               // ✅ tratar el null explícitamente
+Console.WriteLine($"¿Necesita revisión? {necesitaRevision}");
+// == y != sí funcionan como esperas: dias == null es True.
+
+// c) bool? tiene lógica de TRES valores: true, false y null ("todavía no se sabe").
+bool? frenosOk = null;                                           // inspección pendiente
+bool? lucesOk = true;
+bool? lucesMal = false;
+Console.WriteLine($"frenos (null) & luces (true)  = {(frenosOk & lucesOk)?.ToString() ?? "null"}");   // null: depende de los frenos
+Console.WriteLine($"frenos (null) & luces (false) = {frenosOk & lucesMal}");                        // False: ya falla una
+Console.WriteLine($"frenos (null) | luces (true)  = {frenosOk | lucesOk}");                         // True: ya vale una
+// if (frenosOk) { }                       // ❌ CS0266: un bool? no vale como condición → if (frenosOk == true)
+
+// d) Al convertir a object (boxing) el Nullable desaparece:
+//    sin valor → una referencia null; con valor → un int normal en caja.
+// object? y no object: el compilador sabe que el boxing de un int? puede dar null (con object, CS8600).
+object? cajaVacia = indiceFrenos;
+object? cajaLlena = indiceAceite;
+Console.WriteLine($"object de int? null: {(cajaVacia is null ? "null" : cajaVacia.GetType().Name)}");
+Console.WriteLine($"object de int? 1:    {cajaLlena?.GetType().Name}");     // Int32, no Nullable<Int32>
+
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
