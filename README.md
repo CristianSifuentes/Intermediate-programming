@@ -33,7 +33,8 @@ dotnet run --project src/AutoShop.App
 8. [Clases abstractas](#8-clases-abstractas)
 9. [`static`](#9-static)
 10. [Métodos de extensión](#10-métodos-de-extensión)
-11. [Documentación](#documentación)
+11. [Excepciones personalizadas](#11-excepciones-personalizadas)
+12. [Documentación](#documentación)
 
 ---
 
@@ -544,6 +545,40 @@ Reglas y sorpresas:
 | Acceder a miembros `private` | CS0122: una extensión solo ve lo público |
 | Mismo nombre que un método de instancia | Compila, pero **gana el de instancia** |
 | Llamada sobre `null` | No lanza excepción por sí misma: es una llamada estática |
+
+---
+
+## 11. Excepciones personalizadas
+
+Una excepción propia es una clase que hereda de `Exception`. El **tipo** dice qué pasó (se puede atrapar solo ese error) y las **propiedades** llevan el contexto (no hay que analizar el texto del mensaje).
+
+```csharp
+public sealed class CargaExcedidaException : AutoShopException
+{
+    public decimal KilosSolicitados { get; }
+    public decimal Exceso => CargaActual + KilosSolicitados - Capacidad;
+    ...
+}
+
+try { camion.Cargar(300m); }
+catch (CargaExcedidaException ex) when (ex.Exceso <= 500m) { ... }   // filtro de excepción
+```
+
+Demostración en [Leccion12Excepciones.cs](src/AutoShop.App/Lecciones/Leccion12Excepciones.cs); excepciones en [src/AutoShop.Store/Excepciones/](src/AutoShop.Store/Excepciones/).
+
+| Dónde | Qué muestra |
+|---|---|
+| `AutoShopException` | Base abstracta del dominio con los tres constructores recomendados (CA1032) |
+| `CargaExcedidaException` | Excepción con datos; `Camion.Cargar` la lanza en vez de `InvalidOperationException` |
+| `AlbaranInvalidoException` | Envuelve una `FormatException` en `InnerException` (`Camion.CargarDesdeAlbaran`) |
+| `Camion.TryCargar` | Patrón Try: lo esperable se responde con `bool`, no con excepciones (~100 veces más barato) |
+
+Ideas clave:
+
+- Los `catch` van de lo concreto a lo general (al revés: CS0160). No atrapes `Exception` "por si acaso".
+- `throw;` conserva la pila; `throw ex;` la reinicia (CA2200, error en este proyecto).
+- Crear una excepción no es lanzarla: **nada de efectos (logs, emails) en su constructor**, como hace el artículo. Eso lo hace quien la atrapa.
+- `finally` se ejecuta siempre, también con `return`. `using` es un `try/finally` que llama a `Dispose()`.
 
 ---
 
