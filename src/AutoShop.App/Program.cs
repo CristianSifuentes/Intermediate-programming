@@ -489,3 +489,54 @@ static string MarcaMalEscrita(dynamic dato) => (string)dato.Marka;   // compila:
 // string? nada = null;
 // nada.PrimeraMayuscula();   // NO lanza NullReferenceException: devuelve null (la comprobamos dentro).
 // Por qué: es una llamada estática, PrimeraMayuscula(null); no hay callvirt que compruebe el objeto.
+
+// ============================================================================
+// Paso 5 (anónimos): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados.
+// Los nombres (prueba, a1...) no coinciden con variables de arriba, para no mezclar
+// el error buscado con CS0136 (nombre ya usado en este ámbito).
+// ============================================================================
+
+// --- 1 · CS0200: las propiedades de un tipo anónimo son de solo lectura ---
+// var prueba = new { moto.Marca, moto.VelocidadMaxima };
+// prueba.VelocidadMaxima = 320m;
+// Solución: crear una copia con  prueba with { VelocidadMaxima = 320m }
+
+// --- 2 · CS0828: null no tiene tipo, el compilador no puede inferir la propiedad ---
+// var prueba = new { moto.Marca, Observaciones = null };
+// Solución: darle tipo →  Observaciones = (string?)null
+
+// --- 3 · CS0828: tampoco una lambda ni un método void (no son valores con tipo) ---
+// var prueba = new { Calcular = () => 1 };
+// var prueba = new { Resultado = moto.Acelerar() };          // Acelerar() es void
+// Las lambdas no tienen tipo propio; asigna un tipo explícito:  Calcular = (Func<int>)(() => 1)
+
+// --- 4 · CS0746: con una llamada a método el nombre no se puede inferir ---
+// var prueba = new { moto.Marca, moto.VelocidadMaximaMph() };
+// Solución: nombrarla →  Mph = moto.VelocidadMaximaMph()
+// (Solo se infiere el nombre de propiedades y campos: moto.Marca → Marca)
+
+// --- 5 · CS0833: dos propiedades con el mismo nombre ---
+// var prueba = new { moto.Marca, Marca = "Ducati" };
+
+// --- 6 · CS0029: mismas propiedades en otro orden = otro tipo ---
+// var a1 = new { moto.Marca, moto.Modelo };
+// a1 = new { moto.Modelo, moto.Marca };
+
+// --- 7 · CS1061: un nombre mal escrito se detecta AL COMPILAR (con var, no con dynamic) ---
+// var prueba = new { moto.Marca };
+// Console.WriteLine(prueba.Marka);
+// Compara con el paso 4: con dynamic el mismo error solo aparece al ejecutar.
+
+// --- 8 · CS1503: un tipo anónimo no se convierte en un tipo con nombre ---
+// Reportes.Linea(new { Tipo = "Moto", Marca = "Ducati", Mph = 186.4m });
+// Aunque coincidan nombres y tipos con ResumenVehiculo. Solución: moto.ToResumen()
+
+// --- 9 · CS0825: 'var' solo vale para variables locales ---
+// class Concesionario
+// {
+//     private var _oferta = new { Marca = "BMW", Precio = 85000m };
+// }
+// Por qué: un campo necesita un tipo escrito, y el tipo anónimo no tiene nombre.
+// Por eso un tipo anónimo no puede ser campo, propiedad, parámetro ni retorno: se queda
+// dentro del método donde nace. Para sacarlo → record (paso 4).
