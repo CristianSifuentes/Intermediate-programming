@@ -57,7 +57,8 @@ dotnet run --project src/AutoShop.App
 32. [32. Extension members (C# 14)](#32-extension-members-c-14)
 33. [33. La palabra clave field (C# 14)](#33-la-palabra-clave-field-c-14)
 34. [34. Constructores primarios](#34-constructores-primarios)
-35. [Documentación](#documentación)
+35. [35. Central Package Management y ficheros Directory.*](#35-central-package-management-y-ficheros-directory)
+36. [Documentación](#documentación)
 
 ---
 
@@ -1198,6 +1199,32 @@ Correcciones al artículo: en una clase los parámetros **no** son "propiedades 
 | Otro constructor sin `: this(...)` | CS8862 |
 | Parámetro que inicializa un miembro y además se captura | CS9124 |
 | Un inicializador que lee otra propiedad de instancia | CS0236 |
+
+---
+
+## 35. Central Package Management y ficheros `Directory.*`
+
+Tres ficheros en la raíz que MSBuild y NuGet aplican a todos los proyectos de debajo:
+
+| Fichero | Para qué | Cuándo se importa |
+|---|---|---|
+| [Directory.Build.props](Directory.Build.props) | Propiedades comunes: `net11.0`, `Nullable`, `TreatWarningsAsErrors`… | Antes del `.csproj` |
+| [Directory.Packages.props](Directory.Packages.props) | **Versiones** de los paquetes NuGet (`PackageVersion`); los `.csproj` solo dicen `<PackageReference Include="Moq" />` | Con los `.props` |
+| [Directory.Build.targets](Directory.Build.targets) | Lo que necesita ver el proyecto ya terminado: metadatos de compilación y el target `ListarPaquetes` | Después del `.csproj` |
+
+```bash
+dotnet msbuild tests/AutoShop.Tests -t:ListarPaquetes
+```
+
+Demostración en [Leccion36CentralPackageManagement.cs](src/AutoShop.App/Lecciones/Leccion36CentralPackageManagement.cs): lee con reflexión los `[assembly: AssemblyMetadata]` que añade `Directory.Build.targets` (configuración, `Nullable`, `LangVersion`, paquetes centrales) para comprobar que la configuración común llega a los dos ensamblados sin repetirla en sus `.csproj`.
+
+También se activa `CentralPackageTransitivePinningEnabled`: una dependencia indirecta con `PackageVersion` usa esa versión (útil para parchear una vulnerabilidad transitiva). Para un caso puntual existe `VersionOverride`, y para un paquete en todos los proyectos, `GlobalPackageReference`.
+
+| Regla (al restaurar) | Error |
+|---|---|
+| `PackageReference` con `Version` y CPM activo | NU1008 |
+| Paquete sin `PackageVersion` | NU1010 |
+| Versión flotante (`4.*`) en `PackageVersion` | NU1011 |
 
 ---
 
