@@ -90,6 +90,19 @@ public sealed class Parking
         }
     }
 
+    // Lección 21 · Patrón de TUPLA en un switch: se decide por DOS datos a la vez.
+    // (combustible, ruedas) se construye al vuelo y cada caso es un patrón por posición;
+    // '_' = "cualquier valor". Se evalúan en orden: gana el primero que encaja.
+    public static decimal TarifaHora(Vehiculo vehiculo) =>
+        ((vehiculo as VehiculoMotorizado)?.TipoCombustible, vehiculo.NumeroRuedas) switch
+        {
+            ("Eléctrico", _) => 0m,          // eléctricos gratis, tengan las ruedas que tengan
+            (_, 2) => 1.00m,                 // motos
+            (_, 3 or 4) => 2.50m,            // triciclos y coches
+            (_, > 4) => 6.00m,               // camiones
+            _ => throw new ArgumentOutOfRangeException(nameof(vehiculo), "Vehículo sin tarifa."),
+        };
+
     public int Libres
     {
         get

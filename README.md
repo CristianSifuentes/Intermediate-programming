@@ -42,7 +42,8 @@ dotnet run --project src/AutoShop.App
 17. [Mocks](#17-mocks)
 18. [LINQ](#18-linq)
 19. [Expresiones regulares](#19-expresiones-regulares)
-20. [Documentación](#documentación)
+20. [Tuplas](#20-tuplas)
+21. [Documentación](#documentación)
 
 ---
 
@@ -791,6 +792,33 @@ Correcciones y trampas:
 - `\d` acepta cifras de cualquier alfabeto (`١٢٣٤`); para 0-9, `[0-9]`.
 - `\d*` encuentra coincidencias vacías en todas las posiciones; normalmente quieres `\d+`.
 - Retroceso catastrófico (`(a+)+$`): con entradas de usuario es un ataque (ReDoS). Defensas: `matchTimeout` o `RegexOptions.NonBacktracking`.
+
+---
+
+## 20. Tuplas
+
+`(string Marca, int Anio) moto = ("Derbi", 1980);` es un **`ValueTuple`**: un *struct* con campos mutables `Item1`, `Item2`… Los nombres (`Marca`, `Anio`) solo existen para el compilador. `Tuple<T1, T2>` (.NET 4) es la versión antigua: una clase, inmutable, solo con `Item1`…
+
+Demostración en [Leccion21Tuplas.cs](src/AutoShop.App/Lecciones/Leccion21Tuplas.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `VehiculoExtensions.RangoVelocidades` | Devolver dos valores, `(decimal Minima, decimal Maxima)`, en un solo recorrido |
+| `Vehiculo.Deconstruct` (2 y 3 valores) | `var (marca, modelo) = moto;` sobre una clase propia; `_` descarta |
+| `Parking.TarifaHora` | `switch` con **patrón de tupla**: `("Eléctrico", _) => 0m`, `(_, 2) => 1m`… |
+| `ResumenVehiculo` (record) | `Deconstruct` generado por el compilador |
+
+- `==` compara elemento a elemento y **ignora los nombres**. `(a, b) = (b, a)` intercambia sin variable temporal.
+- El artículo dice "máximo 8 elementos": con `(…)` no hay límite práctico; desde el 8.º se anida en `Rest`.
+- Los nombres viajan como `[TupleElementNames]` en el método; en ejecución y en JSON se pierden (`{}`, o `Item1`/`Item2` con `IncludeFields`). Para datos que salen del programa, mejor un `record`.
+
+| Regla | Error |
+|---|---|
+| Tupla de un elemento | CS8124 |
+| Distinto número de elementos | CS0029 |
+| Deconstruir en más variables | CS8132 |
+| Nombres distintos a los del destino | CS8123 (aviso, error aquí) |
+| Asignar a `Item1` de un `Tuple<…>` | CS0200 |
 
 ---
 

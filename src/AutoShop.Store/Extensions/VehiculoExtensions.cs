@@ -22,6 +22,25 @@ public static class VehiculoExtensions
     public static Vehiculo? MasRapido(this IEnumerable<Vehiculo> vehiculos) =>
         vehiculos.MaxBy(v => v.VelocidadMaxima);
 
+    // Lección 21 · Devolver VARIOS valores con una tupla con nombres (ValueTuple).
+    // Antes de las tuplas: dos parámetros out, o una clase creada solo para esto.
+    // Un tipo anónimo (lección 10) no serviría: no se puede escribir como tipo de retorno.
+    // Un solo recorrido para los dos valores (Min() + Max() serían dos recorridos).
+    public static (decimal Minima, decimal Maxima) RangoVelocidades(this IEnumerable<Vehiculo> vehiculos)
+    {
+        decimal minima = decimal.MaxValue;
+        decimal maxima = decimal.MinValue;
+        bool alguno = false;
+
+        foreach (Vehiculo v in vehiculos)
+        {
+            alguno = true;
+            (minima, maxima) = (Math.Min(minima, v.VelocidadMaxima), Math.Max(maxima, v.VelocidadMaxima));
+        }
+
+        return alguno ? (minima, maxima) : (0m, 0m);
+    }
+
     // Extiende la interfaz IInspeccionable: vale para todo lo que se pueda inspeccionar.
     public static void InspeccionarTodos(this IEnumerable<IInspeccionable> elementos)
     {

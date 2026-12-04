@@ -111,3 +111,44 @@ public class LinqExtensionsTests
         Assert.Equal(["Porsche", "BMW"], marcas);
     }
 }
+
+public class TuplasTests
+{
+    [Fact]
+    public void RangoVelocidades_DevuelveMinimaYMaxima()
+    {
+        List<Vehiculo> flota =
+        [
+            new Coche("Fiat", "Panda", 150m, 4, 70m, "Gasolina", "Delantera"),
+            new Coche("Porsche", "911", 300m, 4, 450m, "Gasolina", "Trasera"),
+        ];
+
+        (decimal minima, decimal maxima) = flota.RangoVelocidades();
+
+        Assert.Equal((150m, 300m), (minima, maxima));   // == entre tuplas: elemento a elemento
+    }
+
+    [Fact]
+    public void RangoVelocidades_SinVehiculos_DevuelveCeros()
+    {
+        Assert.Equal((0m, 0m), new List<Vehiculo>().RangoVelocidades());
+    }
+
+    [Theory]
+    [InlineData("Eléctrico", 0)]
+    [InlineData("Gasolina", 2.5)]
+    public void TarifaHora_Coche_DependeDelCombustible(string combustible, double esperado)
+    {
+        Coche coche = new("Kia", "Niro", 170m, 4, 141m, combustible, "Delantera");
+
+        Assert.Equal((decimal)esperado, Parking.TarifaHora(coche));
+    }
+
+    [Fact]
+    public void Deconstruct_DeTresValores()
+    {
+        var (marca, modelo, maxima) = new Coche("Fiat", "Panda", 150m, 4, 70m, "Gasolina", "Delantera");
+
+        Assert.Equal(("Fiat", "Panda", 150m), (marca, modelo, maxima));
+    }
+}
