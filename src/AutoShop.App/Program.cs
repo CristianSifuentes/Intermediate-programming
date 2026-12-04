@@ -372,6 +372,49 @@ if (motoNueva.FechaEvaluacion.HasValue)
 }
 Console.WriteLine($"Estado: {motoNueva.EstadoEvaluacion()}");
 
+// Paso 2 (nullables): un método que puede no tener resultado devuelve int?.
+Console.WriteLine("\n--- Tipos nullables: BuscarIndice devuelve int? ---");
+int? indiceAceite = registro.BuscarIndice("aceite");    // 1: "Aceite cambiado"
+int? indiceFrenos = registro.BuscarIndice("frenos");    // null: no hay ninguna observación de frenos
+
+// a) HasValue / Value: el patrón del artículo.
+if (indiceAceite.HasValue)
+{
+    Console.WriteLine($"Aceite en la posición {indiceAceite.Value}: {registro[indiceAceite.Value]}");
+}
+
+// b) Patrón 'is int': comprueba y extrae el valor en un solo paso (más corto que HasValue + Value).
+Console.WriteLine(indiceFrenos is int posicion
+    ? $"Frenos: {registro[posicion]}"
+    : "Frenos: sin observaciones");
+
+// c) ?? (operador de fusión de null): "si es null, usa este otro valor".
+int posicionSegura = indiceFrenos ?? -1;
+Console.WriteLine($"indiceFrenos ?? -1 = {posicionSegura}");
+
+// d) GetValueOrDefault(): si es null devuelve el valor por defecto del tipo (0 para int)...
+Console.WriteLine($"GetValueOrDefault() = {indiceFrenos.GetValueOrDefault()}, GetValueOrDefault(99) = {indiceFrenos.GetValueOrDefault(99)}");
+// ...cuidado: 0 también es una posición válida. Por eso aquí es mejor ?? -1 o 'is int'.
+
+// e) ??= : asigna SOLO si la variable es null (útil para "el primero que encuentre").
+int? primeraAlerta = null;
+primeraAlerta ??= registro.BuscarIndice("neumáticos");   // era null → se asigna 0
+primeraAlerta ??= registro.BuscarIndice("aceite");       // ya tiene valor → no cambia
+Console.WriteLine($"Primera alerta: posición {primeraAlerta}");
+
+// f) Value sobre un null.
+// En ESTE proyecto, indiceFrenos.Value ni siquiera compila: el análisis de flujo sabe que aquí
+// es null y avisa con CS8629, que TreatWarningsAsErrors convierte en error. El artículo no lo cuenta.
+// Con '!' (operador que perdona el null) le dices al compilador "confía en mí"... y falla al ejecutar.
+try
+{
+    Console.WriteLine(indiceFrenos!.Value);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"indiceFrenos.Value → {ex.GetType().Name}");
+}
+
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
