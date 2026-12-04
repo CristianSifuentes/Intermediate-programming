@@ -10,7 +10,9 @@ public sealed class RepositorioVehiculosEnMemoria : IRepositorioVehiculos
 
     public IReadOnlyList<string> Historial => _historial;
 
-    public void Registrar(string matricula, VehiculoMotorizado vehiculo) => _vehiculos[matricula] = vehiculo;
+    // Se guarda normalizada ("1234 BCD") para que "1234bcd" y "1234-BCD" encuentren el mismo vehículo.
+    public void Registrar(string matricula, VehiculoMotorizado vehiculo) =>
+        _vehiculos[Patrones.NormalizarMatricula(matricula) ?? throw new ArgumentException("Matrícula inválida.", nameof(matricula))] = vehiculo;
 
     public VehiculoMotorizado? Buscar(string matricula) => _vehiculos.GetValueOrDefault(matricula);
 

@@ -22,7 +22,7 @@ namespace AutoShop.Tests;
 // Aquí se usa 4.21.0. Alternativas populares: NSubstitute y FakeItEasy.
 public class ServicioInspeccionTests
 {
-    private const string Matricula = "1234ABC";
+    private const string Matricula = "1234 BCD";   // ya normalizada (lección 20)
     private const string Email = "dueno@example.com";
 
     // Una hora FIJA para todo el test: el resultado no depende de cuándo se ejecute.
@@ -95,7 +95,7 @@ public class ServicioInspeccionTests
         _servicio.Inspeccionar(Matricula, ["Neumático"], Email);
 
         Assert.NotNull(mensajeEnviado);
-        Assert.StartsWith("Ducati Monster (1234ABC)", mensajeEnviado, StringComparison.Ordinal);
+        Assert.StartsWith("Ducati Monster (1234 BCD)", mensajeEnviado, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public class ServicioInspeccionTests
         VehiculoNoEncontradoException ex = Assert.Throws<VehiculoNoEncontradoException>(
             () => _servicio.Inspeccionar("0000XXX", [], Email));
 
-        Assert.Equal("0000XXX", ex.Matricula);
+        Assert.Equal("0000 XXX", ex.Matricula);   // normalizada
         _repositorio.Verify(r => r.GuardarInspeccion(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>()), Times.Never);
         _notificador.VerifyNoOtherCalls();   // ninguna llamada al notificador, de ningún tipo
     }
@@ -125,6 +125,30 @@ public class ServicioInspeccionTests
 
         // Como falló al guardar, no se avisó al dueño de una inspección que no consta.
         _notificador.Verify(n => n.Enviar(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("1234-bcd")]
+    [InlineData("1234bcd")]
+    public void Inspeccionar_MatriculaEnOtroFormato_SeNormalizaAntesDeBuscar(string entrada)
+    {
+        _repositorio.Setup(r => r.Buscar(Matricula)).Returns(NuevaMoto());
+
+        InformeInspeccion informe = _servicio.Inspeccionar(entrada, [], Email);
+
+        Assert.Equal(Matricula, informe.Matricula);
+        _repositorio.Verify(r => r.Buscar("1234 BCD"), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("1234ABC")]    // A es vocal: las matrículas españolas no llevan vocales
+    [InlineData("123BCD")]
+    [InlineData("1234 BCD\n")]
+    public void Inspeccionar_MatriculaInvalida_LanzaSinTocarElRepositorio(string entrada)
+    {
+        Assert.Throws<ArgumentException>(() => _servicio.Inspeccionar(entrada, [], Email));
+
+        _repositorio.VerifyNoOtherCalls();
     }
 
     [Fact]

@@ -49,8 +49,12 @@ public sealed class ServicioInspeccion
         _reloj = reloj;
     }
 
-    public InformeInspeccion Inspeccionar(string matricula, IReadOnlyList<string> defectos, string emailDueno)
+    public InformeInspeccion Inspeccionar(string matriculaEntrada, IReadOnlyList<string> defectos, string emailDueno)
     {
+        // Lección 20: la matrícula se valida y normaliza con una expresión regular ("1234-bcd" → "1234 BCD").
+        string matricula = Patrones.NormalizarMatricula(matriculaEntrada)
+            ?? throw new ArgumentException($"'{matriculaEntrada}' no es una matrícula válida (formato 1234 BCD).", nameof(matriculaEntrada));
+
         VehiculoMotorizado vehiculo = _repositorio.Buscar(matricula)
             ?? throw new VehiculoNoEncontradoException(matricula);
 
