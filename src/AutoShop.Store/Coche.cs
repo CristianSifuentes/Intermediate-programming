@@ -37,7 +37,12 @@ public sealed class Coche : VehiculoMotorizado
     private readonly Neumatico[] _neumaticos = [Neumatico.Nuevo, Neumatico.Nuevo, Neumatico.Nuevo, Neumatico.Nuevo];
 
     // Se devuelve una vista de solo lectura (lección 3): leer un Neumatico da una COPIA del valor.
-    public IReadOnlyList<Neumatico> Neumaticos => _neumaticos;
+    // Ojo: 'IReadOnlyList<Neumatico> Neumaticos => _neumaticos;' NO bastaría: el objeto devuelto
+    // seguiría siendo el array (una referencia al MISMO objeto) y '(Neumatico[])coche.Neumaticos'
+    // permitiría escribir en él. AsReadOnly() envuelve el array en un objeto que no deja escribir.
+    public IReadOnlyList<Neumatico> Neumaticos => _vistaNeumaticos ??= _neumaticos.AsReadOnly();
+
+    private System.Collections.ObjectModel.ReadOnlyCollection<Neumatico>? _vistaNeumaticos;
 
     public void CambiarNeumatico(int posicion, Neumatico nuevo) => _neumaticos[posicion] = nuevo;
 
