@@ -253,6 +253,33 @@ foreach (var ficha in fichas)      // 'var' es obligatorio: el tipo no tiene nom
 // El compilador genera ToString(): muestra todas las propiedades.
 Console.WriteLine(fichas.First());
 
+// Paso 2 (anónimos): agrupar por una CLAVE COMPUESTA (varios datos a la vez).
+// Funciona porque el compilador genera Equals y GetHashCode POR VALOR:
+// la clave de la moto y la del coche son objetos distintos, pero con los mismos valores
+// { TipoCombustible = Gasolina, Deportivo = True }, así que caen en el mismo grupo.
+Console.WriteLine("\n--- Tipos anónimos: agrupar por clave compuesta ---");
+
+var grupos = motorizados
+    .GroupBy(v => new { v.TipoCombustible, Deportivo = v.EsDeportivo() })   // clave anónima
+    .Select(g => new                                                       // resultado anónimo
+    {
+        g.Key.TipoCombustible,
+        g.Key.Deportivo,
+        Cantidad = g.Count(),
+        Marcas = string.Join(", ", g.Select(v => v.Marca)),
+    });
+
+foreach (var grupo in grupos)
+{
+    Console.WriteLine($"{grupo.TipoCombustible,-9} deportivo: {grupo.Deportivo,-5} → {grupo.Cantidad}: {grupo.Marcas}");
+}
+
+// La prueba de la igualdad por valor: dos objetos distintos, mismos datos.
+var claveA = new { TipoCombustible = "Gasolina", Deportivo = true };
+var claveB = new { TipoCombustible = "Gasolina", Deportivo = true };
+Console.WriteLine($"claveA.Equals(claveB): {claveA.Equals(claveB)}");   // True: compara valores
+Console.WriteLine($"claveA == claveB:      {claveA == claveB}");        // False: == compara referencias
+
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
