@@ -49,7 +49,8 @@ dotnet run --project src/AutoShop.App
 24. [24. Colas (Queue<T>)](#24-colas-queuet)
 25. [25. Pilas (Stack<T>)](#25-pilas-stackt)
 26. [26. Listas (List<T>)](#26-listas-listt)
-27. [Documentación](#documentación)
+27. [27. Diccionarios (Dictionary<TKey, TValue>)](#27-diccionarios-dictionarytkey-tvalue)
+28. [Documentación](#documentación)
 
 ---
 
@@ -993,6 +994,32 @@ Correcciones al artículo: convertirla a `IList<T>` no la hace inmutable, `Remov
 | Asignar con el indexador de un `IReadOnlyList<T>` | CS0200 |
 | `RemoveAll()` sin predicado | CS7036 |
 | `BinarySearch` con un comparador de otro tipo | CS1503 |
+
+---
+
+## 27. Diccionarios (`Dictionary<TKey, TValue>`)
+
+Pares clave → valor con claves únicas. Por dentro, una tabla hash: `GetHashCode()` elige un cubo y `Equals` compara solo dentro de él, así que buscar, añadir y quitar son O(1) de media.
+
+Demostración en [Leccion28Diccionarios.cs](src/AutoShop.App/Lecciones/Leccion28Diccionarios.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Almacen` | Stock de recambios: `StringComparer.OrdinalIgnoreCase`, `TryGetValue` (una búsqueda), `GetValueOrDefault`, `Remove` al llegar a 0, `AsReadOnly()` y `CollectionsMarshal.GetValueRefOrAddDefault` para sumar en una sola búsqueda |
+| `RepositorioVehiculosEnMemoria` | Ahora usa `Dictionary<Matricula, …>`. Arregla un fallo real: con clave `string`, `Buscar("1234bcd")` no encontraba el `"1234 BCD"` registrado |
+| Paso 2 | Leer una clave que no existe lanza `KeyNotFoundException`; escribirla la añade; `TryAdd`, `Remove(clave, out valor)`; el orden no está garantizado |
+| Paso 3 | `Cliente` como clave (igualdad por NIF); una clave mutable cambiada deja la entrada perdida |
+| Paso 4 | Un `GetHashCode` constante convierte el diccionario en una lista: cientos de ms frente a 1 ms |
+| Paso 5 | `ToDictionary` con claves repetidas lanza; `GroupBy` + `ToDictionary`; `FrozenDictionary` para tablas fijas |
+
+Correcciones al artículo: `Remove` de una clave que no existe no lanza (devuelve `false`); para actualizar no hace falta `ContainsKey` (el indexador añade o sustituye); y `ElementAt` es LINQ (O(n)) sobre un orden que `Dictionary` no garantiza.
+
+| Regla | Error |
+|---|---|
+| `foreach (string k in diccionario)` (son pares) | CS0030 |
+| Escribir en un `IReadOnlyDictionary` | CS0200 |
+| `Add` sin valor | CS7036 |
+| Clave de otro tipo sin conversión implícita | CS1503 |
 
 ---
 
