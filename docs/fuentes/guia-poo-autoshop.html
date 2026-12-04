@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AutoShop · Guía de conceptos POO en práctica</title>
+<style>
+@page { size: A4; margin: 0; }
+:root{
+  --ink:#14213d; --paper:#fbfaf6; --line:#d9d4c7; --muted:#6b6f7b;
+  --her:#c2562f; --pol:#7b3fa0; --enc:#1f7a5a; --int:#1d5fa8; --sea:#a3242f; --sob:#b3830f; --abs:#0f6f8f;
+  --code:#0f1729;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:10.2pt;line-height:1.5;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:18mm 17mm 16mm;position:relative;overflow:hidden;page-break-after:always;background:var(--paper)}
+.page:last-child{page-break-after:auto}
+.folio{position:absolute;bottom:8mm;left:17mm;right:17mm;display:flex;justify-content:space-between;
+  font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-top:.5pt solid var(--line);padding-top:2mm}
+h1,h2,h3{font-family:"Didot","Bodoni 72","Georgia",serif;font-weight:400;margin:0}
+h2{font-size:25pt;line-height:1.1}
+h3{font-size:13pt;margin:4mm 0 2mm}
+p{margin:0 0 2.6mm}
+code,.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:8.4pt}
+p code, td code, li code{background:#efece3;padding:.2mm 1mm;border-radius:1mm}
+.ref{font-family:"SF Mono",Menlo,monospace;font-size:7.6pt;color:var(--muted)}
+pre{background:var(--code);color:#e6e9f2;border-radius:2mm;padding:5.6mm 4mm 3.2mm;margin:2mm 0 3mm;font-size:8pt;line-height:1.45;
+  white-space:pre-wrap;position:relative}
+pre .k{color:#ff9e7a} pre .t{color:#8fd3ff} pre .c{color:#7d879c;font-style:italic} pre .s{color:#b8e68c} pre .h{background:rgba(255,214,102,.18);border-radius:.6mm}
+pre .file{position:absolute;top:1.6mm;right:3mm;font-size:6.6pt;color:#7d879c;letter-spacing:.06em}
+
+.cover{background:#0e1a33;color:#e9eef8;padding:0}
+.cover .grid{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(140,180,255,.09) .3mm,transparent .3mm),linear-gradient(90deg,rgba(140,180,255,.09) .3mm,transparent .3mm),
+  linear-gradient(rgba(140,180,255,.04) .2mm,transparent .2mm),linear-gradient(90deg,rgba(140,180,255,.04) .2mm,transparent .2mm);
+  background-size:20mm 20mm,20mm 20mm,4mm 4mm,4mm 4mm}
+.cover .inner{position:absolute;inset:22mm 20mm}
+.cover .kicker{font-size:8pt;letter-spacing:.35em;text-transform:uppercase;color:#8fb4ff}
+.cover h1{font-size:50pt;line-height:.98;margin:8mm 0 6mm;color:#fff}
+.cover h1 em{font-style:italic;color:#ffcf6e}
+.cover .sub{font-size:12pt;max-width:125mm;color:#c3cde4}
+.cover .edition{display:inline-block;margin-top:4mm;font-size:7.6pt;letter-spacing:.2em;text-transform:uppercase;color:#3cc6e0;border:.3mm solid #3cc6e0;padding:1mm 3mm;border-radius:5mm}
+.cover .pillars{position:absolute;left:0;right:0;bottom:30mm;display:grid;grid-template-columns:repeat(7,1fr);gap:2.6mm}
+.pillar{border-top:1.2mm solid;padding-top:3mm}
+.pillar b{display:block;font-family:"Didot",Georgia,serif;font-weight:400;font-size:25pt;line-height:1}
+.pillar span{font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:#c3cde4}
+.cover .titleblock{position:absolute;right:0;bottom:0;border:.4mm solid #8fb4ff;font-size:7pt;letter-spacing:.1em;text-transform:uppercase;color:#8fb4ff;display:grid;grid-template-columns:auto auto}
+.cover .titleblock div{padding:1.6mm 3mm;border:.2mm solid rgba(143,180,255,.5)}
+
+.chap-head{display:flex;gap:6mm;align-items:flex-end;border-bottom:.6mm solid var(--ink);padding-bottom:3mm;margin-bottom:5mm}
+.chap-num{font-family:"Didot",Georgia,serif;font-size:58pt;line-height:.8;color:var(--c)}
+.chap-head .lbl{font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:var(--c);margin-bottom:1mm}
+.lead{font-size:10.8pt;border-left:1.2mm solid var(--c);padding:1mm 0 1mm 4mm;margin-bottom:4mm}
+table{width:100%;border-collapse:collapse;margin:1mm 0 3mm;font-size:8.5pt}
+th{text-align:left;font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:.4mm solid var(--ink);padding:1.3mm 2mm}
+td{border-bottom:.25mm solid var(--line);padding:1.45mm 2mm;vertical-align:top}
+td:first-child{font-weight:600;width:30mm;color:var(--c)}
+td:last-child{width:33mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.box{border:.3mm solid var(--line);border-radius:2mm;padding:3mm 4mm;background:#fff;margin-bottom:3mm}
+.box h4{margin:0 0 1.5mm;font-size:7.4pt;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
+.box.low{background:#f3f1ea}
+.box.warn{border-color:#e2b8a8;background:#fdf4ef}
+.box.warn h4{color:#a3242f}
+.box.ok{border-color:#a9d6bf;background:#f0f8f3}
+.box.ok h4{color:#1f7a5a}
+.box ul{margin:0;padding-left:4mm} .box li{margin-bottom:1.1mm}
+.tag{display:inline-block;font-size:6.4pt;letter-spacing:.1em;text-transform:uppercase;border:.3mm solid currentColor;border-radius:5mm;padding:0 1.8mm;margin-right:1mm}
+.new{display:inline-block;font-size:6pt;letter-spacing:.14em;text-transform:uppercase;background:var(--abs);color:#fff;border-radius:5mm;padding:.1mm 1.6mm;margin-left:1mm;vertical-align:1px;font-weight:600}
+
+.toc-row{display:grid;grid-template-columns:16mm 1fr 30mm;align-items:baseline;border-bottom:.25mm solid var(--line);padding:.9mm 0}
+.toc-row .n{font-family:"Didot",Georgia,serif;font-size:22pt;line-height:1}
+.toc-row .t{font-family:"Didot",Georgia,serif;font-size:14pt}
+.toc-row .d{font-size:8.2pt;color:var(--muted);text-align:right}
+.toc-row small{display:block;font-size:8.2pt;color:var(--muted);font-family:"Avenir Next",Helvetica,sans-serif}
+
+.cmp td:first-child{width:34mm;color:var(--ink)}
+.cmp td:last-child{width:auto}
+.cmp td{font-size:8.2pt}
+.cmp th:nth-child(2){color:var(--int)} .cmp th:nth-child(3){color:var(--abs)} .cmp th:nth-child(4){color:var(--pol)}
+
+.matrix td,.matrix th{text-align:center;padding:1.1mm 1mm}
+.matrix td:first-child,.matrix th:first-child{text-align:left;width:38mm;color:var(--ink)}
+.matrix td:last-child{width:auto}
+.dot{display:inline-block;width:3.1mm;height:3.1mm;border-radius:50%}
+.ring{display:inline-block;width:3.1mm;height:3.1mm;border-radius:50%;border:.5mm solid}
+.st-ok{color:#1f7a5a;font-weight:700} .st-no{color:#a3242f;font-weight:700}
+
+.route{position:relative;padding-left:10mm;font-size:9pt;line-height:1.4}
+.route:before{content:"";position:absolute;left:3.4mm;top:2mm;bottom:2mm;width:.5mm;background:var(--line)}
+.stop{position:relative;margin-bottom:2.4mm}
+.stop:before{content:"";position:absolute;left:-8.2mm;top:1mm;width:3.2mm;height:3.2mm;border-radius:50%;background:var(--sc,var(--ink));border:.8mm solid var(--paper)}
+.stop b{font-size:9pt}
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="page cover">
+  <div class="grid"></div>
+  <div class="inner">
+    <div class="kicker">AutoShop · C# · .NET 11 · Guía de estudio</div>
+    <h1>Los siete pilares,<br><em>sobre el plano</em><br>de AutoShop</h1>
+    <p class="sub">Una guía para localizar en el código del proyecto cada término de la programación orientada a objetos que hemos aplicado: qué significa, en qué archivo y línea vive, qué pasa por debajo y qué conviene vigilar.</p>
+    <span class="edition">3.ª edición · al día con las 36 lecciones</span>
+    <div class="pillars">
+      <div class="pillar" style="border-color:#e07a52"><b>01</b><span>Herencia</span></div>
+      <div class="pillar" style="border-color:#b07ad6"><b>02</b><span>Polimor&shy;fismo</span></div>
+      <div class="pillar" style="border-color:#3fb889"><b>03</b><span>Encapsula&shy;miento</span></div>
+      <div class="pillar" style="border-color:#5a9bea"><b>04</b><span>Interfaces</span></div>
+      <div class="pillar" style="border-color:#e0545f"><b>05</b><span>sealed</span></div>
+      <div class="pillar" style="border-color:#f0c04a"><b>06</b><span>Sobrecarga</span></div>
+      <div class="pillar" style="border-color:#3cc6e0"><b>07</b><span>abstract</span></div>
+    </div>
+    <div class="titleblock">
+      <div>Proyecto</div><div>AutoShop.Store · AutoShop.App</div>
+      <div>Rama</div><div>develop · tras la lección 36</div>
+      <div>Hoja</div><div>01 / 17</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÍNDICE ============ -->
+<section class="page">
+  <div class="chap-head" style="--c:var(--ink)"><div><div class="lbl">Contenido</div><h2>Índice y cómo usar esta guía</h2></div></div>
+  <div class="toc-row"><span class="n">⌖</span><span class="t">Plano general<small>todas las clases e interfaces de AutoShop.Store</small></span><span class="d">Hoja 03</span></div>
+  <div class="toc-row" style="color:var(--her)"><span class="n">01</span><span class="t">Herencia<small>Vehiculo → VehiculoMotorizado → Moto · Coche · Triciclo · Camion</small></span><span class="d">Hoja 04</span></div>
+  <div class="toc-row" style="color:var(--pol)"><span class="n">02</span><span class="t">Polimorfismo<small>virtual / override / abstract, upcasting, despacho dinámico</small></span><span class="d">Hoja 05</span></div>
+  <div class="toc-row" style="color:var(--enc)"><span class="n">03</span><span class="t">Encapsulamiento<small>campos privados, private / protected set, invariantes</small></span><span class="d">Hoja 06</span></div>
+  <div class="toc-row" style="color:var(--int)"><span class="n">04</span><span class="t">Interfaces<small>contratos, implementación explícita, indexadores</small></span><span class="d">Hoja 07</span></div>
+  <div class="toc-row" style="color:var(--sea)"><span class="n">05</span><span class="t">Modificador sealed<small>clases selladas y sealed override</small></span><span class="d">Hoja 08</span></div>
+  <div class="toc-row" style="color:var(--sob)"><span class="n">06</span><span class="t">Sobrecarga de métodos<small>firmas, params, : this(…), resolución estática, CS0121</small></span><span class="d">Hojas 09–10</span></div>
+  <div class="toc-row" style="color:var(--abs)"><span class="n">07</span><span class="t">Clases abstractas<small>abstract, método plantilla, abstracta frente a interfaz, laboratorio de errores</small></span><span class="d">Hojas 11–12</span></div>
+  <div class="toc-row"><span class="n">∑</span><span class="t">Matriz, mejoras y recorrido por Program.cs<small>dónde se cruzan los siete pilares</small></span><span class="d">Hojas 13–15</span></div>
+  <div class="toc-row"><span class="n">+</span><span class="t">Lecciones 12–36 en el proyecto <span class="new">nuevo</span><small>excepciones, generics, LINQ, colecciones, nulos, C# 14, CPM: dónde vive cada una</small></span><span class="d">Hojas 16–17</span></div>
+
+  <h3>Cómo leer cada capítulo</h3>
+  <div class="two" style="--c:var(--ink)">
+    <div class="box"><h4>Glosario aplicado</h4>Cada término lleva su definición breve y la columna <b>Dónde</b>, con el archivo y la línea del proyecto. Ábrelos en el editor mientras lees.</div>
+    <div class="box low"><h4>Por debajo</h4>Lo que hacen el compilador y el CLR: qué IL se genera, cómo se despacha una llamada, qué memoria se reserva.</div>
+    <div class="box warn"><h4>Ojo en el proyecto</h4>Detalles del código de AutoShop que todavía debilitan el concepto. Son ejercicios de mejora.</div>
+    <div class="box ok"><h4>Resuelto</h4>Problemas de ediciones anteriores que ya están corregidos en el código.</div>
+  </div>
+  <p style="font-size:8.6pt;color:var(--muted)">Las rutas son relativas a <code>src/</code>: <span class="ref">Store/Vehiculo.cs:141</span> es <code>src/AutoShop.Store/Vehiculo.cs</code>, línea 141. Las líneas corresponden a la rama <code>develop</code> tras la lección 36 (commit <code>b247ec7</code>).</p>
+  <div class="folio"><span>AutoShop · Guía POO</span><span>Hoja 02</span></div>
+</section>
+
+<!-- ============ PLANO ============ -->
+<section class="page">
+  <div class="chap-head" style="--c:var(--ink)"><div><div class="lbl">Plano general</div><h2>El mapa de AutoShop.Store</h2></div></div>
+  <p>Línea continua con triángulo hueco: <b>herencia</b> («es un»). Discontinua azul: <b>implementa una interfaz</b> («sabe hacer»). Borde discontinuo y nombre en cursiva: <b>clase abstracta</b>. Doble borde rojo: <b>sealed</b>.</p>
+  <svg viewBox="0 0 1000 760" width="100%" style="margin-top:2mm" font-family="Avenir Next, Helvetica, sans-serif">
+    <defs>
+      <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e8e3d6" stroke-width=".6"/></pattern>
+      <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#fbfaf6" stroke="#14213d" stroke-width="1.2"/></marker>
+      <marker id="triB" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#fbfaf6" stroke="#1d5fa8" stroke-width="1.2"/></marker>
+    </defs>
+    <rect width="1000" height="760" fill="url(#g)"/>
+    <text x="20" y="28" font-size="13" letter-spacing="3" fill="#6b6f7b">JERARQUÍA VEHICULO</text>
+    <line x1="20" y1="470" x2="980" y2="470" stroke="#14213d" stroke-dasharray="2 5"/>
+    <text x="20" y="500" font-size="13" letter-spacing="3" fill="#6b6f7b">FUERA DE LA JERARQUÍA</text>
+
+    <g stroke="#14213d" stroke-width="1.6" fill="none">
+      <path d="M500 150 L500 108" marker-end="url(#tri)"/>
+      <path d="M130 290 L420 218" marker-end="url(#tri)"/>
+      <path d="M370 290 L470 218" marker-end="url(#tri)"/>
+      <path d="M610 290 L530 218" marker-end="url(#tri)"/>
+      <path d="M850 290 L580 218" marker-end="url(#tri)"/>
+      <path d="M305 690 L345 660" marker-end="url(#tri)"/>
+      <path d="M435 690 L395 660" marker-end="url(#tri)"/>
+    </g>
+    <g stroke="#1d5fa8" stroke-width="1.4" fill="none" stroke-dasharray="6 4">
+      <path d="M640 182 L736 182" marker-end="url(#triB)"/>
+      <path d="M130 346 L130 386" marker-end="url(#triB)"/>
+      <path d="M130 602 L130 568" marker-end="url(#triB)"/>
+      <path d="M370 602 L370 568" marker-end="url(#triB)"/>
+      <path d="M600 602 L585 568" marker-end="url(#triB)"/>
+      <path d="M670 602 L755 568" marker-end="url(#triB)"/>
+    </g>
+
+    <g font-size="17">
+      <rect x="330" y="40" width="340" height="66" rx="6" fill="#fff" stroke="#0f6f8f" stroke-width="2.2" stroke-dasharray="7 4"/>
+      <text x="500" y="58" text-anchor="middle" font-size="10" letter-spacing="2" fill="#0f6f8f">«ABSTRACT»</text>
+      <text x="500" y="78" text-anchor="middle" font-weight="700" font-style="italic">Vehiculo</text>
+      <text x="500" y="97" text-anchor="middle" font-size="11.5" fill="#6b6f7b">abstract Tipo · virtual Acelerar() · sealed override ToString()</text>
+
+      <rect x="360" y="150" width="280" height="66" rx="6" fill="#fff" stroke="#0f6f8f" stroke-width="2.2" stroke-dasharray="7 4"/>
+      <text x="500" y="168" text-anchor="middle" font-size="10" letter-spacing="2" fill="#0f6f8f">«ABSTRACT»</text>
+      <text x="500" y="188" text-anchor="middle" font-weight="700" font-style="italic">VehiculoMotorizado</text>
+      <text x="500" y="207" text-anchor="middle" font-size="11.5" fill="#6b6f7b">abstract Arrancar() · Inspeccionar() · Apagar()</text>
+    </g>
+    <g font-size="17">
+      <rect x="30" y="290" width="200" height="56" rx="6" fill="#fff" stroke="#14213d" stroke-width="1.6"/>
+      <text x="130" y="316" text-anchor="middle" font-weight="700">Moto</text>
+      <text x="130" y="336" text-anchor="middle" font-size="12" fill="#6b6f7b">Cilindrada · Evaluar ×3</text>
+
+      <rect x="266" y="286" width="208" height="64" rx="8" fill="none" stroke="#a3242f" stroke-width="1.4"/>
+      <rect x="270" y="290" width="200" height="56" rx="6" fill="#fff" stroke="#a3242f" stroke-width="2"/>
+      <text x="370" y="316" text-anchor="middle" font-weight="700">Coche</text>
+      <text x="370" y="336" text-anchor="middle" font-size="12" fill="#a3242f">sealed · : this(…) · [Flags]</text>
+
+      <rect x="506" y="286" width="208" height="64" rx="8" fill="none" stroke="#a3242f" stroke-width="1.4"/>
+      <rect x="510" y="290" width="200" height="56" rx="6" fill="#fff" stroke="#a3242f" stroke-width="2"/>
+      <text x="610" y="316" text-anchor="middle" font-weight="700">Triciclo</text>
+      <text x="610" y="336" text-anchor="middle" font-size="12" fill="#a3242f">sealed · 3 ruedas fijas</text>
+
+      <rect x="750" y="290" width="200" height="56" rx="6" fill="#fff" stroke="#14213d" stroke-width="1.6"/>
+      <text x="850" y="316" text-anchor="middle" font-weight="700">Camion</text>
+      <text x="850" y="336" text-anchor="middle" font-size="12" fill="#a3242f">sealed override Arrancar()</text>
+    </g>
+    <text x="960" y="440" text-anchor="end" font-size="12" fill="#6b6f7b" font-style="italic">Mixto se eliminó en el paso 3: su TipoCombustible pasó a VehiculoMotorizado</text>
+    <g font-size="16" font-style="italic">
+      <rect x="740" y="154" width="220" height="56" rx="28" fill="#eef4fc" stroke="#1d5fa8" stroke-width="1.6"/>
+      <text x="850" y="180" text-anchor="middle" fill="#1d5fa8">IInspeccionable</text>
+      <text x="850" y="199" text-anchor="middle" font-size="11" font-style="normal" fill="#6b6f7b">Inspeccionar()</text>
+      <rect x="30" y="388" width="200" height="56" rx="28" fill="#eef4fc" stroke="#1d5fa8" stroke-width="1.6"/>
+      <text x="130" y="414" text-anchor="middle" fill="#1d5fa8">IEvaluable</text>
+      <text x="130" y="433" text-anchor="middle" font-size="11" font-style="normal" fill="#6b6f7b">get-only + Evaluar(bool, string)</text>
+    </g>
+    <g font-size="14" font-style="italic" fill="#1d5fa8">
+      <rect x="30" y="522" width="200" height="44" rx="22" fill="#eef4fc" stroke="#1d5fa8" stroke-width="1.4"/>
+      <text x="130" y="549" text-anchor="middle">IRegistroInspeccion</text>
+      <rect x="270" y="522" width="200" height="44" rx="22" fill="#eef4fc" stroke="#1d5fa8" stroke-width="1.4"/>
+      <text x="370" y="549" text-anchor="middle">IPieza</text>
+      <rect x="510" y="522" width="150" height="44" rx="22" fill="#eef4fc" stroke="#1d5fa8" stroke-width="1.4"/>
+      <text x="585" y="549" text-anchor="middle">IImprimible</text>
+      <rect x="680" y="522" width="150" height="44" rx="22" fill="#eef4fc" stroke="#1d5fa8" stroke-width="1.4"/>
+      <text x="755" y="549" text-anchor="middle">IExportable</text>
+    </g>
+    <g font-size="15">
+      <rect x="30" y="602" width="200" height="54" rx="6" fill="#fff" stroke="#14213d" stroke-width="1.4"/>
+      <text x="130" y="628" text-anchor="middle" font-weight="700">RegistroInspeccion</text>
+      <text x="130" y="646" text-anchor="middle" font-size="11" fill="#6b6f7b">indexador · Agregar ×2</text>
+
+      <rect x="270" y="602" width="200" height="56" rx="6" fill="#fff" stroke="#0f6f8f" stroke-width="2" stroke-dasharray="7 4"/>
+      <text x="370" y="619" text-anchor="middle" font-size="9.5" letter-spacing="2" fill="#0f6f8f">«ABSTRACT»</text>
+      <text x="370" y="637" text-anchor="middle" font-weight="700" font-style="italic">Pieza</text>
+      <text x="370" y="652" text-anchor="middle" font-size="11" fill="#6b6f7b">Describir() · ValidarMedida()</text>
+
+      <rect x="246" y="688" width="118" height="50" rx="7" fill="none" stroke="#a3242f" stroke-width="1.2"/>
+      <rect x="250" y="692" width="110" height="42" rx="5" fill="#fff" stroke="#a3242f" stroke-width="1.8"/>
+      <text x="305" y="718" text-anchor="middle" font-weight="700" font-size="14">Cuadrado</text>
+      <rect x="376" y="688" width="118" height="50" rx="7" fill="none" stroke="#a3242f" stroke-width="1.2"/>
+      <rect x="380" y="692" width="110" height="42" rx="5" fill="#fff" stroke="#a3242f" stroke-width="1.8"/>
+      <text x="435" y="718" text-anchor="middle" font-weight="700" font-size="14">Rectangulo</text>
+
+      <rect x="530" y="602" width="200" height="54" rx="6" fill="#fff" stroke="#14213d" stroke-width="1.4"/>
+      <text x="630" y="628" text-anchor="middle" font-weight="700">Document</text>
+      <text x="630" y="646" text-anchor="middle" font-size="11" fill="#6b6f7b">implementación explícita</text>
+
+      <rect x="780" y="602" width="190" height="54" rx="6" fill="#fff" stroke="#b3830f" stroke-width="1.6" stroke-dasharray="3 3"/>
+      <text x="875" y="628" text-anchor="middle" font-weight="700">Test</text>
+      <text x="875" y="646" text-anchor="middle" font-size="11" fill="#b3830f">Revisar ×3 (laboratorio)</text>
+    </g>
+  </svg>
+  <div class="two" style="margin-top:3mm;--c:var(--ink)">
+    <div class="box"><h4>Lectura rápida</h4>Arriba, dos niveles abstractos que nadie puede crear con <code>new</code>. Debajo, cuatro vehículos concretos que completan lo que falta. Las interfaces añaden capacidades sin tocar la jerarquía.</div>
+    <div class="box"><h4>Lo que no se ve</h4><code>Vehiculo</code> hereda de forma implícita de <code>System.Object</code>. Por eso todos los objetos tienen <code>ToString()</code>, <code>Equals()</code> y <code>GetHashCode()</code>.</div>
+  </div>
+  <div class="folio"><span>AutoShop · Guía POO</span><span>Hoja 03</span></div>
+</section>
+
+<!-- ============ 01 HERENCIA ============ -->
+<section class="page" style="--c:var(--her)">
+  <div class="chap-head"><span class="chap-num">01</span><div><div class="lbl">Pilar</div><h2>Herencia</h2></div></div>
+  <p class="lead">Una clase derivada reutiliza el estado y el comportamiento de una clase base y los especializa. En AutoShop, <code>Vehiculo</code> concentra lo común a todo vehículo, <code>VehiculoMotorizado</code> añade el motor, y cada tipo concreto aporta solo lo suyo.</p>
+  <table>
+    <tr><th>Término</th><th>Qué es</th><th>Dónde</th></tr>
+    <tr><td>Clase base</td><td>La clase de la que se hereda. Define los miembros comunes (marca, modelo, velocidad, ruedas).</td><td><span class="ref">Store/Vehiculo.cs:5</span></td></tr>
+    <tr><td>Clase derivada</td><td>Se declara con <code>: Base</code>. Hereda todo lo que no es privado y lo amplía (<code>Cilindrada</code>, <code>Traccion</code>, <code>CapacidadCarga</code>…).</td><td><span class="ref">Moto.cs:3 · Camion.cs:3</span></td></tr>
+    <tr><td>Herencia multinivel</td><td>Una derivada que a su vez es base: <code>Vehiculo → VehiculoMotorizado → Triciclo</code>. Triciclo tiene los miembros de los tres niveles.</td><td><span class="ref">VehiculoMotorizado.cs:10 · Triciclo.cs:13</span></td></tr>
+    <tr><td>Herencia simple</td><td>Una sola clase base, muchas interfaces: <code>Moto : VehiculoMotorizado, IEvaluable</code>.</td><td><span class="ref">Store/Moto.cs:3</span></td></tr>
+    <tr><td>Encadenar con <code>: base(…)</code></td><td>Los constructores <b>no se heredan</b>. Cada nivel llama al de arriba para inicializar su parte.</td><td><span class="ref">Moto.cs:58 · VehiculoMotorizado.cs:30</span></td></tr>
+    <tr><td>Encadenar con <code>: this(…)</code> <span class="new">nuevo</span></td><td>Un constructor llama a <b>otro de la misma clase</b>. <code>Coche()</code> delega en el completo con valores por defecto.</td><td><span class="ref">Store/Coche.cs:13-14</span></td></tr>
+    <tr><td>Fijar o calcular al encadenar</td><td>Triciclo pasa el literal <code>3</code>; Camion calcula las ruedas a partir de los ejes.</td><td><span class="ref">Triciclo.cs:24 · Camion.cs:20</span></td></tr>
+  </table>
+<pre><span class="file">Store/Triciclo.cs:13-24</span><span class="k">public sealed class</span> <span class="t">Triciclo</span> : <span class="t">VehiculoMotorizado</span>
+{
+    <span class="k">public</span> Triciclo(<span class="k">string</span> marca, <span class="k">string</span> modelo, <span class="k">decimal</span> velocidadMaxima,
+                    <span class="k">decimal</span> potenciaMotor, <span class="k">string</span> tipoCombustible, <span class="k">string</span> tipoManillar)
+        <span class="h">: <span class="k">base</span>(marca, modelo, velocidadMaxima, <span class="s">3</span>, potenciaMotor, tipoCombustible)</span>  <span class="c">// → Vehiculo</span>
+</pre>
+  <div class="two">
+    <div class="box low"><h4>Por debajo</h4><ul>
+      <li>Un <code>Triciclo</code> es <b>un solo objeto</b> con los campos de los tres niveles uno detrás de otro, más una cabecera con el puntero a su tipo.</li>
+      <li>Los constructores se ejecutan <b>de arriba abajo</b>: Object → Vehiculo → VehiculoMotorizado → Triciclo.</li>
+    </ul></div>
+    <div class="box warn"><h4>Ojo en el proyecto</h4><ul>
+      <li><code>Triciclo.AsignarRuedas()</code> (<span class="ref">Triciclo.cs:29-32</span>) sobra: el constructor ya fija las 3 ruedas.</li>
+    </ul></div>
+  </div>
+  <div class="box ok" style="margin-top:-1mm"><h4>Resuelto</h4><code>Mixto</code> no añadía comportamiento (señal de diseño débil): su <code>TipoCombustible</code> subió a <code>VehiculoMotorizado</code>. <code>NumeroRuedas</code> ya es <code>protected set</code>: asignarlo desde fuera da <b>CS0272</b>.</div>
+  <div class="folio"><span>01 · Herencia</span><span>Hoja 04</span></div>
+</section>
+
+<!-- ============ 02 POLIMORFISMO ============ -->
+<section class="page" style="--c:var(--pol)">
+  <div class="chap-head"><span class="chap-num">02</span><div><div class="lbl">Pilar</div><h2>Polimorfismo</h2></div></div>
+  <p class="lead">Una misma llamada produce comportamientos distintos según el objeto real. <code>m.Arrancar()</code> imprime «moto», «coche», «triciclo» o «camión» sin que el bucle sepa de qué tipo es cada uno.</p>
+  <table>
+    <tr><th>Término</th><th>Qué es</th><th>Dónde</th></tr>
+    <tr><td><code>virtual</code></td><td>La base da un comportamiento por defecto que las derivadas <b>pueden</b> reemplazar.</td><td><span class="ref">Store/Vehiculo.cs:141</span></td></tr>
+    <tr><td><code>abstract</code> <span class="new">nuevo</span></td><td>La base declara el método sin código; las derivadas <b>tienen que</b> implementarlo.</td><td><span class="ref">VehiculoMotorizado.cs:38</span></td></tr>
+    <tr><td><code>override</code></td><td>La derivada da su propia versión con la <b>misma firma</b>, sea de un <code>virtual</code> o de un <code>abstract</code>.</td><td><span class="ref">Moto.cs:85-88 · Camion.cs:44</span></td></tr>
+    <tr><td>Upcasting</td><td>Guardar una derivada en una variable de la base. Implícito y siempre seguro, también hacia una base abstracta.</td><td><span class="ref">Program.cs:43 · :121 · :160</span></td></tr>
+    <tr><td>Polimorfismo dinámico</td><td>El método se elige en ejecución según el <b>objeto real</b>, no según la variable.</td><td><span class="ref">Program.cs:52-55 · :187-190</span></td></tr>
+    <tr><td>Polimorfismo por interfaz</td><td>Tipos tratados igual por el contrato que comparten.</td><td><span class="ref">Program.cs:58-71</span></td></tr>
+    <tr><td>Polimorfismo estático</td><td>La sobrecarga: el compilador elige según los argumentos. Ver capítulo 06.</td><td><span class="ref">Program.cs:112-113</span></td></tr>
+    <tr><td>Override que salta un nivel</td><td><code>VehiculoMotorizado</code> no toca <code>Acelerar</code>; Moto, Coche, Triciclo y Camion sobrescriben directamente el de <code>Vehiculo</code>.</td><td><span class="ref">Vehiculo.cs:141 · Triciclo.cs:38</span></td></tr>
+  </table>
+<pre><span class="file">App/Program.cs · Paso 2</span><span class="t">Vehiculo</span> v1 = moto;   <span class="c">// la variable es Vehiculo; el objeto es Moto</span>
+v1.<span class="h">Acelerar()</span>;        <span class="c">// "Acelerando motocicleta..."  → virtual: decide el OBJETO</span>
+v1.<span class="h">Acelerar(30m)</span>;     <span class="c">// VelocidadActual 150 → 180  → no virtual: decide la VARIABLE</span>
+</pre>
+  <div class="two">
+    <div class="box low"><h4>Por debajo</h4><ul>
+      <li>Cada tipo tiene una <b>tabla de métodos virtuales</b> (vtable). <code>override</code> reemplaza la entrada del método en la tabla de la derivada.</li>
+      <li>Un método <code>abstract</code> también ocupa una entrada, pero vacía: por eso la clase no se puede instanciar hasta que alguien la rellene.</li>
+      <li>El compilador emite <code>callvirt</code>: se lee el tipo del objeto, se busca la entrada y se salta a ella.</li>
+    </ul></div>
+    <div class="box warn"><h4>Ojo con la teoría</h4><ul>
+      <li>El artículo de sobrecarga la llama «polimorfismo en tiempo de ejecución». Es al revés: la sobrecarga se resuelve <b>al compilar</b>; <code>override</code>, <b>al ejecutar</b>.</li>
+      <li>Sin <code>virtual</code> ni <code>abstract</code>, un método con el mismo nombre en la derivada <b>oculta</b> al de la base (<code>new</code>).</li>
+    </ul></div>
+  </div>
+  <div class="folio"><span>02 · Polimorfismo</span><span>Hoja 05</span></div>
+</section>
+
+<!-- ============ 03 ENCAPSULAMIENTO ============ -->
+<section class="page" style="--c:var(--enc)">
+  <div class="chap-head"><span class="chap-num">03</span><div><div class="lbl">Pilar</div><h2>Encapsulamiento</h2></div></div>
+  <p class="lead">El objeto protege su estado y decide cómo se cambia. Desde fuera solo se ve lo necesario, y cada cambio pasa por un punto que puede validar.</p>
+  <table>
+    <tr><th>Término</th><th>Qué es</th><th>Dónde</th></tr>
+    <tr><td>Campo privado</td><td>Estado interno inaccesible desde fuera. Por convención empieza con <code>_</code>.</td><td><span class="ref">Vehiculo.cs:9 · Registro…:7</span></td></tr>
+    <tr><td>Propiedad con lógica</td><td><code>VelocidadActual</code> se acota con <code>Math.Clamp</code> entre 0 y la máxima.</td><td><span class="ref">Store/Vehiculo.cs:27-48</span></td></tr>
+    <tr><td>Auto-propiedad</td><td><code>{ get; set; }</code>: el compilador crea el campo oculto.</td><td><span class="ref">VehiculoMotorizado.cs:20</span></td></tr>
+    <tr><td>Solo lectura <code>{ get; }</code></td><td>Se asigna en el constructor y nunca más: <code>PotenciaMotor</code>, <code>Lado</code>, <code>NumeroEjes</code>.</td><td><span class="ref">VehiculoMotorizado.cs:12 · Cuadrado.cs:7</span></td></tr>
+    <tr><td><code>private set</code></td><td>Se lee desde fuera; solo la clase escribe. La carga solo cambia con <code>Cargar()</code>.</td><td><span class="ref">Moto.cs:14-19 · Camion.cs:9</span></td></tr>
+    <tr><td><code>protected set</code> <span class="new">nuevo</span></td><td>Escriben la clase y sus derivadas. Cada vehículo enciende el motor en su <code>Arrancar()</code>.</td><td><span class="ref">VehiculoMotorizado.cs:16</span></td></tr>
+    <tr><td><code>field</code> <span class="new">nuevo</span></td><td>C# 14: lógica en el <code>set</code> sin declarar el campo.</td><td><span class="ref">Vehiculo.cs:44-48</span></td></tr>
+    <tr><td>Propiedad calculada</td><td><code>TotalObservaciones =&gt; _observaciones.Count</code>: solo lectura, sin campo propio.</td><td><span class="ref">RegistroInspeccion.cs:35</span></td></tr>
+    <tr><td><code>readonly</code> e indexador</td><td>La lista no se reasigna; <code>this[int]</code> da acceso tipo arreglo sin exponerla.</td><td><span class="ref">RegistroInspeccion.cs:7-33</span></td></tr>
+    <tr><td>Invariantes</td><td>No se puede crear un objeto inválido: potencia, ejes, carga y medidas se validan al construir.</td><td><span class="ref">Pieza.cs:21 · Camion.cs:22-28</span></td></tr>
+    <tr><td>Validación en método</td><td><code>Cargar()</code> impide superar la capacidad; <code>Agregar()</code> rechaza textos vacíos.</td><td><span class="ref">Camion.cs:51 · Registro…:47</span></td></tr>
+  </table>
+<pre><span class="file">App/Program.cs:38 → Store/Vehiculo.cs:47</span>moto.VelocidadActual = <span class="s">150m</span>;    <span class="c">// pasa por set: 0 ≤ 150 ≤ 300 → se guarda 150</span>
+moto.VelocidadActual = <span class="s">999m</span>;    <span class="c">// se guardaría 300: el objeto no acepta un estado imposible</span></pre>
+  <div class="two">
+    <div class="box low"><h4>Por debajo</h4><ul>
+      <li>Una propiedad <b>es un par de métodos</b>: <code>moto.VelocidadActual = 150m</code> se compila como <code>moto.set_VelocidadActual(150m)</code>.</li>
+      <li>El JIT suele <i>inlinear</i> los get/set simples: el encapsulamiento no cuesta rendimiento.</li>
+    </ul></div>
+    <div class="box warn"><h4>Ojo en el proyecto</h4><ul>
+      <li>El <code>set</code> del indexador permite <code>registro[0] = ""</code>, que <code>Agregar</code> prohibiría.</li>
+    </ul></div>
+  </div>
+  <div class="box ok" style="margin-top:-1mm"><h4>Resuelto</h4><code>Cuadrado.Lado</code> tenía <code>set</code> público y se saltaba la validación del constructor. Ahora es <code>{ get; }</code>: <code>cuadrado.Lado = -5</code> da <b>CS0200</b> (<span class="ref">Program.cs:181</span>).</div>
+  <div class="folio"><span>03 · Encapsulamiento</span><span>Hoja 06</span></div>
+</section>
+
+<!-- ============ 04 INTERFACES ============ -->
+<section class="page" style="--c:var(--int)">
+  <div class="chap-head"><span class="chap-num">04</span><div><div class="lbl">Pilar</div><h2>Interfaces</h2></div></div>
+  <p class="lead">Una interfaz es un contrato: dice <b>qué</b> se puede hacer, no <b>cómo</b>. Separa una capacidad («se puede inspeccionar») de la jerarquía («es un vehículo»).</p>
+  <table>
+    <tr><th>Término</th><th>Qué es</th><th>Dónde</th></tr>
+    <tr><td>Contrato</td><td>Lista de miembros sin implementación. No se puede instanciar.</td><td><span class="ref">IInspeccionable.cs:8</span></td></tr>
+    <tr><td>Abstracta que implementa <span class="new">nuevo</span></td><td><code>VehiculoMotorizado</code> acepta <code>IInspeccionable</code> pero declara <code>Inspeccionar()</code> como <code>abstract</code>: cada vehículo lo completa con <code>override</code>.</td><td><span class="ref">VehiculoMotorizado.cs:10, 42</span></td></tr>
+    <tr><td>Interfaz heredada</td><td>Moto ya no declara <code>IInspeccionable</code>, pero lo es: lo hereda de su base.</td><td><span class="ref">Moto.cs:3 · Program.cs:58</span></td></tr>
+    <tr><td>Implementación explícita</td><td><code>void IImprimible.Ejecutar()</code>: dos interfaces con el mismo método y dos comportamientos. Solo se llaman con un cast.</td><td><span class="ref">Document.cs:5-15 · Program.cs:74</span></td></tr>
+    <tr><td>Propiedades en interfaz</td><td><code>IEvaluable</code> exige solo <code>get</code>; la clase añade <code>private set</code> sin romper el contrato.</td><td><span class="ref">IEvaluable.cs:5-9 · Moto.cs:14</span></td></tr>
+    <tr><td>Indexador en interfaz</td><td><code>string this[int index] { get; set; }</code> forma parte del contrato.</td><td><span class="ref">IRegistroInspeccion.cs:7</span></td></tr>
+    <tr><td>Capacidad ajena</td><td><code>Pieza</code> y sus figuras no son vehículos, pero cumplen <code>IPieza</code>.</td><td><span class="ref">Pieza.cs:6 · Program.cs:105</span></td></tr>
+    <tr><td>La variable limita</td><td>Con <code>IEvaluable e</code> solo existe <code>Evaluar(bool, string)</code>: <code>e.Evaluar(true)</code> da <b>CS7036</b>.</td><td><span class="ref">Program.cs:125-127</span></td></tr>
+  </table>
+<pre><span class="file">Store/VehiculoMotorizado.cs · Store/Camion.cs</span><span class="k">public abstract class</span> <span class="t">VehiculoMotorizado</span> : <span class="t">Vehiculo</span>, <span class="h"><span class="t">IInspeccionable</span></span>
+{
+    <span class="k">public abstract void</span> Inspeccionar();   <span class="c">// cumple el contrato... sin implementarlo todavía</span>
+}
+<span class="k">public class</span> <span class="t">Camion</span> : <span class="t">VehiculoMotorizado</span>
+{
+    <span class="k">public override void</span> Inspeccionar() { ... }   <span class="c">// aquí se implementa de verdad</span>
+}</pre>
+  <div class="two">
+    <div class="box low"><h4>Por debajo</h4><ul>
+      <li>Cada tipo guarda un <b>mapa de interfaces</b>: qué método concreto cumple cada miembro del contrato.</li>
+      <li>En <code>VehiculoMotorizado</code> el mapa apunta a una entrada abstracta; cada derivada la rellena con su <code>override</code>.</li>
+    </ul></div>
+    <div class="box warn"><h4>Ojo en el proyecto</h4><ul>
+      <li><code>Moto.Evaluar(IRegistroInspeccion registro)</code> (<span class="ref">Moto.cs:116</span>) <b>ignora</b> el registro y siempre aprueba. Debería usar <code>registro.TotalObservaciones</code>.</li>
+    </ul></div>
+  </div>
+  <div class="folio"><span>04 · Interfaces</span><span>Hoja 07</span></div>
+</section>
+
+<!-- ============ 05 SEALED ============ -->
+<section class="page" style="--c:var(--sea)">
+  <div class="chap-head"><span class="chap-num">05</span><div><div class="lbl">Modificador</div><h2>sealed</h2></div></div>
+  <p class="lead"><code>sealed</code> cierra la jerarquía: nadie puede heredar de esa clase, o nadie puede volver a sobrescribir ese método. Es una decisión de diseño que además da al JIT información para optimizar.</p>
+  <table>
+    <tr><th>Término</th><th>Qué es</th><th>Dónde</th></tr>
+    <tr><td>Clase sellada</td><td><code>Coche</code>, <code>Triciclo</code>, <code>Cuadrado</code> y <code>Rectangulo</code> son hojas: terminan su rama.</td><td><span class="ref">Coche.cs:3 · Triciclo.cs:13</span></td></tr>
+    <tr><td>CS0509</td><td>Error al intentar <code>class Deportivo : Coche</code>. Caso 7 del laboratorio.</td><td><span class="ref">App/Program.cs:579-580</span></td></tr>
+    <tr><td>Sellada, pero derivada</td><td>Sellar no impide heredar <b>de</b> otra clase: Coche hereda de VehiculoMotorizado y sobrescribe sus métodos.</td><td><span class="ref">Store/Coche.cs:75-96</span></td></tr>
+    <tr><td><code>sealed override</code> <span class="new">nuevo</span></td><td>Sella <b>un método</b>: se puede heredar de Camion, pero no cambiar su <code>Arrancar()</code>.</td><td><span class="ref">Store/Camion.cs:38</span></td></tr>
+    <tr><td><code>sealed override</code> en la raíz <span class="new">nuevo</span></td><td><code>Vehiculo.ToString()</code> sella el de <code>object</code>: ninguna derivada puede cambiar cómo se muestra.</td><td><span class="ref">Vehiculo.cs:117</span></td></tr>
+    <tr><td>CS0239</td><td>Error al sobrescribir un <code>sealed override</code>. Caso 8 del laboratorio.</td><td><span class="ref">App/Program.cs:582-587</span></td></tr>
+    <tr><td>CS0418 <span class="new">nuevo</span></td><td><code>abstract sealed class</code>: abstract exige heredar, sealed lo prohíbe.</td><td><span class="ref">App/Program.cs:561-563</span></td></tr>
+    <tr><td>Desvirtualización</td><td>Con una variable de tipo <code>Coche</code>, el JIT sabe que no hay subclases y puede llamar directamente, incluso inlinear.</td><td><span class="ref">App/Program.cs:18</span></td></tr>
+  </table>
+<pre><span class="file">Store/Camion.cs:38 · laboratorio caso 8</span><span class="k">public class</span> <span class="t">Camion</span> : <span class="t">VehiculoMotorizado</span>
+{
+    <span class="k">public</span> <span class="h"><span class="k">sealed override</span></span> <span class="k">void</span> Arrancar() { ... }   <span class="c">// la cadena de overrides termina aquí</span>
+}
+<span class="k">class</span> <span class="t">CamionArticulado</span> : <span class="t">Camion</span>                 <span class="c">// ✅ heredar de Camion sí se puede</span>
+{
+    <span class="k">public override void</span> Arrancar() { }            <span class="c">// ❌ CS0239: Arrancar está sellado</span>
+}</pre>
+  <div class="two">
+    <div class="box low"><h4>Por debajo</h4><ul>
+      <li>En IL la clase lleva el atributo <code>sealed</code>; el runtime rechaza cualquier tipo que intente derivar de ella.</li>
+      <li>Los cast y <code>is Coche</code> son más baratos: basta comparar el puntero de tipo.</li>
+      <li><code>sealed override</code> emite el método como <code>virtual final</code>: la entrada sigue en la vtable, pero nadie puede reemplazarla.</li>
+    </ul></div>
+    <div class="box"><h4>Cuándo sellar en AutoShop</h4><ul>
+      <li><b>Candidatas:</b> <code>Document</code>, <code>RegistroInspeccion</code> y <code>Test</code>.</li>
+      <li><b>Nunca:</b> <code>Vehiculo</code>, <code>VehiculoMotorizado</code> ni <code>Pieza</code>. Son abstractas: sin herencia no sirven (CS0418).</li>
+      <li>Regla práctica: sella por defecto y abre cuando haya un motivo real.</li>
+    </ul></div>
+  </div>
+  <div class="folio"><span>05 · sealed</span><span>Hoja 08</span></div>
+</section>
+
+<!-- ============ 06 SOBRECARGA (1) ============ -->
+<section class="page" style="--c:var(--sob)">
+  <div class="chap-head"><span class="chap-num">06</span><div><div class="lbl">Técnica</div><h2>Sobrecarga de métodos</h2></div></div>
+  <p class="lead">Varios métodos con el mismo nombre y <b>distinta lista de parámetros</b>. El compilador elige cuál llamar mirando los tipos de los argumentos, al compilar.</p>
+  <table>
+    <tr><th>Término</th><th>Qué es</th><th>Dónde</th></tr>
+    <tr><td>Firma</td><td>Nombre + número, tipo, orden y modificadores (<code>ref</code>, <code>out</code>…) de los parámetros. <b>El tipo de retorno no cuenta.</b></td><td><span class="ref">Store/Coche.cs:7-9</span></td></tr>
+    <tr><td>Sobrecarga por tipo</td><td><code>Suma(int, int)</code> y <code>Suma(string, string)</code>: misma cantidad, distinto tipo. Hoy viven en <code>Calculadora</code> (static).</td><td><span class="ref">Calculadora.cs:13-14 · Program.cs:112</span></td></tr>
+    <tr><td>Sobrecarga de constructores</td><td><code>Coche()</code> y <code>Coche(marca, …, traccion)</code>. El vacío delega en el completo con <code>: this(…)</code>.</td><td><span class="ref">Coche.cs:13-31</span></td></tr>
+    <tr><td>Sobrecarga junto a override</td><td><code>Acelerar()</code> es virtual; <code>Acelerar(decimal)</code> no. Son métodos distintos que solo comparten nombre.</td><td><span class="ref">Vehiculo.cs:141-147</span></td></tr>
+    <tr><td>Encadenar sobrecargas</td><td>La versión corta delega en la completa: <code>Evaluar(bool)</code> llama a <code>Evaluar(bool, string)</code>.</td><td><span class="ref">Store/Moto.cs:103-119</span></td></tr>
+    <tr><td>Sobrecarga y contrato</td><td>Las sobrecargas extra de Moto no entran en <code>IEvaluable</code>: desde la interfaz no se ven (CS7036).</td><td><span class="ref">Program.cs:125-127</span></td></tr>
+    <tr><td><code>params</code></td><td>Acepta cualquier número de argumentos, que el compilador empaqueta en un arreglo.</td><td><span class="ref">RegistroInspeccion.cs:57</span></td></tr>
+  </table>
+<pre><span class="file">Store/RegistroInspeccion.cs · App/Program.cs:130-131 · Paso 4</span><span class="k">public void</span> Agregar(<span class="k">string</span> observacion)             { ... }
+<span class="k">public void</span> Agregar(<span class="k">params string</span>[] observaciones) =&gt; Agregar(<span class="k">string</span>.Join(<span class="s">", "</span>, observaciones));
+
+registro.Agregar(<span class="s">"A"</span>);             <span class="c">// gana Agregar(string): la forma normal vence a la expandida</span>
+registro.Agregar(<span class="s">"B"</span>, <span class="s">"C"</span>, <span class="s">"D"</span>);   <span class="c">// solo encaja params → new string[] { "B", "C", "D" }</span></pre>
+  <div class="two">
+    <div class="box low"><h4>Por debajo</h4><ul>
+      <li>En IL no existe «sobrecarga»: cada método es una entrada distinta con su firma, y la llamada apunta a <b>una</b> de ellas, fijada al compilar.</li>
+      <li><code>params</code> reserva <b>un arreglo nuevo en el heap en cada llamada</b>. Desde C# 13 puedes usar <code>params ReadOnlySpan&lt;string&gt;</code> para evitarlo.</li>
+    </ul></div>
+    <div class="box warn"><h4>Ojo en el proyecto</h4><ul>
+      <li><code>registro.Agregar()</code> sin argumentos compila (arreglo vacío), pero <code>Join</code> devuelve <code>""</code> y la validación lanza <code>ArgumentException</code>.</li>
+      <li>Falta comentar en <span class="ref">Program.cs:130</span> qué sobrecarga gana en cada llamada.</li>
+    </ul></div>
+  </div>
+  <div class="folio"><span>06 · Sobrecarga</span><span>Hoja 09</span></div>
+</section>
+
+<!-- ============ 06 SOBRECARGA (2) ============ -->
+<section class="page" style="--c:var(--sob)">
+  <div class="chap-head"><span class="chap-num">06</span><div><div class="lbl">Técnica · continuación</div><h2>Cómo elige el compilador</h2></div></div>
+  <p class="lead">La resolución de sobrecarga se decide con <b>el tipo declarado</b> de cada argumento, nunca con el objeto real. El laboratorio <code>Test.Revisar</code> lo demuestra paso a paso.</p>
+  <table>
+    <tr><th>Regla</th><th>Qué significa</th><th>Dónde</th></tr>
+    <tr><td>1 · Candidatos</td><td>Se reúnen los métodos con ese nombre que son accesibles.</td><td><span class="ref">Store/Test.cs:12-25</span></td></tr>
+    <tr><td>2 · Aplicables</td><td>Se descartan los que no aceptan esos argumentos (cantidad o conversión imposible).</td><td><span class="ref">Program.cs:126</span></td></tr>
+    <tr><td>3 · Tipo declarado</td><td><code>Vehiculo v2 = moto</code>: el compilador solo ve «Vehiculo», así que elige <code>Revisar(Vehiculo)</code>.</td><td><span class="ref">Program.cs:136-138</span></td></tr>
+    <tr><td>4 · Más específico</td><td>Si varios aplican, gana el de tipo más derivado: con <code>null</code>, <code>Moto</code> vence a <code>Vehiculo</code>.</td><td><span class="ref">Program.cs:141-143</span></td></tr>
+    <tr><td>5 · Ambigüedad</td><td>Si ninguno es más específico que el otro (<code>Moto</code> frente a <code>string</code>): error <b>CS0121</b>.</td><td><span class="ref">Program.cs:146</span></td></tr>
+    <tr><td>6 · Desempate con cast</td><td><code>(string?)null</code> da un tipo al argumento y deja un solo candidato.</td><td><span class="ref">Program.cs:147</span></td></tr>
+  </table>
+<pre><span class="file">App/Program.cs · Paso 5</span><span class="t">Vehiculo</span> v2 = moto;              <span class="c">// mismo objeto</span>
+test.Revisar(v2);                 <span class="c">// → Revisar(Vehiculo)   "Revisando vehículo: Ducati…"</span>
+test.Revisar(moto);               <span class="c">// → Revisar(Moto)       "Revisando moto: Ducati…"</span>
+<span class="c">// test.Revisar(null!);           ❌ CS0121: Revisar(Moto) y Revisar(string?) empatan</span>
+test.Revisar(<span class="h">(<span class="k">string</span>?)</span><span class="k">null</span>);      <span class="c">// → Revisar(string?)    "Revisando texto: "</span></pre>
+  <svg viewBox="0 0 1000 210" width="100%" style="margin:2mm 0 3mm" font-family="Avenir Next, Helvetica, sans-serif">
+    <g font-size="15" text-anchor="middle">
+      <rect x="10" y="70" width="170" height="64" rx="32" fill="#fff6dd" stroke="#b3830f" stroke-width="2"/><text x="95" y="100" font-weight="700">argumento</text><text x="95" y="120" font-size="12" fill="#6b6f7b">tipo declarado</text>
+      <rect x="250" y="70" width="170" height="64" rx="6" fill="#fff" stroke="#14213d"/><text x="335" y="100" font-weight="700">candidatos</text><text x="335" y="120" font-size="12" fill="#6b6f7b">mismo nombre</text>
+      <rect x="490" y="70" width="170" height="64" rx="6" fill="#fff" stroke="#14213d"/><text x="575" y="100" font-weight="700">aplicables</text><text x="575" y="120" font-size="12" fill="#6b6f7b">¿hay conversión?</text>
+      <rect x="730" y="10" width="250" height="56" rx="6" fill="#e9f6ef" stroke="#1f7a5a" stroke-width="2"/><text x="855" y="36" font-weight="700" fill="#1f7a5a">uno más específico</text><text x="855" y="54" font-size="12" fill="#6b6f7b">se compila la llamada</text>
+      <rect x="730" y="140" width="250" height="56" rx="6" fill="#fdecec" stroke="#a3242f" stroke-width="2"/><text x="855" y="166" font-weight="700" fill="#a3242f">empate · CS0121</text><text x="855" y="184" font-size="12" fill="#6b6f7b">si no hay ninguno: CS1503 / CS7036</text>
+    </g>
+    <g stroke="#14213d" stroke-width="1.6" fill="none"><path d="M180 102H246"/><path d="M420 102H486"/><path d="M660 95L726 45"/><path d="M660 110L726 165"/></g>
+  </svg>
+  <div class="two">
+    <div class="box"><h4>Sobrecarga frente a override</h4><ul>
+      <li><b>Sobrecarga:</b> distinta firma · decide el compilador · usa el tipo de la <i>variable</i>.</li>
+      <li><b>Override:</b> misma firma · decide el runtime · usa el tipo del <i>objeto</i>.</li>
+    </ul></div>
+    <div class="box low"><h4>¿Por qué CS8625 al final?</h4>El proyecto tiene <code>Nullable</code> activo y <code>TreatWarningsAsErrors</code> en <span class="ref">Directory.Build.props</span>. Pasar <code>null</code> a un <code>string</code> no anulable es un error, por eso el parámetro es <code>string?</code>.</div>
+  </div>
+  <div class="folio"><span>06 · Sobrecarga</span><span>Hoja 10</span></div>
+</section>
+
+<!-- ============ 07 ABSTRACT (1) ============ -->
+<section class="page" style="--c:var(--abs)">
+  <div class="chap-head"><span class="chap-num">07</span><div><div class="lbl">Modificador · nuevo</div><h2>Clases abstractas</h2></div></div>
+  <p class="lead">Una clase <code>abstract</code> es un concepto <b>a medio hacer a propósito</b>: guarda el estado y el código comunes, y marca con <code>abstract</code> lo que cada derivada tiene que completar. No se puede crear con <code>new</code>, pero sí usar como tipo de variable.</p>
+  <table>
+    <tr><th>Término</th><th>Qué es</th><th>Dónde</th></tr>
+    <tr><td>Clase abstracta</td><td>Un «vehículo genérico» o una «pieza genérica» no existen: solo sus formas concretas.</td><td><span class="ref">Vehiculo.cs:5 · Pieza.cs:6</span></td></tr>
+    <tr><td>Abstracta intermedia</td><td><code>VehiculoMotorizado</code> hereda obligaciones (<code>Tipo</code>, <code>DetalleEspecifico</code>) sin cumplirlas y añade otras (<code>Arrancar</code>). Las pasa todas a sus derivadas.</td><td><span class="ref">VehiculoMotorizado.cs:10</span></td></tr>
+    <tr><td>Constructor <code>protected</code></td><td>Una abstracta sí tiene constructor (una interfaz no). Solo lo llaman sus derivadas con <code>: base(…)</code>.</td><td><span class="ref">Vehiculo.cs:86-102 · V.Motorizado.cs:23</span></td></tr>
+    <tr><td>Método abstracto</td><td>Firma sin cuerpo: <code>public abstract void Arrancar();</code>.</td><td><span class="ref">VehiculoMotorizado.cs:38</span></td></tr>
+    <tr><td>Propiedad abstracta</td><td><code>public abstract string Tipo { get; }</code>: cada derivada da su valor.</td><td><span class="ref">Vehiculo.cs:105 · Pieza.cs:13</span></td></tr>
+    <tr><td><code>protected abstract</code></td><td>Obligatorio para las derivadas, invisible desde fuera. El override debe seguir siendo <code>protected</code>.</td><td><span class="ref">Store/Vehiculo.cs:121</span></td></tr>
+    <tr><td>Implementación por defecto</td><td>Miembros normales que todas heredan: <code>Apagar()</code>, <code>Describir()</code>.</td><td><span class="ref">V.Motorizado.cs:45 · Pieza.cs:16</span></td></tr>
+    <tr><td>Método plantilla</td><td>Un método concreto de la base que llama a miembros abstractos: el esqueleto es común, los huecos los rellena cada derivada.</td><td><span class="ref">Store/Vehiculo.cs:108-121</span></td></tr>
+    <tr><td>Utilidad <code>protected static</code></td><td>Código compartido solo con las derivadas: <code>ValidarMedida()</code>.</td><td><span class="ref">Store/Pieza.cs:21</span></td></tr>
+    <tr><td>Tipo de variable</td><td><code>List&lt;VehiculoMotorizado&gt;</code>, <code>List&lt;Pieza&gt;</code>: la variable es abstracta, el objeto es concreto.</td><td><span class="ref">Program.cs:160 · :176 · :186</span></td></tr>
+  </table>
+<pre><span class="file">Store/Vehiculo.cs:105-121 · método plantilla</span><span class="k">public abstract string</span> Tipo { <span class="k">get</span>; }                                 <span class="c">// hueco 1</span>
+
+<span class="k">public string</span> <span class="h">MostrarInformacion()</span> =&gt;                                  <span class="c">// esqueleto común</span>
+    <span class="s">$"[{</span>Tipo<span class="s">}] {</span>Marca<span class="s">} {</span>Modelo<span class="s">} · {</span>VelocidadMaxima<span class="s">} km/h · … · {</span>DetalleEspecifico()<span class="s">}"</span>;
+
+<span class="k">protected abstract string</span> DetalleEspecifico();                        <span class="c">// hueco 2</span>
+<span class="c">// [Camión] Volvo FH16 · 120 km/h · 10 ruedas · 3 ejes, 750 hp, carga 12000/18000 kg</span></pre>
+  <div class="folio"><span>07 · Clases abstractas</span><span>Hoja 11</span></div>
+</section>
+
+<!-- ============ 07 ABSTRACT (2) ============ -->
+<section class="page" style="--c:var(--abs)">
+  <div class="chap-head"><span class="chap-num">07</span><div><div class="lbl">Modificador · continuación</div><h2>Abstracta, interfaz o virtual</h2></div></div>
+  <p class="lead">¿Hay <b>estado o código común</b> que compartir? Abstracta. ¿Solo una <b>capacidad</b>? Interfaz. ¿Un comportamiento que <b>ya funciona</b> y se puede ajustar? Virtual.</p>
+  <table class="cmp">
+    <tr><th>Característica</th><th>Interfaz</th><th>Clase abstracta</th><th>Clase con virtual</th></tr>
+    <tr><td>¿Se puede crear con <code>new</code>?</td><td>No</td><td>No (CS0144)</td><td>Sí</td></tr>
+    <tr><td>Estado (campos de instancia)</td><td>No</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Constructores</td><td>No</td><td>Sí, normalmente <code>protected</code></td><td>Sí</td></tr>
+    <tr><td>Modificadores de acceso</td><td>Sí desde C# 8 (antes, todo público)</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Código por defecto</td><td>Desde C# 8 (métodos por defecto)</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>¿Obliga a implementar?</td><td>Sí, todo lo que no tenga cuerpo</td><td>Solo lo <code>abstract</code></td><td>No</td></tr>
+    <tr><td>¿Cuántas por clase?</td><td>Muchas</td><td>Una (herencia simple)</td><td>Una</td></tr>
+    <tr><td>En AutoShop</td><td><code>IInspeccionable</code>, <code>IPieza</code></td><td><code>Vehiculo</code>, <code>VehiculoMotorizado</code>, <code>Pieza</code></td><td><code>Vehiculo.Acelerar()</code></td></tr>
+  </table>
+  <h3>Laboratorio de errores <span class="ref" style="font-size:8pt">· Program.cs:526-587</span></h3>
+  <table style="--c:var(--abs)">
+    <tr><th>Error</th><th>Qué lo provoca</th><th>Dónde</th></tr>
+    <tr><td>CS0144</td><td><code>new Vehiculo()</code>: crear un tipo abstracto.</td><td><span class="ref">caso 1 · :535</span></td></tr>
+    <tr><td>CS0534</td><td><code>Patinete</code> no implementa <code>Arrancar()</code>.</td><td><span class="ref">caso 2 · :539</span></td></tr>
+    <tr><td>CS0507</td><td>Override <code>public</code> de un miembro <code>protected</code>.</td><td><span class="ref">caso 3 · :551</span></td></tr>
+    <tr><td>CS0418</td><td><code>abstract sealed class</code>.</td><td><span class="ref">caso 4 · :562</span></td></tr>
+    <tr><td>CS0513</td><td>Miembro <code>abstract</code> en una clase que no lo es.</td><td><span class="ref">caso 5 · :566</span></td></tr>
+    <tr><td>CS0500</td><td>Miembro <code>abstract</code> con cuerpo.</td><td><span class="ref">caso 6 · :573</span></td></tr>
+    <tr><td>CS0509 · CS0239</td><td>Heredar de <code>Coche</code> · sobrescribir <code>Camion.Arrancar()</code>.</td><td><span class="ref">casos 7-8 · :580</span></td></tr>
+  </table>
+  <div class="two">
+    <div class="box low"><h4>Por debajo</h4><ul>
+      <li>En IL la clase lleva <code>abstract</code>, y cada miembro abstracto es <code>abstract virtual</code> sin cuerpo: una entrada vacía en la vtable.</li>
+      <li>Llamar a un método abstracto cuesta lo mismo que a uno <code>virtual</code>: un <code>callvirt</code>.</li>
+    </ul></div>
+    <div class="box warn"><h4>Errores del artículo</h4><ul>
+      <li><code>protected abstract Perimetro()</code> + <code>public override</code> no compila: <b>CS0507</b>.</li>
+      <li>No hay que implementar «todos los miembros»: solo los <code>abstract</code>.</li>
+      <li>Las interfaces sí admiten modificadores de acceso desde C# 8.</li>
+    </ul></div>
+  </div>
+  <div class="folio"><span>07 · Clases abstractas</span><span>Hoja 12</span></div>
+</section>
+
+<!-- ============ MATRIZ ============ -->
+<section class="page">
+  <div class="chap-head" style="--c:var(--ink)"><span class="chap-num" style="--c:var(--ink)">∑</span><div><div class="lbl">Síntesis</div><h2>Matriz concepto × archivo</h2></div></div>
+  <p>Cada archivo del proyecto y los pilares que pone en juego. <span class="dot" style="background:var(--ink)"></span> = protagonista, <span class="ring" style="border-color:var(--ink)"></span> = participa.</p>
+  <table class="matrix">
+    <tr><th>Archivo</th><th style="color:var(--her)">Herencia</th><th style="color:var(--pol)">Polimorf.</th><th style="color:var(--enc)">Encaps.</th><th style="color:var(--int)">Interfaces</th><th style="color:var(--sea)">sealed</th><th style="color:var(--sob)">Sobrecarga</th><th style="color:var(--abs)">abstract</th></tr>
+    <tr><td>Vehiculo.cs</td><td><span class="dot" style="background:var(--her)"></span></td><td><span class="dot" style="background:var(--pol)"></span></td><td><span class="dot" style="background:var(--enc)"></span></td><td></td><td></td><td><span class="dot" style="background:var(--sob)"></span></td><td><span class="dot" style="background:var(--abs)"></span></td></tr>
+    <tr><td>VehiculoMotorizado.cs</td><td><span class="dot" style="background:var(--her)"></span></td><td><span class="ring" style="border-color:var(--pol)"></span></td><td><span class="dot" style="background:var(--enc)"></span></td><td><span class="dot" style="background:var(--int)"></span></td><td></td><td></td><td><span class="dot" style="background:var(--abs)"></span></td></tr>
+    <tr><td>Moto.cs</td><td><span class="dot" style="background:var(--her)"></span></td><td><span class="dot" style="background:var(--pol)"></span></td><td><span class="dot" style="background:var(--enc)"></span></td><td><span class="dot" style="background:var(--int)"></span></td><td></td><td><span class="dot" style="background:var(--sob)"></span></td><td><span class="ring" style="border-color:var(--abs)"></span></td></tr>
+    <tr><td>Coche.cs</td><td><span class="dot" style="background:var(--her)"></span></td><td><span class="ring" style="border-color:var(--pol)"></span></td><td><span class="ring" style="border-color:var(--enc)"></span></td><td><span class="ring" style="border-color:var(--int)"></span></td><td><span class="dot" style="background:var(--sea)"></span></td><td><span class="ring" style="border-color:var(--sob)"></span></td><td><span class="ring" style="border-color:var(--abs)"></span></td></tr>
+    <tr><td>Triciclo.cs</td><td><span class="dot" style="background:var(--her)"></span></td><td><span class="ring" style="border-color:var(--pol)"></span></td><td><span class="ring" style="border-color:var(--enc)"></span></td><td><span class="ring" style="border-color:var(--int)"></span></td><td><span class="dot" style="background:var(--sea)"></span></td><td></td><td><span class="ring" style="border-color:var(--abs)"></span></td></tr>
+    <tr><td>Camion.cs</td><td><span class="dot" style="background:var(--her)"></span></td><td><span class="ring" style="border-color:var(--pol)"></span></td><td><span class="dot" style="background:var(--enc)"></span></td><td><span class="ring" style="border-color:var(--int)"></span></td><td><span class="dot" style="background:var(--sea)"></span></td><td></td><td><span class="ring" style="border-color:var(--abs)"></span></td></tr>
+    <tr><td>Pieza.cs</td><td><span class="ring" style="border-color:var(--her)"></span></td><td><span class="ring" style="border-color:var(--pol)"></span></td><td><span class="dot" style="background:var(--enc)"></span></td><td><span class="dot" style="background:var(--int)"></span></td><td></td><td></td><td><span class="dot" style="background:var(--abs)"></span></td></tr>
+    <tr><td>Cuadrado.cs · Rectangulo.cs</td><td><span class="ring" style="border-color:var(--her)"></span></td><td></td><td><span class="dot" style="background:var(--enc)"></span></td><td></td><td><span class="dot" style="background:var(--sea)"></span></td><td></td><td><span class="ring" style="border-color:var(--abs)"></span></td></tr>
+    <tr><td>RegistroInspeccion.cs</td><td></td><td></td><td><span class="dot" style="background:var(--enc)"></span></td><td><span class="ring" style="border-color:var(--int)"></span></td><td></td><td><span class="dot" style="background:var(--sob)"></span></td><td></td></tr>
+    <tr><td>Document.cs</td><td></td><td></td><td></td><td><span class="dot" style="background:var(--int)"></span></td><td></td><td></td><td></td></tr>
+    <tr><td>Test.cs · Calculadora.cs</td><td></td><td></td><td></td><td></td><td></td><td><span class="dot" style="background:var(--sob)"></span></td><td></td></tr>
+    <tr><td>Interfaces/*.cs</td><td></td><td><span class="ring" style="border-color:var(--pol)"></span></td><td><span class="ring" style="border-color:var(--enc)"></span></td><td><span class="dot" style="background:var(--int)"></span></td><td></td><td></td><td></td></tr>
+    <tr><td>Program.cs</td><td><span class="ring" style="border-color:var(--her)"></span></td><td><span class="dot" style="background:var(--pol)"></span></td><td><span class="ring" style="border-color:var(--enc)"></span></td><td><span class="dot" style="background:var(--int)"></span></td><td><span class="ring" style="border-color:var(--sea)"></span></td><td><span class="dot" style="background:var(--sob)"></span></td><td><span class="dot" style="background:var(--abs)"></span></td></tr>
+  </table>
+  <h3>Estado de las mejoras</h3>
+  <table style="--c:var(--ink)">
+    <tr><th>Mejora</th><th>Detalle</th><th>Estado</th></tr>
+    <tr><td>Validar <code>Lado</code></td><td>Ahora es de solo lectura (<span class="ref">Cuadrado.cs:7</span>).</td><td><span class="st-ok">✓ Resuelto</span></td></tr>
+    <tr><td>Corregir comentario</td><td>El constructor de Coche ya no se describe como «de la base».</td><td><span class="st-ok">✓ Resuelto</span></td></tr>
+    <tr><td>Eliminar <code>Mixto</code></td><td>Su única propiedad subió a <code>VehiculoMotorizado</code>.</td><td><span class="st-ok">✓ Resuelto</span></td></tr>
+    <tr><td>Proteger las ruedas</td><td><code>NumeroRuedas</code> tiene <code>protected set</code> (<span class="ref">Vehiculo.cs:74</span>).</td><td><span class="st-ok">✓ Resuelto</span></td></tr>
+    <tr><td>Recortar la velocidad</td><td>Bajar la máxima recorta la actual (<span class="ref">Vehiculo.cs:36-39</span>).</td><td><span class="st-ok">✓ Resuelto</span></td></tr>
+    <tr><td>Usar el registro</td><td><code>Evaluar(IRegistroInspeccion)</code> ignora su parámetro (<span class="ref">Moto.cs:116</span>).</td><td><span class="st-no">Pendiente</span></td></tr>
+    <tr><td>Validar en el indexador</td><td>Acepta textos vacíos (<span class="ref">RegistroInspeccion.cs:32</span>).</td><td><span class="st-no">Pendiente</span></td></tr>
+    <tr><td>Sellar hojas</td><td><code>Triciclo</code> ya es <code>sealed</code>; faltan <code>Document</code>, <code>RegistroInspeccion</code> y <code>Test</code>.</td><td><span class="st-no">Pendiente</span></td></tr>
+    <tr><td>Mover <code>Test</code></td><td>Es un laboratorio dentro de la librería de dominio.</td><td><span class="st-no">Pendiente</span></td></tr>
+  </table>
+  <div class="folio"><span>Síntesis</span><span>Hoja 13</span></div>
+</section>
+
+<!-- ============ RECORRIDO (1) ============ -->
+<section class="page">
+  <div class="chap-head" style="--c:var(--ink)"><span class="chap-num" style="--c:var(--ink)">→</span><div><div class="lbl">Recorrido guiado</div><h2>Program.cs de arriba abajo</h2></div></div>
+  <p>Ejecuta <code>dotnet run --project src/AutoShop.App</code> y sigue la salida con esta ruta: cada parada indica qué pilar entra en juego.</p>
+  <div class="route">
+    <div class="stop" style="--sc:var(--her)"><b>L7–35 · Crear vehículos</b> <span class="tag" style="color:var(--her)">Herencia</span><span class="tag" style="color:var(--sob)">Sobrecarga</span><br>Cada <code>new</code> elige un constructor y lo encadena con <code>: base(…)</code> hasta <code>Vehiculo</code>, pasando por <code>VehiculoMotorizado</code>.</div>
+    <div class="stop" style="--sc:var(--enc)"><b>L37–40 · Velocidad controlada</b> <span class="tag" style="color:var(--enc)">Encapsulamiento</span><br>La asignación pasa por el <code>set</code> que recorta el valor entre 0 y la velocidad máxima.</div>
+    <div class="stop" style="--sc:var(--pol)"><b>L42–55 · Lista de Vehiculo y Acelerar()</b> <span class="tag" style="color:var(--pol)">Polimorfismo</span><br>Upcasting a <code>List&lt;Vehiculo&gt;</code>; cada vuelta despacha al <code>override</code> del objeto real.</div>
+    <div class="stop" style="--sc:var(--int)"><b>L57–71 · Inspecciones</b> <span class="tag" style="color:var(--int)">Interfaces</span><span class="tag" style="color:var(--abs)">abstract</span><br>Las tres clases cumplen <code>IInspeccionable</code> a través de su base abstracta.</div>
+    <div class="stop" style="--sc:var(--int)"><b>L73–75 · Document</b> <span class="tag" style="color:var(--int)">Implementación explícita</span><br>El mismo <code>Ejecutar()</code> hace cosas distintas según la interfaz por la que lo llames.</div>
+    <div class="stop" style="--sc:var(--sea)"><b>L77–85 · Coche vacío</b> <span class="tag" style="color:var(--sea)">sealed</span><span class="tag" style="color:var(--sob)">: this(…)</span><span class="tag" style="color:var(--enc)">init</span><br>Un tipo sellado construido con su sobrecarga vacía, que delega en la completa; <code>Marca</code> y <code>Modelo</code> llegan por inicializador.</div>
+    <div class="stop" style="--sc:var(--enc)"><b>L88–102 · Evaluar y registro</b> <span class="tag" style="color:var(--enc)">private set</span><span class="tag" style="color:var(--enc)">Indexador</span><br>El estado de evaluación solo cambia con un método; el registro se recorre como un arreglo.</div>
+    <div class="stop" style="--sc:var(--int)"><b>L104–106 · IPieza</b> <span class="tag" style="color:var(--int)">Capacidad ajena</span><br>Un contrato fuera de la jerarquía Vehiculo; <code>Cuadrado</code> lo cumple vía <code>Pieza</code>.</div>
+    <div class="stop" style="--sc:var(--sob)"><b>L109–113 · Paso 1: Suma</b> <span class="tag" style="color:var(--sob)">Sobrecarga por tipo</span><span class="tag" style="color:var(--ink)">Calculadora static</span></div>
+    <div class="stop" style="--sc:var(--pol)"><b>L116–123 · Paso 2: Acelerar() frente a Acelerar(30m)</b> <span class="tag" style="color:var(--pol)">Dinámico</span><span class="tag" style="color:var(--sob)">Estático</span><br>La misma variable, dos mecanismos de selección distintos.</div>
+    <div class="stop" style="--sc:var(--int)"><b>L125–127 · Paso 3: CS7036</b> <span class="tag" style="color:var(--int)">El contrato limita</span><br>La interfaz no conoce las sobrecargas extra de Moto.</div>
+    <div class="stop" style="--sc:var(--sob)"><b>L129–131 · Paso 4: params</b> <span class="tag" style="color:var(--sob)">Forma normal frente a expandida</span></div>
+    <div class="stop" style="--sc:var(--sob)"><b>L133–147 · Paso 5: tipo declarado, null, CS0121 y cast</b> <span class="tag" style="color:var(--sob)">Resolución estática</span><br>El compilador decide con lo que <i>ve</i>, no con lo que <i>hay</i>.</div>
+  </div>
+  <div class="folio"><span>Recorrido</span><span>Hoja 14</span></div>
+</section>
+
+<!-- ============ RECORRIDO (2) ============ -->
+<section class="page">
+  <div class="chap-head" style="--c:var(--abs)"><span class="chap-num">→</span><div><div class="lbl">Recorrido guiado · continuación</div><h2>El bloque de clases abstractas</h2></div></div>
+  <div class="route">
+    <div class="stop" style="--sc:var(--abs)"><b>L149–162 · VehiculoMotorizado y Camion</b> <span class="tag" style="color:var(--abs)">abstract</span><span class="tag" style="color:var(--enc)">Encapsulamiento</span><br><code>new VehiculoMotorizado()</code> comentado (CS0144). El camión arranca, se carga dentro de su capacidad y se apaga con el método heredado de la base abstracta.</div>
+    <div class="stop" style="--sc:var(--abs)"><b>L164–172 · Paso 1: MostrarInformacion()</b> <span class="tag" style="color:var(--abs)">Método plantilla</span><span class="tag" style="color:var(--pol)">Polimorfismo</span><br>Un solo método de la base produce cuatro líneas distintas: cada vehículo rellena <code>Tipo</code> y <code>DetalleEspecifico()</code>.</div>
+    <div class="stop" style="--sc:var(--abs)"><b>L174–182 · Paso 2: Pieza</b> <span class="tag" style="color:var(--abs)">Abstracta + interfaz</span><span class="tag" style="color:var(--enc)">Solo lectura</span><br><code>Describir()</code> es común; <code>Area()</code> y <code>Perimetro()</code> son de cada figura. CS0200 al tocar <code>Lado</code>.</div>
+    <div class="stop" style="--sc:var(--abs)"><b>L184–191 · Paso 3: Arrancar()</b> <span class="tag" style="color:var(--abs)">abstract</span><span class="tag" style="color:var(--sea)">sealed override</span><br>Toda la flota motorizada en una <code>List&lt;VehiculoMotorizado&gt;</code>; el método abstracto se resuelve en cada objeto.</div>
+    <div class="stop" style="--sc:var(--sea)"><b>L193–524 · static, extensiones, anónimos, nullables y lecciones</b> <span class="tag" style="color:var(--ink)">resto del curso</span><br>Desde la L499, <code>LeccionNN.Ejecutar()</code> recorre las lecciones 3b a 36 en orden (hojas 16–17).</div>
+    <div class="stop" style="--sc:var(--sea)"><b>L526–587 · Paso 4: laboratorio de errores</b> <span class="tag" style="color:var(--abs)">8 casos</span><br>Descomenta uno, compila, lee el error y vuelve a comentarlo. Todos los códigos están comprobados con el proyecto.</div>
+  </div>
+<pre style="margin-top:5mm"><span class="file">salida · dotnet run</span><span class="c">--- Vehiculo abstracta: MostrarInformacion ---</span>
+[Moto] Ducati Panigale V4 · 300 km/h · 2 ruedas · 1103 cc
+[Coche] BMW M3 · 250 km/h · 4 ruedas · tracción Trasera
+[Triciclo] Trek Triciclo Infantil · 25 km/h · 3 ruedas · Eléctrico, manillar Recto
+[Camión] Volvo FH16 · 120 km/h · 10 ruedas · 3 ejes, 750 hp, carga 12000/18000 kg
+
+<span class="c">--- VehiculoMotorizado: Arrancar ---</span>
+Arrancando moto Ducati Panigale V4: 1103 cc, 215 hp.
+Arrancando coche BMW M3: motor Gasolina de 480 hp.
+Arrancando triciclo Trek Triciclo Infantil: motor Eléctrico.
+Arrancando camión Volvo FH16: motor Diésel de 750 hp.</pre>
+  <div class="box" style="--c:var(--ink);margin-top:5mm"><h4>Para recordar</h4>
+    <b>Herencia</b> define qué <i>es</i> un objeto. <b>Interfaces</b>, qué <i>sabe hacer</i>. <b>Encapsulamiento</b>, qué <i>deja tocar</i>. <b>Polimorfismo</b> decide <i>qué versión</i> se ejecuta. <b>sealed</b> dice <i>hasta dónde</i> llega la jerarquía. <b>Sobrecarga</b> da varias <i>formas de pedir</i> lo mismo. <b>abstract</b> marca lo que está <i>a medio hacer a propósito</i>.</div>
+  <div class="folio"><span>Recorrido</span><span>Hoja 15</span></div>
+</section>
+
+<!-- ============ LECCIONES 12–36 ============ -->
+<section class="page">
+  <div class="chap-head" style="--c:var(--ink)"><span class="chap-num" style="--c:var(--ink)">+</span><div><div class="lbl">Más allá de la POO</div><h2>Lecciones 12–23 en el proyecto</h2></div></div>
+  <p class="lead">Las lecciones 12 a 36 no son pilares de la POO, pero se apoyan en ellos, y cada una dejó su huella en el dominio de AutoShop. Rutas relativas a <code>src/AutoShop.Store</code> salvo que se indique otra cosa.</p>
+  <table>
+    <tr><th>Lección</th><th>En AutoShop</th><th>Dónde</th></tr>
+    <tr><td><b>12</b> · Excepciones</td><td><code>AutoShopException</code> abstracta y sus derivadas; el albarán guarda la <code>FormatException</code> en <code>InnerException</code>.</td><td><span class="ref">Excepciones/AutoShopException.cs:15 · Camion.cs:81-94</span></td></tr>
+    <tr><td><b>13</b> · Ternario</td><td>El camión acelera «despacio» si va cargado; el permiso de la moto encadena ternarios.</td><td><span class="ref">Camion.cs:46-48 · Moto.cs:77-81</span></td></tr>
+    <tr><td><b>14</b> · <code>dynamic</code></td><td><code>FichaFabricante : DynamicObject</code> para datos sin forma fija.</td><td><span class="ref">FichaFabricante.cs:17 · Reportes.cs:11</span></td></tr>
+    <tr><td><b>15</b> · Generics</td><td><code>Garaje&lt;TVehiculo&gt;</code> con <code>where</code> y covarianza <code>out</code>; <code>Resultado&lt;T&gt;</code>.</td><td><span class="ref">Genericos/Garaje.cs:7-25 · Resultado.cs:15</span></td></tr>
+    <tr><td><b>16</b> · Indexadores</td><td><code>[planta, plaza]</code>, <code>[código]</code> y <code>[planta]</code> en el parking; por texto en la ficha.</td><td><span class="ref">Parking.cs:38 · :62 · :79</span></td></tr>
+    <tr><td><b>17</b> · Tests unitarios</td><td>xUnit: un archivo de pruebas por tipo, 196 pruebas.</td><td><span class="ref">tests/AutoShop.Tests/</span></td></tr>
+    <tr><td><b>18</b> · Mocks</td><td>Moq sustituye repositorio y notificador; <code>Verify</code> comprueba las llamadas.</td><td><span class="ref">ServicioInspeccionTests.cs:61-62</span></td></tr>
+    <tr><td><b>19</b> · LINQ</td><td><code>Filtro</code> perezoso con <code>yield</code> frente a <code>FiltroAnsioso</code>.</td><td><span class="ref">Extensions/LinqExtensions.cs:15 · :37</span></td></tr>
+    <tr><td><b>20</b> · Regex</td><td><code>[GeneratedRegex]</code>: el patrón se convierte en C# al compilar.</td><td><span class="ref">Patrones.cs:25-39</span></td></tr>
+    <tr><td><b>21</b> · Tuplas</td><td><code>RangoVelocidades</code> devuelve <code>(Minima, Maxima)</code>; <code>Vehiculo</code> se deconstruye.</td><td><span class="ref">VehiculoExtensions.cs:29 · Vehiculo.cs:127-138</span></td></tr>
+    <tr><td><b>22</b> · Conversiones</td><td><code>Matricula</code> → <code>string</code> implícita (no falla); <code>string</code> → <code>Matricula</code> explícita (puede fallar).</td><td><span class="ref">Matricula.cs:33 · :36</span></td></tr>
+    <tr><td><b>23</b> · Valor y referencia</td><td><code>Neumatico</code> y <code>Matricula</code> son <code>readonly record struct</code>: se copian y se comparan por valor.</td><td><span class="ref">Neumatico.cs:14 · Matricula.cs:21</span></td></tr>
+  </table>
+  <div class="folio"><span>Lecciones 12–36</span><span>Hoja 16</span></div>
+</section>
+
+<section class="page">
+  <div class="chap-head" style="--c:var(--ink)"><span class="chap-num" style="--c:var(--ink)">+</span><div><div class="lbl">Más allá de la POO · continuación</div><h2>Lecciones 24–36 en el proyecto</h2></div></div>
+  <p class="lead">La segunda mitad del curso: colecciones, pruebas y las novedades de C# 14. La demostración de cada lección está en <code>App/Lecciones/LeccionNN*.cs</code>, con su laboratorio de errores.</p>
+  <table>
+    <tr><th>Lección</th><th>En AutoShop</th><th>Dónde</th></tr>
+    <tr><td><b>24</b> · Nulos</td><td><code>Cliente</code> redefine <code>==</code> usando <code>is null</code> dentro; <code>TryBuscar</code> con <code>[NotNullWhen(true)]</code>.</td><td><span class="ref">Cliente.cs:43 · IRepositorioVehiculos.cs:31</span></td></tr>
+    <tr><td><b>25</b> · <code>Queue&lt;T&gt;</code></td><td><code>ColaTaller</code> encapsula una cola FIFO; <code>ColaCircular&lt;T&gt;</code> enseña el buffer circular de dentro.</td><td><span class="ref">ColaTaller.cs:21 · Colecciones/ColaCircular.cs:19</span></td></tr>
+    <tr><td><b>26</b> · <code>Stack&lt;T&gt;</code></td><td><code>OrdenTrabajo</code>: dos pilas para deshacer y rehacer.</td><td><span class="ref">OrdenTrabajo.cs:22-23</span></td></tr>
+    <tr><td><b>27</b> · <code>List&lt;T&gt;</code></td><td><code>Catalogo</code> mantiene la lista ordenada con <code>BinarySearch</code> y un <code>IComparer</code>.</td><td><span class="ref">Catalogo.cs:10 · :57</span></td></tr>
+    <tr><td><b>28</b> · <code>Dictionary</code></td><td><code>Almacen</code> con <code>OrdinalIgnoreCase</code>; el repositorio usa <code>Matricula</code> como clave.</td><td><span class="ref">Almacen.cs:15 · RepositorioVehiculosEnMemoria.cs:13</span></td></tr>
+    <tr><td><b>29</b> · <code>PriorityQueue</code></td><td><code>TriajeTaller</code>: prioridad <code>(Urgencia, Turno)</code> para desempatar por llegada.</td><td><span class="ref">TriajeTaller.cs:25</span></td></tr>
+    <tr><td><b>30</b> · Dobles de prueba</td><td>Dummy, stub, espía y reloj falso escritos a mano.</td><td><span class="ref">tests/…/Dobles/Dobles.cs:16-45</span></td></tr>
+    <tr><td><b>31</b> · <code>[Flags]</code></td><td><code>Equipamiento</code>: un bit por extra; <code>|=</code> equipa y <code>&amp;= ~</code> desmonta.</td><td><span class="ref">Equipamiento.cs:15-21 · Coche.cs:62-73</span></td></tr>
+    <tr><td><b>32</b> · <code>?.=</code></td><td><code>Propietario?.Email ??= …</code>: no hace nada si no hay propietario.</td><td><span class="ref">ServicioInspeccion.cs:84 · :101</span></td></tr>
+    <tr><td><b>33</b> · Extension members</td><td>Bloques <code>extension(Equipamiento)</code>: propiedades y miembros estáticos para un enum.</td><td><span class="ref">Equipamiento.cs:43 · :66 · FlotaExtensions.cs:6</span></td></tr>
+    <tr><td><b>34</b> · <code>field</code></td><td>Validar en el <code>set</code> sin declarar el campo; <code>Neumaticos</code> se cachea con <code>field ??=</code>.</td><td><span class="ref">Vehiculo.cs:44-48 · Moto.cs:9-13 · Coche.cs:45</span></td></tr>
+    <tr><td><b>35</b> · Constructores primarios</td><td>Los parámetros se capturan y son mutables; el servicio los copia a <code>readonly</code> con <code>?? throw</code>.</td><td><span class="ref">ServicioInspeccion.cs:46-57 · OrdenTrabajo.cs:19</span></td></tr>
+    <tr><td><b>36</b> · CPM</td><td>Versiones de NuGet en <code>Directory.Packages.props</code>; <code>Directory.Build.targets</code> añade metadatos y <code>ListarPaquetes</code>.</td><td><span class="ref">Directory.Packages.props:11-27</span></td></tr>
+  </table>
+  <div class="two" style="--c:var(--ink)">
+    <div class="box"><h4>Cómo estudiar estas lecciones</h4>Abre la referencia, lee el comentario que la acompaña y luego la <code>LeccionNN</code> correspondiente. El README tiene una sección por lección con su tabla «En el proyecto».</div>
+    <div class="box low"><h4>Por debajo</h4>Las guías de <code>docs/bajo-nivel/</code> muestran el IL y la memoria de los pilares. La 01 y la 03 ya reflejan <code>field</code> y el nuevo campo <code>Propietario</code>.</div>
+  </div>
+  <div class="folio"><span>Lecciones 12–36</span><span>Hoja 17</span></div>
+</section>
+</body>
+</html>
