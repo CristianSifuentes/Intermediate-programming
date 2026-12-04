@@ -34,6 +34,16 @@ public class RegistroInspeccion : IRegistroInspeccion
 
     public int TotalObservaciones => _observaciones.Count;
 
+    // Lección 16 · Soporte IMPLÍCITO de Index (^) y Range (..), C# 8.
+    // No hay que escribir un indexador this[Index]: si el tipo tiene
+    //   - una propiedad int Count (o Length)  y
+    //   - un indexador this[int],
+    // el compilador acepta registro[^1] y lo traduce a registro[registro.Count - 1].
+    // Y si además tiene Slice(int inicio, int longitud), acepta registro[1..3] → registro.Slice(1, 2).
+    public int Count => _observaciones.Count;
+
+    public string[] Slice(int inicio, int longitud) => _observaciones.GetRange(inicio, longitud).ToArray();
+
     public void Agregar(string observacion)
     {
         if (string.IsNullOrWhiteSpace(observacion))
