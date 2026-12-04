@@ -306,6 +306,50 @@ Console.WriteLine($"oferta y alReves, mismo tipo:    {tipoOferta == alReves.GetT
 oferta = otraOferta;                       // ✅ compila: son del mismo tipo
 // oferta = alReves;                       // ❌ CS0029: otro orden, otro tipo
 
+// Paso 4 (anónimos): sacar un tipo anónimo del método donde nace.
+// El tipo no tiene nombre, así que no se puede escribir como parámetro. El artículo propone 'dynamic'.
+Console.WriteLine("\n--- Tipos anónimos: dynamic frente a record ---");
+
+var anonimo = new { Tipo = "Coche", Marca = "BMW", Mph = 155.3m };
+
+// a) dynamic en el MISMO ensamblado: funciona...
+Console.WriteLine($"Mismo ensamblado: {MarcaLocal(anonimo)}");
+
+// ...pero un nombre mal escrito compila igual y solo falla al ejecutar.
+try
+{
+    Console.WriteLine(MarcaMalEscrita(anonimo));
+}
+catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException ex)
+{
+    Console.WriteLine($"Nombre mal escrito → {ex.GetType().Name}: {ex.Message}");
+}
+
+// b) dynamic en OTRO ensamblado (AutoShop.Store): falla aunque Marca exista.
+try
+{
+    Console.WriteLine(Reportes.MarcaDesdeDinamico(anonimo));
+}
+catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException ex)
+{
+    Console.WriteLine($"Otro ensamblado   → {ex.GetType().Name}: {ex.Message}");
+}
+
+// c) La solución: un tipo con nombre (record). El compilador lo comprueba todo.
+ResumenVehiculo resumen = coche.ToResumen();
+Console.WriteLine(Reportes.Linea(resumen));
+Console.WriteLine(resumen);                                    // ToString generado, como el anónimo
+Console.WriteLine($"record == por valor: {resumen == coche.ToResumen()}");   // True (el anónimo daba False)
+// Reportes.Linea(anonimo);                // ❌ CS1503: un tipo anónimo no se convierte en ResumenVehiculo
+
+// La proyección del paso 1, ahora con nombre: se puede devolver, guardar o pasar a Store.
+List<ResumenVehiculo> resumenes = flota.Select(v => v.ToResumen()).ToList();
+Console.WriteLine($"Resúmenes con nombre: {resumenes.Count}");
+
+// Funciones locales con dynamic (van aquí, dentro de las instrucciones de nivel superior).
+static string MarcaLocal(dynamic dato) => (string)dato.Marca;
+static string MarcaMalEscrita(dynamic dato) => (string)dato.Marka;   // compila: dynamic no se comprueba
+
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.

@@ -12,6 +12,11 @@ public static class VehiculoExtensions
 
     public static bool EsDeportivo(this Vehiculo vehiculo) => vehiculo.VelocidadMaxima >= 250m;
 
+    // Convierte un vehículo en un record con nombre: lo mismo que la proyección anónima
+    // new { v.Tipo, v.Marca, Mph = ... }, pero se puede devolver y pasar a otros métodos.
+    public static ResumenVehiculo ToResumen(this Vehiculo vehiculo) =>
+        new(vehiculo.Tipo, vehiculo.Marca, vehiculo.VelocidadMaximaMph());
+
     // Extiende una INTERFAZ genérica: cualquier lista, array o consulta de vehículos.
     // Así funciona LINQ por dentro: Where, Select, OrderBy... son métodos de extensión de IEnumerable<T>.
     public static Vehiculo? MasRapido(this IEnumerable<Vehiculo> vehiculos) =>
