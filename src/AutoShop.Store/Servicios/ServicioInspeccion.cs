@@ -44,6 +44,15 @@ public sealed class ServicioInspeccion
 
     public ServicioInspeccion(IRepositorioVehiculos repositorio, INotificador notificador, TimeProvider reloj)
     {
+        // Lección 24: los tipos sin '?' son una PROMESA que comprueba el compilador, no el CLR.
+        // Aun así puede llegar null: código sin Nullable activado, 'null!', reflexión o un contenedor
+        // de dependencias mal configurado. Mejor fallar AQUÍ, con el nombre del parámetro, que con un
+        // NullReferenceException en mitad de una inspección.
+        // ThrowIfNull usa [CallerArgumentExpression]: el compilador le pasa el texto "repositorio" solo.
+        // (Es lo que el artículo esperaba con 'repositorio!!': esa sintaxis se propuso y se retiró en C# 11.)
+        ArgumentNullException.ThrowIfNull(repositorio);
+        ArgumentNullException.ThrowIfNull(notificador);
+        ArgumentNullException.ThrowIfNull(reloj);
         _repositorio = repositorio;
         _notificador = notificador;
         _reloj = reloj;
@@ -51,6 +60,9 @@ public sealed class ServicioInspeccion
 
     public InformeInspeccion Inspeccionar(string matriculaEntrada, IReadOnlyList<string> defectos, string emailDueno)
     {
+        ArgumentNullException.ThrowIfNull(defectos);
+        ArgumentException.ThrowIfNullOrWhiteSpace(emailDueno);
+
         // Lección 20: la matrícula se valida y normaliza con una expresión regular ("1234-bcd" → "1234 BCD").
         // Lección 22: ahora a través del tipo Matricula (TryParse usa esa misma regex).
         if (!Matricula.TryParse(matriculaEntrada, null, out Matricula matricula))
@@ -60,6 +72,8 @@ public sealed class ServicioInspeccion
         // A partir de aquí, 'matricula' se pasa a métodos que piden string (Buscar, GuardarInspeccion...)
         // sin escribir nada: la conversión implícita Matricula → string lo hace sola.
 
+        // Lección 24: '??' + 'throw' (expresión throw, C# 7): o hay vehículo, o se lanza. Después de esta
+        // línea el compilador SABE que 'vehiculo' no es null (es VehiculoMotorizado, sin '?').
         VehiculoMotorizado vehiculo = _repositorio.Buscar(matricula)
             ?? throw new VehiculoNoEncontradoException(matricula);
 
