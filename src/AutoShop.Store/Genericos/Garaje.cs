@@ -53,7 +53,7 @@ public class Garaje<TVehiculo> : IGarajeLectura<TVehiculo>
         }
 
         _plazas.Add(vehiculo);
-        return Resultado<TVehiculo>.Ok(vehiculo);
+        return vehiculo;   // lección 22: conversión implícita TVehiculo → Resultado<TVehiculo> (= Ok(vehiculo))
     }
 
     public void ArrancarTodos()

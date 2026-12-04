@@ -36,6 +36,13 @@ public sealed class Resultado<T>
 
     public static Resultado<T> Error(params string[] errores) => new(false, default, errores);
 
+    // Lección 22 · El ejemplo del artículo: un valor T se convierte SOLO en un Resultado<T> correcto.
+    //   return vehiculo;          en vez de   return Resultado<TVehiculo>.Ok(vehiculo);
+    // Es implicit porque no puede fallar ni perder nada: todo valor es un "Ok" válido.
+    // Limitación: C# no aplica conversiones definidas por el usuario desde/hacia INTERFACES.
+    // Con T = IInspeccionable, 'Resultado<IInspeccionable> r = moto;' no compila (CS0266): hay que usar Ok(...).
+    public static implicit operator Resultado<T>(T valor) => Ok(valor);
+
     public override string ToString() =>
         Exito ? $"Ok({Valor})" : $"Error({string.Join("; ", Errores)})";
 }
