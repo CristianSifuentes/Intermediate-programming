@@ -36,7 +36,8 @@ dotnet run --project src/AutoShop.App
 11. [Excepciones personalizadas](#11-excepciones-personalizadas)
 12. [Operador ternario](#12-operador-ternario)
 13. [`dynamic`](#13-dynamic)
-14. [Documentación](#documentación)
+14. [Generics](#14-generics)
+15. [Documentación](#documentación)
 
 ---
 
@@ -623,6 +624,34 @@ Riesgos: un nombre mal escrito compila y lanza `RuntimeBinderException`; los **m
 | `M(object)` y `M(dynamic)` a la vez | CS0111 (misma firma) |
 | Lambda como argumento de una llamada dinámica | CS1977 |
 | Extensión con un argumento `dynamic` | CS1973 |
+
+---
+
+## 14. Generics
+
+Código con un **hueco para un tipo** (`T`) que se rellena al usarlo. Se escribe una vez y el compilador lo comprueba para cada tipo concreto: sin casts y sin *boxing*.
+
+Demostración en [Leccion15Generics.cs](src/AutoShop.App/Lecciones/Leccion15Generics.cs); tipos en [src/AutoShop.Store/Genericos/](src/AutoShop.Store/Genericos/).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Resultado<T>` | El `OperationResult<T>` del artículo, inmutable, con `Ok(...)` / `Error(...)`. Su campo `static` es distinto para cada `T` |
+| `Garaje<TVehiculo> where TVehiculo : VehiculoMotorizado` | Restricción de clase base: dentro se usa `MotorEncendido` y `Arrancar()`; un `Garaje<Moto>` devuelve `Moto` y no admite un `Coche` (CS1503) |
+| `Garaje<T>.Listar<TResultado>` | Método genérico dentro de una clase genérica; `TResultado` lo deduce la lambda |
+| `Validar.MayorQueCero<T> where T : INumber<T>` | Matemática genérica (C# 11): el mismo método valida `int` (cilindrada) y `decimal` (potencia) |
+| `IGarajeLectura<out TVehiculo>` | Covarianza: un `Garaje<Moto>` se lee como `IGarajeLectura<VehiculoMotorizado>` |
+
+Por dentro: los genéricos de .NET existen al ejecutar (**reificación**): `Garaje<Moto>` y `Garaje<Coche>` son tipos distintos. Para `T` de valor, el JIT genera código especializado; para `T` de referencia comparte una versión (`__Canon`).
+
+| Regla | Error |
+|---|---|
+| Tipo que no cumple la clase base | CS0311 |
+| Operador sobre un `T` sin restricción | CS0019 |
+| `new T()` sin `new()` / tipo sin constructor vacío | CS0304 / CS0310 |
+| `struct` con un tipo referencia / `class` con un tipo valor | CS0453 / CS0452 |
+| `new()` que no es la última restricción | CS0401 |
+| `out T` usado como parámetro de entrada | CS1961 |
+| `List<Vehiculo> l = new List<Moto>()` | CS0029 (`List<T>` no es covariante) |
 
 ---
 

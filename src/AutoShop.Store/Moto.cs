@@ -42,7 +42,8 @@ public class Moto : VehiculoMotorizado, IEvaluable
         int cilindrada)
         : base(marca, modelo, velocidadMaxima, numeroRuedas, potenciaMotor, tipoCombustible)
     {
-        Cilindrada = cilindrada;
+        // Lección 15: el mismo Validar.MayorQueCero, ahora genérico, sirve para un int (T = int).
+        Cilindrada = Validar.MayorQueCero(cilindrada, nameof(cilindrada));
     }
 
     public override string Tipo => "Moto";
