@@ -30,6 +30,21 @@ public sealed class FichaFabricante : DynamicObject
     // Acceso con tipos (sin dynamic): siempre disponible y comprobado por el compilador.
     public bool Tiene(string campo) => _datos.ContainsKey(campo);
 
+    // Lección 16 · Indexador por string: la alternativa TIPADA a ficha.Peso con dynamic.
+    //   ficha["peso"]  → decimal (el compilador sabe el tipo; un error de nombre se ve al ejecutar,
+    //                    pero con un mensaje claro y sin RuntimeBinderException).
+    // Mejoras frente al CsvRow del artículo:
+    //   - Devuelve decimal, no dynamic (lección 14: dynamic "contagia" y no se comprueba).
+    //   - Busca en un diccionario con comparador que ignora mayúsculas (no .ToUpper() en cada fila).
+    //   - Si no existe, lanza KeyNotFoundException con el nombre del campo, no un "Sequence contains
+    //     no matching element" de First(). Y existe TryGet para cuando faltar es normal (lección 12).
+    public decimal this[string campo] =>
+        _datos.TryGetValue(campo, out decimal valor)
+            ? valor
+            : throw new KeyNotFoundException($"La ficha no tiene el campo '{campo}'. Campos: {string.Join(", ", _datos.Keys)}.");
+
+    public bool TryGet(string campo, out decimal valor) => _datos.TryGetValue(campo, out valor);
+
     public IEnumerable<string> Campos => _datos.Keys;
 
     // ficha.Peso  →  TryGetMember(binder.Name = "Peso")

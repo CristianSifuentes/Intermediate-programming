@@ -37,7 +37,8 @@ dotnet run --project src/AutoShop.App
 12. [Operador ternario](#12-operador-ternario)
 13. [`dynamic`](#13-dynamic)
 14. [Generics](#14-generics)
-15. [Documentación](#documentación)
+15. [Indexadores](#15-indexadores)
+16. [Documentación](#documentación)
 
 ---
 
@@ -652,6 +653,32 @@ Por dentro: los genéricos de .NET existen al ejecutar (**reificación**): `Gara
 | `new()` que no es la última restricción | CS0401 |
 | `out T` usado como parámetro de entrada | CS1961 |
 | `List<Vehiculo> l = new List<Moto>()` | CS0029 (`List<T>` no es covariante) |
+
+---
+
+## 15. Indexadores
+
+Un indexador deja usar un objeto como un array (`objeto[índice]`). Se declara con `this[...]` y tiene `get`/`set` como una propiedad; por dentro **es** una propiedad con parámetros llamada `Item` (`get_Item`, `set_Item`, `[DefaultMember("Item")]`).
+
+Demostración en [Leccion16Indexers.cs](src/AutoShop.App/Lecciones/Leccion16Indexers.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Parking.this[int planta, int plaza]` | Dos dimensiones sobre un `Vehiculo?[,]`; el `set` valida (no aparcar encima de otro) y traduce de 1..N a 0..N-1 |
+| `Parking.this[string codigo]` | Sobrecarga: `parking["P2-05"]` reutiliza el indexador de dos enteros |
+| `Parking.this[int planta]` | Solo `get`; devuelve una **copia** de la planta (no se filtra el array interno) |
+| `FichaFabricante.this[string]` | La alternativa **tipada** a `dynamic` de la lección anterior (y mejor que el `CsvRow` del artículo, que devuelve `dynamic`) |
+| `RegistroInspeccion` | Con `Count` + `this[int]` funciona `registro[^1]`; con `Slice(int, int)`, `registro[1..3]` (soporte implícito de C# 8) |
+| `[IndexerName("Plaza")]` | Cambia el nombre `Item`; tiene que ser igual en todas las sobrecargas (CS0668) |
+
+| Regla | Error |
+|---|---|
+| Indexador `static` | CS0106 |
+| Dos indexadores con los mismos parámetros | CS0111 |
+| Indexador + propiedad `Item` | CS0102 |
+| `[]` sobre un tipo sin indexador | CS0021 |
+| Indexador sin parámetros | CS1551 |
+| Asignar a un indexador sin `set` | CS0200 |
 
 ---
 

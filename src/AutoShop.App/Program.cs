@@ -502,6 +502,7 @@ Leccion12Excepciones.Ejecutar();
 Leccion13OperadorTernario.Ejecutar();
 Leccion14Dynamic.Ejecutar();
 Leccion15Generics.Ejecutar();
+Leccion16Indexers.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
