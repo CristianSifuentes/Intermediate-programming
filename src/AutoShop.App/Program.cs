@@ -519,6 +519,7 @@ Leccion30DoblesDePrueba.Ejecutar();
 Leccion31Flags.Ejecutar();
 Leccion32AsignacionCondicionalNula.Ejecutar();
 Leccion33ExtensionMembers.Ejecutar();
+Leccion34FieldKeyword.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
@@ -646,9 +647,9 @@ Leccion33ExtensionMembers.Ejecutar();
 // Comenta ese using y compila: "ducati".PrimeraMayuscula() deja de existir.
 // Por qué: el compilador solo busca extensiones en los namespaces importados.
 
-// --- 5 · CS0122: una extensión no ve lo privado ni lo protegido ---
-// static class VehiculoPrivado { public static decimal Real(this Vehiculo v) => v._velocidadActual; }
-// Por qué: es un método estático de OTRA clase; para el compilador es código externo.
+// --- 5 · CS0117: una extensión no ve lo privado ni lo protegido ---
+// static class VehiculoPrivado { public static int Real(this Vehiculo v) => Vehiculo._totalCreados; }
+// Por qué: es un método estático de OTRA clase; para el compilador es código externo. (Y desde otro ensamblado lo privado ni aparece: CS0117, no CS0122.)
 
 // --- 6 · Sorpresa (sin error): el método de instancia GANA a la extensión ---
 // Si añades a VehiculoExtensions: public static void Acelerar(this Vehiculo v) => Console.WriteLine("ext");
