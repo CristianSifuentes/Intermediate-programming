@@ -54,7 +54,8 @@ dotnet run --project src/AutoShop.App
 29. [29. Dobles de prueba: stub, fake y mock](#29-dobles-de-prueba-stub-fake-y-mock)
 30. [30. El atributo [Flags]](#30-el-atributo-flags)
 31. [31. Asignación condicional nula (?.=, C# 14)](#31-asignación-condicional-nula--c-14)
-32. [Documentación](#documentación)
+32. [32. Extension members (C# 14)](#32-extension-members-c-14)
+33. [Documentación](#documentación)
 
 ---
 
@@ -1089,7 +1090,7 @@ Demostración en [Leccion31Flags.cs](src/AutoShop.App/Lecciones/Leccion31Flags.c
 |---|---|
 | `Equipamiento` (`[Flags] enum : ushort`) | Extras del coche como potencias de 2 (`1 << n`), con packs que son uniones de bits |
 | `Coche.Equipar` / `Desmontar` | `\|=` para añadir y `&= ~` para quitar; rechaza bits que no existen |
-| `EquipamientoExtensions` | `TieneTodo` frente a `TieneAlguno`, `Cantidad` con `BitOperations.PopCount`, `EsValido` |
+| `EquipamientoExtensions` | `TieneTodo` frente a `TieneAlguno`, `Cantidad` con `BitOperations.PopCount`, `EsValido` (propiedades desde la sección 32) |
 | Paso 3 | Lo único que cambia el atributo: `ToString` ("Navegador, TechoSolar") y `Enum.Parse` |
 | Paso 4 | `HasFlag(Ninguno)` siempre es `true`; `==` no sirve para "tiene"; `(Equipamiento)300` compila; `IsDefined` falla con combinaciones |
 
@@ -1124,6 +1125,29 @@ El artículo es de la época de la preview; hoy es estable y no hace falta `<Lan
 | `cliente?.Avisos++` | CS1059 |
 | Usar `x.Miembro` después de `x?.Miembro = …` | CS8602 |
 | Asignar a una llamada (`coche?.Metodo() = …`) | CS0131 |
+
+---
+
+## 32. Extension members (C# 14)
+
+Antes solo había **métodos** de extensión (`this` en el primer parámetro). C# 14 añade el bloque `extension(Receptor nombre) { … }`, dentro de una clase `static`, que admite métodos, **propiedades**, miembros **estáticos** (`Tipo.Miembro`) y **operadores**.
+
+Demostración en [Leccion33ExtensionMembers.cs](src/AutoShop.App/Lecciones/Leccion33ExtensionMembers.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `EquipamientoExtensions` | Migrado al bloque: `Cantidad`, `EsValido` y `Extras` pasan a ser propiedades; `Equipamiento.ExtrasDisponibles` es estático (un enum con "miembros"); `operator +` une extras |
+| `Extensions/FlotaExtensions` | Bloques genéricos con restricción: `EstaVacia`, `VelocidadMaximaMedia`, `PotenciaTotal`, `DeLaMarca` (devuelve `IEnumerable<TVehiculo>`, sin *cast*) |
+| Paso 4 | Por dentro son métodos estáticos (`get_Cantidad(Equipamiento)`, `op_Addition`…), así que `EquipamientoExtensions.TieneTodo(e, pack)` sigue funcionando. Un operador de extensión nunca gana a uno existente: `E - E` usa la resta predefinida (`1 - 32` da `65505`) |
+| `VehiculoExtensions` | Se queda con la sintaxis antigua a propósito: migrarla obligaría a cambiar todas las llamadas de lecciones anteriores |
+
+| Regla | Error |
+|---|---|
+| El receptor no cumple la restricción del bloque genérico | CS0311 |
+| Llamar con `()` a lo que ahora es una propiedad de extensión | CS1061 |
+| Usar un miembro estático de extensión desde un valor | CS0176 |
+| Propiedad automática o campo dentro de un bloque `extension` | CS9282 |
+| Bloque `extension` en una clase no `static` | CS9283 |
 
 ---
 

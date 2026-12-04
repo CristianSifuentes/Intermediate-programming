@@ -41,7 +41,7 @@ public class EquipamientoTests
     [InlineData(Equipamiento.PackTecnologia, 3)]
     [InlineData(Equipamiento.Todo, 8)]
     public void Cantidad_CuentaLosBits(Equipamiento equipamiento, int esperados) =>
-        Assert.Equal(esperados, equipamiento.Cantidad());
+        Assert.Equal(esperados, equipamiento.Cantidad);
 
     [Fact]
     public void Equipar_ConBitsInexistentes_Lanza() =>
@@ -51,7 +51,7 @@ public class EquipamientoTests
     public void Extras_DevuelveSoloLosSueltos() =>
         Assert.Equal(
             [Equipamiento.AireAcondicionado, Equipamiento.AsientosCalefactables, Equipamiento.ControlCrucero],
-            Equipamiento.PackConfort.Extras());
+            Equipamiento.PackConfort.Extras);
 
     [Fact]
     public void CadaExtraEsUnBitDistinto()
