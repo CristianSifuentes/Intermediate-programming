@@ -45,7 +45,8 @@ dotnet run --project src/AutoShop.App
 20. [Tuplas](#20-tuplas)
 21. [Operadores de conversión](#21-operadores-de-conversión-implicit--explicit)
 22. [22. Tipos por valor y por referencia](#22-tipos-por-valor-y-por-referencia)
-23. [Documentación](#documentación)
+23. [23. Comprobar valores nulos](#23-comprobar-valores-nulos)
+24. [Documentación](#documentación)
 
 ---
 
@@ -884,6 +885,39 @@ Correcciones al artículo:
 | Asignar a un parámetro `in` | CS8331 |
 | Salir sin asignar un parámetro `out` | CS0177 |
 | `ReferenceEquals` con un tipo de valor | CA2013 |
+
+---
+
+## 23. Comprobar valores nulos
+
+| Versión | Forma | Ojo |
+|---|---|---|
+| C# 6 | `x == null`, `x != null` | Si el tipo sobrescribe `==`, se **llama a su operador** |
+| C# 7 | `x is null`, `x ?? valor`, `x ?? throw …` | `is null` nunca llama a ningún operador |
+| C# 8 | `x is { }` | Patrón de propiedades: también `x is { Propietario.Email: { } email }` |
+| C# 9 | `x is not null` | La forma clara |
+
+Demostración en [Leccion24ComprobarNulos.cs](src/AutoShop.App/Lecciones/Leccion24ComprobarNulos.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Cliente` | `==` sobrescrito (igualdad por NIF) bien hecho: dentro usa `is null`; con `== null` se llamaría a sí mismo (desbordamiento de pila) |
+| `VehiculoMotorizado.Propietario` | `Cliente?`: referencia que puede ser null; obliga a usar `?.`, `??` o `is not null` |
+| `ServicioInspeccion` | `ArgumentNullException.ThrowIfNull` en el constructor y `ArgumentException.ThrowIfNullOrWhiteSpace` para el email |
+| `RepositorioVehiculosExtensions.TryBuscar` | `[NotNullWhen(true)]`: dentro del `if` el compilador sabe que el vehículo no es null |
+| Paso 2 | Un `==` descuidado lanza `NullReferenceException` al hacer `x == null`; `x is null` no |
+
+Correcciones al artículo: `int i = null` no compila (CS0037); la sintaxis `parametro!!` se retiró antes de C# 11, y lo que existe es `ArgumentNullException.ThrowIfNull(parametro)`; y con `<Nullable>enable</Nullable>` (activado en este proyecto) el compilador ya sigue cada variable, aunque solo al compilar: `null!` lo engaña.
+
+| Regla | Error |
+|---|---|
+| `int i = null` | CS0037 |
+| Usar un miembro de algo que puede ser null | CS8602 |
+| Guardar un posible null en una variable sin `?` | CS8600 |
+| Pasar `null` a un parámetro sin `?` | CS8625 |
+| `==` sin `!=` | CS0216 |
+| Comparar con null un struct (siempre false) | CS8073 |
+| `string texto!!` | CS1003 |
 
 ---
 
