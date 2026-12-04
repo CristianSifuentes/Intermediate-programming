@@ -379,6 +379,27 @@ Funciona igual con propiedades virtuales. El miembro **sigue siendo polimórfico
 
 Una clase sellada puede ser totalmente mutable. La inmutabilidad requiere controlar todas las formas de modificar el estado.
 
+### 6.4 En el proyecto
+
+Demostración en [Leccion05Sealed.cs](src/AutoShop.App/Lecciones/Leccion05Sealed.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Coche`, `Triciclo`, `Cuadrado`, `Rectangulo`, `ConcesionarioOficial`, `ResumenVehiculo` | Clases (y un record) selladas: nadie necesita derivar de ellas |
+| `Moto` | Se deja **abierta** a propósito: en la lección de mocks, la librería crea una derivada en ejecución |
+| `Camion.Arrancar()` | `sealed override`: en reflexión, `IsVirtual = True` e `IsFinal = True` |
+| `Vehiculo.ToString()` | `sealed override` **en la base**: todas las derivadas se imprimen igual; el punto de extensión es `DetalleEspecifico()` |
+
+**Diseña para la herencia o prohíbela:** sellar una clase más tarde rompe a quien ya derive de ella; quitar `sealed` no rompe a nadie. Y con un tipo sellado el JIT puede **desvirtualizar** llamadas (llamada directa o *inline*) y `is Coche` es una comparación de tipo exacto.
+
+| Regla | Error |
+|---|---|
+| Heredar de una clase `sealed` | CS0509 |
+| Sobrescribir un `sealed override` | CS0239 |
+| `sealed` sin `override` | CS0238 |
+| Miembro `virtual` nuevo en una clase sellada | CS0549 |
+| Miembro `protected` nuevo en una clase sellada | CS0628 (aviso, error aquí por `TreatWarningsAsErrors`) |
+
 ---
 
 ## 7. Sobrecarga de métodos
