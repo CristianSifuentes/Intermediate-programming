@@ -1,5 +1,7 @@
 using AutoShop.Store;
 using AutoShop.Store.Extensions;   // sin este using, los métodos de extensión no aparecen (CS1061)
+using System.Reflection;                // ParameterInfo, NullabilityInfoContext (paso 4 de nullables)
+using System.Runtime.CompilerServices;  // Unsafe.SizeOf (paso 4 de nullables)
 
 // Crear vehículos
 Moto moto = new(
@@ -81,7 +83,7 @@ Console.WriteLine($"\nCoche 2: {coche2.Marca} {coche2.Modelo}, Tracción: {coche
 
 // IEvaluable: la evaluación se hace a través de un método, no asignando propiedades
 moto.Evaluar(true, "Frenos y luces en buen estado");
-Console.WriteLine($"\nMoto aprobada: {moto.EstaAprobado} ({moto.FechaEvaluacion:g}) - {moto.Observaciones}");
+Console.WriteLine($"\nMoto: {moto.EstadoEvaluacion()} - {moto.Observaciones}");
 
 // IRegistroInspeccion: acceso por indexador
 RegistroInspeccion registro = new();
@@ -231,6 +233,261 @@ camion.Cargar(6000m);                 // ya llevaba 12000 de 18000
 Console.WriteLine($"Camión al {camion.PorcentajeCarga}%, lleno: {camion.EstaLleno}");
 
 // ============================================================================
+// Tipos anónimos: clases sin nombre que el compilador genera por nosotros
+// ============================================================================
+
+// Paso 1 (anónimos): proyección. De cada vehículo quiero SOLO unos datos,
+// sin crear una clase FichaVehiculo que usaría en una sola línea.
+Console.WriteLine("\n--- Tipos anónimos: proyección de la flota ---");
+
+var fichas = flota.Select(v => new
+{
+    v.Tipo,                        // nombre inferido: la propiedad se llama Tipo
+    v.Marca,                       // nombre inferido: Marca
+    Mph = v.VelocidadMaximaMph(),  // expresión: aquí el nombre es obligatorio (sin él, CS0746)
+});
+
+foreach (var ficha in fichas)      // 'var' es obligatorio: el tipo no tiene nombre que escribir
+{
+    Console.WriteLine($"{ficha.Tipo,-9} {ficha.Marca,-8} {ficha.Mph,6} mph");
+}
+
+// El compilador genera ToString(): muestra todas las propiedades.
+Console.WriteLine(fichas.First());
+
+// Paso 2 (anónimos): agrupar por una CLAVE COMPUESTA (varios datos a la vez).
+// Funciona porque el compilador genera Equals y GetHashCode POR VALOR:
+// la clave de la moto y la del coche son objetos distintos, pero con los mismos valores
+// { TipoCombustible = Gasolina, Deportivo = True }, así que caen en el mismo grupo.
+Console.WriteLine("\n--- Tipos anónimos: agrupar por clave compuesta ---");
+
+var grupos = motorizados
+    .GroupBy(v => new { v.TipoCombustible, Deportivo = v.EsDeportivo() })   // clave anónima
+    .Select(g => new                                                       // resultado anónimo
+    {
+        g.Key.TipoCombustible,
+        g.Key.Deportivo,
+        Cantidad = g.Count(),
+        Marcas = string.Join(", ", g.Select(v => v.Marca)),
+    });
+
+foreach (var grupo in grupos)
+{
+    Console.WriteLine($"{grupo.TipoCombustible,-9} deportivo: {grupo.Deportivo,-5} → {grupo.Cantidad}: {grupo.Marcas}");
+}
+
+// La prueba de la igualdad por valor: dos objetos distintos, mismos datos.
+var claveA = new { TipoCombustible = "Gasolina", Deportivo = true };
+var claveB = new { TipoCombustible = "Gasolina", Deportivo = true };
+Console.WriteLine($"claveA.Equals(claveB): {claveA.Equals(claveB)}");   // True: compara valores
+Console.WriteLine($"claveA == claveB:      {claveA == claveB}");        // False: == compara referencias
+
+// Paso 3 (anónimos): qué genera el compilador por dentro.
+Console.WriteLine("\n--- Tipos anónimos: por dentro ---");
+
+var oferta = new { Marca = "BMW", Precio = 85000m };
+
+// a) Es una clase de verdad, con un nombre que tú no puedes escribir (empieza por '<').
+//    internal sealed y genérica: un parámetro de tipo por propiedad.
+Type tipoOferta = oferta.GetType();
+Console.WriteLine($"Nombre real: {tipoOferta.Name}");
+Console.WriteLine($"Clase: {tipoOferta.IsClass}, sealed: {tipoOferta.IsSealed}, public: {tipoOferta.IsPublic}");
+
+// b) Inmutable: las propiedades solo tienen get.
+// oferta.Precio = 80000m;                     // ❌ CS0200: la propiedad es de solo lectura
+// Para "cambiar" un dato se crea una COPIA con 'with' (C# 10+); el original no cambia.
+var rebajada = oferta with { Precio = 79900m };
+Console.WriteLine($"Original: {oferta}");
+Console.WriteLine($"Copia:    {rebajada}");
+
+// c) Mismos nombres + mismos tipos + mismo ORDEN = el compilador reutiliza la MISMA clase.
+var otraOferta = new { Marca = "Audi", Precio = 62000m };
+var alReves = new { Precio = 62000m, Marca = "Audi" };
+Console.WriteLine($"oferta y otraOferta, mismo tipo: {tipoOferta == otraOferta.GetType()}");   // True
+Console.WriteLine($"oferta y alReves, mismo tipo:    {tipoOferta == alReves.GetType()}");      // False: otro orden
+oferta = otraOferta;                       // ✅ compila: son del mismo tipo
+// oferta = alReves;                       // ❌ CS0029: otro orden, otro tipo
+
+// Paso 4 (anónimos): sacar un tipo anónimo del método donde nace.
+// El tipo no tiene nombre, así que no se puede escribir como parámetro. El artículo propone 'dynamic'.
+Console.WriteLine("\n--- Tipos anónimos: dynamic frente a record ---");
+
+var anonimo = new { Tipo = "Coche", Marca = "BMW", Mph = 155.3m };
+
+// a) dynamic en el MISMO ensamblado: funciona...
+Console.WriteLine($"Mismo ensamblado: {MarcaLocal(anonimo)}");
+
+// ...pero un nombre mal escrito compila igual y solo falla al ejecutar.
+try
+{
+    Console.WriteLine(MarcaMalEscrita(anonimo));
+}
+catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException ex)
+{
+    Console.WriteLine($"Nombre mal escrito → {ex.GetType().Name}: {ex.Message}");
+}
+
+// b) dynamic en OTRO ensamblado (AutoShop.Store): falla aunque Marca exista.
+try
+{
+    Console.WriteLine(Reportes.MarcaDesdeDinamico(anonimo));
+}
+catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException ex)
+{
+    Console.WriteLine($"Otro ensamblado   → {ex.GetType().Name}: {ex.Message}");
+}
+
+// c) La solución: un tipo con nombre (record). El compilador lo comprueba todo.
+ResumenVehiculo resumen = coche.ToResumen();
+Console.WriteLine(Reportes.Linea(resumen));
+Console.WriteLine(resumen);                                    // ToString generado, como el anónimo
+Console.WriteLine($"record == por valor: {resumen == coche.ToResumen()}");   // True (el anónimo daba False)
+// Reportes.Linea(anonimo);                // ❌ CS1503: un tipo anónimo no se convierte en ResumenVehiculo
+
+// La proyección del paso 1, ahora con nombre: se puede devolver, guardar o pasar a Store.
+List<ResumenVehiculo> resumenes = flota.Select(v => v.ToResumen()).ToList();
+Console.WriteLine($"Resúmenes con nombre: {resumenes.Count}");
+
+// Funciones locales con dynamic (van aquí, dentro de las instrucciones de nivel superior).
+static string MarcaLocal(dynamic dato) => (string)dato.Marca;
+static string MarcaMalEscrita(dynamic dato) => (string)dato.Marka;   // compila: dynamic no se comprueba
+
+// ============================================================================
+// Tipos nullables: T? permite que un tipo de VALOR (int, decimal, DateTime...) sea null
+// ============================================================================
+
+// Paso 1 (nullables): una moto recién creada todavía no tiene fecha de evaluación.
+Console.WriteLine("\n--- Tipos nullables: FechaEvaluacion ---");
+Moto motoNueva = new("Yamaha", "MT-07", 214m, 2, 73m, "Gasolina", 689);
+
+Console.WriteLine($"¿Evaluada? {motoNueva.FueEvaluada}");              // False: FechaEvaluacion es null
+Console.WriteLine($"Estado: {motoNueva.EstadoEvaluacion()}");           // Pendiente de evaluación
+// DateTime fecha = motoNueva.FechaEvaluacion;                          // ❌ CS0266 (DateTime? no se convierte solo en DateTime) + CS8629 (puede ser null)
+
+motoNueva.Evaluar(true, "Revisión de los 1000 km");
+
+Console.WriteLine($"¿Evaluada? {motoNueva.FueEvaluada}");              // True
+if (motoNueva.FechaEvaluacion.HasValue)
+{
+    DateTime fecha = motoNueva.FechaEvaluacion.Value;                   // patrón del artículo: HasValue y luego Value
+    Console.WriteLine($"Evaluada el {fecha:dd/MM/yyyy}");
+}
+Console.WriteLine($"Estado: {motoNueva.EstadoEvaluacion()}");
+
+// Paso 2 (nullables): un método que puede no tener resultado devuelve int?.
+Console.WriteLine("\n--- Tipos nullables: BuscarIndice devuelve int? ---");
+int? indiceAceite = registro.BuscarIndice("aceite");    // 1: "Aceite cambiado"
+int? indiceFrenos = registro.BuscarIndice("frenos");    // null: no hay ninguna observación de frenos
+
+// a) HasValue / Value: el patrón del artículo.
+if (indiceAceite.HasValue)
+{
+    Console.WriteLine($"Aceite en la posición {indiceAceite.Value}: {registro[indiceAceite.Value]}");
+}
+
+// b) Patrón 'is int': comprueba y extrae el valor en un solo paso (más corto que HasValue + Value).
+Console.WriteLine(indiceFrenos is int posicion
+    ? $"Frenos: {registro[posicion]}"
+    : "Frenos: sin observaciones");
+
+// c) ?? (operador de fusión de null): "si es null, usa este otro valor".
+int posicionSegura = indiceFrenos ?? -1;
+Console.WriteLine($"indiceFrenos ?? -1 = {posicionSegura}");
+
+// d) GetValueOrDefault(): si es null devuelve el valor por defecto del tipo (0 para int)...
+Console.WriteLine($"GetValueOrDefault() = {indiceFrenos.GetValueOrDefault()}, GetValueOrDefault(99) = {indiceFrenos.GetValueOrDefault(99)}");
+// ...cuidado: 0 también es una posición válida. Por eso aquí es mejor ?? -1 o 'is int'.
+
+// e) ??= : asigna SOLO si la variable es null (útil para "el primero que encuentre").
+int? primeraAlerta = null;
+primeraAlerta ??= registro.BuscarIndice("neumáticos");   // era null → se asigna 0
+primeraAlerta ??= registro.BuscarIndice("aceite");       // ya tiene valor → no cambia
+Console.WriteLine($"Primera alerta: posición {primeraAlerta}");
+
+// f) Value sobre un null.
+// En ESTE proyecto, indiceFrenos.Value ni siquiera compila: el análisis de flujo sabe que aquí
+// es null y avisa con CS8629, que TreatWarningsAsErrors convierte en error. El artículo no lo cuenta.
+// Con '!' (operador que perdona el null) le dices al compilador "confía en mí"... y falla al ejecutar.
+try
+{
+    Console.WriteLine(indiceFrenos!.Value);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"indiceFrenos.Value → {ex.GetType().Name}");
+}
+
+// Paso 3 (nullables): sorpresas con operadores, bool? y object.
+Console.WriteLine("\n--- Tipos nullables: sorpresas ---");
+Moto motoSinEvaluar = new("KTM", "Duke 390", 167m, 2, 44m, "Gasolina", 373);
+
+// a) Operadores elevados: si un operando es null, el resultado es null.
+int? dias = motoSinEvaluar.DiasDesdeEvaluacion;                  // null: nunca evaluada
+Console.WriteLine($"Días desde la evaluación: {dias?.ToString() ?? "null"}");
+Console.WriteLine($"dias + 1 es null: {(dias + 1) is null}");
+
+// b) La trampa: con null, TODAS las comparaciones <, >, <=, >= dan false.
+//    "Si han pasado más de 30 días, revisar" NO detecta una moto que nunca se evaluó.
+Console.WriteLine($"dias > 30:  {dias > 30}");                   // False
+Console.WriteLine($"dias <= 30: {dias <= 30}");                  // False también: ni una cosa ni la otra
+bool necesitaRevision = dias is null || dias > 30;               // ✅ tratar el null explícitamente
+Console.WriteLine($"¿Necesita revisión? {necesitaRevision}");
+// == y != sí funcionan como esperas: dias == null es True.
+
+// c) bool? tiene lógica de TRES valores: true, false y null ("todavía no se sabe").
+bool? frenosOk = null;                                           // inspección pendiente
+bool? lucesOk = true;
+bool? lucesMal = false;
+Console.WriteLine($"frenos (null) & luces (true)  = {(frenosOk & lucesOk)?.ToString() ?? "null"}");   // null: depende de los frenos
+Console.WriteLine($"frenos (null) & luces (false) = {frenosOk & lucesMal}");                        // False: ya falla una
+Console.WriteLine($"frenos (null) | luces (true)  = {frenosOk | lucesOk}");                         // True: ya vale una
+// if (frenosOk) { }                       // ❌ CS0266: un bool? no vale como condición → if (frenosOk == true)
+
+// d) Al convertir a object (boxing) el Nullable desaparece:
+//    sin valor → una referencia null; con valor → un int normal en caja.
+// object? y no object: el compilador sabe que el boxing de un int? puede dar null (con object, CS8600).
+object? cajaVacia = indiceFrenos;
+object? cajaLlena = indiceAceite;
+Console.WriteLine($"object de int? null: {(cajaVacia is null ? "null" : cajaVacia.GetType().Name)}");
+Console.WriteLine($"object de int? 1:    {cajaLlena?.GetType().Name}");     // Int32, no Nullable<Int32>
+
+// Paso 4 (nullables): '?' significa DOS cosas distintas según el tipo.
+//   int?, DateTime?  (tipos de VALOR)      → otro tipo real: System.Nullable<T>, un struct con HasValue + valor.
+//   string?, Vehiculo? (tipos de REFERENCIA) → el MISMO tipo; '?' solo es una anotación para el compilador
+//                                              (activada con <Nullable>enable</Nullable> en Directory.Build.props).
+Console.WriteLine("\n--- Tipos nullables: valor frente a referencia ---");
+
+// a) Tipo de valor: int? NO es int.
+Console.WriteLine($"typeof(int?) == typeof(int): {typeof(int?) == typeof(int)}");                 // False
+Console.WriteLine($"typeof(int?).Name: {typeof(int?).Name}, tipo de dentro: {Nullable.GetUnderlyingType(typeof(int?))?.Name}");
+
+// Lo que cuesta en memoria: el valor + un bool HasValue, redondeado por alineación.
+Console.WriteLine($"Tamaño int: {Unsafe.SizeOf<int>()} B → int?: {Unsafe.SizeOf<int?>()} B");
+Console.WriteLine($"Tamaño DateTime: {Unsafe.SizeOf<DateTime>()} B → DateTime?: {Unsafe.SizeOf<DateTime?>()} B");
+Console.WriteLine($"Tamaño decimal: {Unsafe.SizeOf<decimal>()} B → decimal?: {Unsafe.SizeOf<decimal?>()} B");
+
+// b) En tu proyecto: Moto.FechaEvaluacion (paso 1) es de verdad Nullable<DateTime>.
+Type tipoFecha = typeof(Moto).GetProperty(nameof(Moto.FechaEvaluacion))!.PropertyType;
+Console.WriteLine($"Moto.FechaEvaluacion → {tipoFecha.Name}<{Nullable.GetUnderlyingType(tipoFecha)?.Name}>");
+
+// c) Tipo de referencia: el '?' de Test.Revisar(string?) y de MasRapido() → Vehiculo? NO cambia el tipo.
+//    El compilador lo guarda como un atributo ([Nullable]) que solo él lee para avisarte.
+NullabilityInfoContext nulabilidad = new();
+
+ParameterInfo parametroTexto = typeof(Test).GetMethod(nameof(Test.Revisar), [typeof(string)])!.GetParameters()[0];
+Console.WriteLine($"Test.Revisar(string? texto) → tipo real: {parametroTexto.ParameterType.Name}, anotación: {nulabilidad.Create(parametroTexto).ReadState}");
+
+ParameterInfo retornoMasRapido = typeof(VehiculoExtensions).GetMethod(nameof(VehiculoExtensions.MasRapido))!.ReturnParameter;
+Console.WriteLine($"MasRapido() → Vehiculo?    → tipo real: {retornoMasRapido.ParameterType.Name}, anotación: {nulabilidad.Create(retornoMasRapido).ReadState}");
+
+// typeof(string?)                        // ❌ CS8639: typeof no admite un tipo de referencia anotado: no es otro tipo
+
+// d) Consecuencia práctica:
+//    - int? se comprueba SIEMPRE, también al ejecutar (Value lanza InvalidOperationException).
+//    - string? solo se comprueba AL COMPILAR (avisos CS86xx). Al ejecutar, un string puede ser null
+//      igualmente si viene de código sin anotar o se fuerza con '!'.
+
+// ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
 // Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
@@ -369,3 +626,95 @@ Console.WriteLine($"Camión al {camion.PorcentajeCarga}%, lleno: {camion.EstaLle
 // string? nada = null;
 // nada.PrimeraMayuscula();   // NO lanza NullReferenceException: devuelve null (la comprobamos dentro).
 // Por qué: es una llamada estática, PrimeraMayuscula(null); no hay callvirt que compruebe el objeto.
+
+// ============================================================================
+// Paso 5 (anónimos): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados.
+// Los nombres (prueba, a1...) no coinciden con variables de arriba, para no mezclar
+// el error buscado con CS0136 (nombre ya usado en este ámbito).
+// ============================================================================
+
+// --- 1 · CS0200: las propiedades de un tipo anónimo son de solo lectura ---
+// var prueba = new { moto.Marca, moto.VelocidadMaxima };
+// prueba.VelocidadMaxima = 320m;
+// Solución: crear una copia con  prueba with { VelocidadMaxima = 320m }
+
+// --- 2 · CS0828: null no tiene tipo, el compilador no puede inferir la propiedad ---
+// var prueba = new { moto.Marca, Observaciones = null };
+// Solución: darle tipo →  Observaciones = (string?)null
+
+// --- 3 · CS0828: tampoco una lambda ni un método void (no son valores con tipo) ---
+// var prueba = new { Calcular = () => 1 };
+// var prueba = new { Resultado = moto.Acelerar() };          // Acelerar() es void
+// Las lambdas no tienen tipo propio; asigna un tipo explícito:  Calcular = (Func<int>)(() => 1)
+
+// --- 4 · CS0746: con una llamada a método el nombre no se puede inferir ---
+// var prueba = new { moto.Marca, moto.VelocidadMaximaMph() };
+// Solución: nombrarla →  Mph = moto.VelocidadMaximaMph()
+// (Solo se infiere el nombre de propiedades y campos: moto.Marca → Marca)
+
+// --- 5 · CS0833: dos propiedades con el mismo nombre ---
+// var prueba = new { moto.Marca, Marca = "Ducati" };
+
+// --- 6 · CS0029: mismas propiedades en otro orden = otro tipo ---
+// var a1 = new { moto.Marca, moto.Modelo };
+// a1 = new { moto.Modelo, moto.Marca };
+
+// --- 7 · CS1061: un nombre mal escrito se detecta AL COMPILAR (con var, no con dynamic) ---
+// var prueba = new { moto.Marca };
+// Console.WriteLine(prueba.Marka);
+// Compara con el paso 4: con dynamic el mismo error solo aparece al ejecutar.
+
+// --- 8 · CS1503: un tipo anónimo no se convierte en un tipo con nombre ---
+// Reportes.Linea(new { Tipo = "Moto", Marca = "Ducati", Mph = 186.4m });
+// Aunque coincidan nombres y tipos con ResumenVehiculo. Solución: moto.ToResumen()
+
+// --- 9 · CS0825: 'var' solo vale para variables locales ---
+// class Concesionario
+// {
+//     private var _oferta = new { Marca = "BMW", Precio = 85000m };
+// }
+// Por qué: un campo necesita un tipo escrito, y el tipo anónimo no tiene nombre.
+// Por eso un tipo anónimo no puede ser campo, propiedad, parámetro ni retorno: se queda
+// dentro del método donde nace. Para sacarlo → record (paso 4).
+
+// ============================================================================
+// Paso 5 (nullables): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados en este proyecto.
+// Recuerda: con TreatWarningsAsErrors, los AVISOS de nulabilidad (CS86xx) también son errores.
+// ============================================================================
+
+// --- 1 · CS0037: un tipo de valor normal no acepta null ---
+// int cilindradaLab = null;
+// Solución: int? cilindradaLab = null;
+
+// --- 2 · CS0266 (+ CS8629): int? no se convierte solo en int ---
+// int posicionLab = registro.BuscarIndice("aceite");
+// Por qué: BuscarIndice puede devolver null y un int no puede guardarlo.
+// Soluciones: ?? -1   ·   .GetValueOrDefault()   ·   is int p   ·   (int) con cast (lanza si es null)
+
+// --- 3 · CS1955: HasValue es una propiedad, no un método (el error del artículo) ---
+// if (indiceAceite.HasValue()) { }
+
+// --- 4 · CS8629: leer .Value cuando el compilador sabe que puede ser null ---
+// int diasLab = motoSinEvaluar.DiasDesdeEvaluacion.Value;
+// Por qué: el análisis de flujo no ve ningún HasValue antes. Compruébalo primero o usa ??.
+
+// --- 5 · CS8600: null en una referencia NO anotada ---
+// string marcaLab = null;
+// Console.WriteLine(marcaLab);
+// Solución: string? marcaLab = null;  (o darle un valor real)
+
+// --- 6 · CS8625: pasar null a un parámetro que no lo acepta ---
+// motoNueva.Evaluar(true, null);
+// Evaluar(bool, string) declara string, no string?: el contrato dice "aquí no quiero null".
+
+// --- 7 · CS8602: usar una referencia que puede ser null ---
+// Vehiculo? rapidoLab = flota.MasRapido();
+// Console.WriteLine(rapidoLab.Marca);
+// Soluciones: rapidoLab?.Marca   ·   if (rapidoLab is not null) { ... }
+
+// --- 8 · CS0453: Nullable<T> solo existe para tipos de VALOR ---
+// Nullable<string> textoLab = null;
+// _ = textoLab;
+// Por qué: string ya es una referencia y puede ser null; string? es solo una anotación (paso 4).
