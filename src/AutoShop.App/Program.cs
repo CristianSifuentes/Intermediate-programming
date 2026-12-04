@@ -231,6 +231,29 @@ camion.Cargar(6000m);                 // ya llevaba 12000 de 18000
 Console.WriteLine($"Camión al {camion.PorcentajeCarga}%, lleno: {camion.EstaLleno}");
 
 // ============================================================================
+// Tipos anónimos: clases sin nombre que el compilador genera por nosotros
+// ============================================================================
+
+// Paso 1 (anónimos): proyección. De cada vehículo quiero SOLO unos datos,
+// sin crear una clase FichaVehiculo que usaría en una sola línea.
+Console.WriteLine("\n--- Tipos anónimos: proyección de la flota ---");
+
+var fichas = flota.Select(v => new
+{
+    v.Tipo,                        // nombre inferido: la propiedad se llama Tipo
+    v.Marca,                       // nombre inferido: Marca
+    Mph = v.VelocidadMaximaMph(),  // expresión: aquí el nombre es obligatorio (sin él, CS0746)
+});
+
+foreach (var ficha in fichas)      // 'var' es obligatorio: el tipo no tiene nombre que escribir
+{
+    Console.WriteLine($"{ficha.Tipo,-9} {ficha.Marca,-8} {ficha.Mph,6} mph");
+}
+
+// El compilador genera ToString(): muestra todas las propiedades.
+Console.WriteLine(fichas.First());
+
+// ============================================================================
 // Paso 4 (abstract): laboratorio de errores
 // Descomenta UN caso cada vez, ejecuta `dotnet build` y lee el error.
 // Después vuelve a comentarlo. Los códigos están comprobados con este proyecto.
