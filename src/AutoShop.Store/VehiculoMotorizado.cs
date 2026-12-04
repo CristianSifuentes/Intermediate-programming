@@ -15,6 +15,10 @@ public abstract class VehiculoMotorizado : Vehiculo, IInspeccionable
     // protected set: solo esta clase y sus derivadas cambian el estado del motor.
     public bool MotorEncendido { get; protected set; }
 
+    // Lección 24: referencia que PUEDE ser null (Cliente?): un coche en exposición no tiene dueño.
+    // Quien la use está obligado por el compilador a contemplar el null (?. ?? is not null...).
+    public Cliente? Propietario { get; set; }
+
     // protected: solo las derivadas pueden llamarlo (a través de : base(...)).
     protected VehiculoMotorizado(
         string marca,
