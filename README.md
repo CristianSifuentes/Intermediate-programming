@@ -1,24 +1,37 @@
 # Intermediate Programming (C# / .NET)
 
-Módulo de programación intermedia centrado en la **Programación Orientada a Objetos (POO)** con C#: qué es cada concepto, cómo se escribe y cuándo conviene usarlo.
+Módulo de programación intermedia con C# 15 / .NET 11: qué es cada concepto, cómo se escribe y cuándo conviene usarlo. Empieza por la **Programación Orientada a Objetos** (herencia, polimorfismo, encapsulamiento, interfaces…) y sigue con el resto del curso: excepciones, generics, LINQ, tests y dobles de prueba, colecciones (`Queue`, `Stack`, `List`, `Dictionary`, `PriorityQueue`), nulos, `[Flags]`, las novedades de C# 14 (`?.=`, extension members, `field`), constructores primarios y Central Package Management.
 
-Los ejemplos se apoyan en el proyecto `AutoShop` (clases `Vehiculo`, `VehiculoMotorizado`, `Coche`, `Moto`, `Camion`, `Pieza`, `Document`, interfaces `IInspeccionable`, `IEvaluable`, etc.).
+Los ejemplos se apoyan en el proyecto `AutoShop`: la jerarquía de vehículos (`Vehiculo`, `VehiculoMotorizado`, `Coche`, `Moto`, `Camion`), sus piezas y clientes (`Pieza`, `Neumatico`, `Cliente`, `Matricula`) y el taller que los gestiona (`ColaTaller`, `OrdenTrabajo`, `TriajeTaller`, `Catalogo`, `Almacen`, `ServicioInspeccion`).
 
 ## Cómo ejecutarlo
 
 ```bash
 dotnet build
 dotnet run --project src/AutoShop.App
+dotnet test
+dotnet msbuild tests/AutoShop.Tests -t:ListarPaquetes
 ```
 
-`Program.cs` muestra cada concepto en orden y termina con **laboratorios de errores**: bloques comentados que, al descomentarlos uno a uno, producen un error de compilación concreto (CS0144, CS0712, CS1106…). Descomenta un caso, ejecuta `dotnet build`, lee el error y vuelve a comentarlo.
+- `dotnet run` ejecuta primero las demostraciones de POO de `Program.cs` y después cada lección de la carpeta `Lecciones/` (`Leccion03Encapsulamiento.Ejecutar()`, …, `Leccion36CentralPackageManagement.Ejecutar()`), en el orden del curso.
+- `dotnet test` ejecuta las pruebas xUnit de `tests/AutoShop.Tests` (196 pruebas).
+- `ListarPaquetes` es un target propio (lección 36) que muestra los paquetes NuGet del proyecto con la versión que les da `Directory.Packages.props`.
+
+Tanto `Program.cs` como cada `LeccionNN*.cs` terminan con **laboratorios de errores**: bloques comentados que, al descomentarlos uno a uno, producen un error de compilación concreto (CS0144, CS0712, CS1106…). Descomenta un caso, ejecuta `dotnet build`, lee el error y vuelve a comentarlo. El proyecto compila con `TreatWarningsAsErrors` y `Nullable` activados, así que las advertencias también son errores.
 
 | Carpeta | Contenido |
 |---|---|
-| [src/AutoShop.Store/](src/AutoShop.Store/) | Biblioteca de clases: jerarquía de vehículos, piezas, interfaces y utilidades |
+| [src/AutoShop.Store/](src/AutoShop.Store/) | Biblioteca de clases: vehículos, piezas, clientes y el taller (`ColaTaller`, `OrdenTrabajo`, `TriajeTaller`, `Catalogo`, `Almacen`) |
 | [src/AutoShop.Store/Interfaces/](src/AutoShop.Store/Interfaces/) | Contratos (`IInspeccionable`, `IPieza`…) |
-| [src/AutoShop.Store/Extensions/](src/AutoShop.Store/Extensions/) | Métodos y propiedades de extensión |
-| [src/AutoShop.App/](src/AutoShop.App/) | Aplicación de consola con las demostraciones y los laboratorios |
+| [src/AutoShop.Store/Extensions/](src/AutoShop.Store/Extensions/) | Métodos de extensión y bloques `extension` de C# 14 |
+| [src/AutoShop.Store/Excepciones/](src/AutoShop.Store/Excepciones/) | Excepciones propias (`AutoShopException` y derivadas) |
+| [src/AutoShop.Store/Genericos/](src/AutoShop.Store/Genericos/) | Tipos genéricos (`Garaje<T>`, `Resultado<T>`) |
+| [src/AutoShop.Store/Colecciones/](src/AutoShop.Store/Colecciones/) | Colecciones propias (`ColaCircular<T>`, un buffer circular) |
+| [src/AutoShop.Store/Servicios/](src/AutoShop.Store/Servicios/) | `ServicioInspeccion` y el repositorio de vehículos, pensados para inyectar dependencias y probar con dobles |
+| [src/AutoShop.App/](src/AutoShop.App/) | Aplicación de consola: `Program.cs` (POO) |
+| [src/AutoShop.App/Lecciones/](src/AutoShop.App/Lecciones/) | Una clase por lección del curso, con su demostración y su laboratorio de errores |
+| [tests/AutoShop.Tests/](tests/AutoShop.Tests/) | Pruebas xUnit + Moq; los dobles escritos a mano están en `Dobles/` |
+| `Directory.Build.props` / `.targets` / `Directory.Packages.props` | Configuración común de todos los proyectos y versiones centralizadas de NuGet (sección 35) |
 | [docs/](docs/) | Guías en PDF (ver [Documentación](#documentación)) |
 
 ## Contenido
@@ -59,6 +72,8 @@ dotnet run --project src/AutoShop.App
 34. [Constructores primarios](#34-constructores-primarios)
 35. [Central Package Management y ficheros `Directory.*`](#35-central-package-management-y-ficheros-directory)
 36. [Documentación](#documentación)
+
+> Numeración: las secciones de este README no siguen la numeración del curso. Desde la sección 11, cada sección es la lección del curso con **un número más** (sección 11 = lección 12, Excepciones; …; sección 35 = lección 36), y su archivo de demostración lleva el número del curso: la sección 35 está en `Leccion36CentralPackageManagement.cs`.
 
 ---
 
@@ -185,6 +200,7 @@ Demostración en [Leccion03Encapsulamiento.cs](src/AutoShop.App/Lecciones/Leccio
 |---|---|
 | `Vehiculo.VelocidadMarcada` | El ejemplo del artículo (el velocímetro marca +2 km/h), corregido: el +2 va en **otra** propiedad de solo lectura. Si va en el `get` de `VelocidadActual`, lo que guardas deja de ser lo que lees (`v += 10` suma 12) |
 | `Vehiculo.VelocidadMaxima` | Un invariante protegido en el setter: nunca negativa, y si baja, recorta la velocidad actual |
+| `Vehiculo.VelocidadActual` | El setter acota el valor con `Math.Clamp(value, 0, VelocidadMaxima)`. Desde la [sección 33](#33-la-palabra-clave-field-c-14) ambas propiedades guardan su valor con `field`, sin declarar un campo `_velocidadActual` |
 | `Vehiculo.Marca` / `Modelo` | `init`: se asignan al crear (`new Coche { Marca = "Audi" }`) y luego no cambian (CS8852) |
 | `Vehiculo.NumeroRuedas` | `protected set`: desde fuera solo se lee (CS0272) |
 | `RegistroInspeccion.Observaciones` | Colección expuesta como `ReadOnlyCollection`: un `IReadOnlyList` que devuelve la `List` interna se puede "romper" con un cast |
@@ -915,7 +931,7 @@ Demostración en [Leccion24ComprobarNulos.cs](src/AutoShop.App/Lecciones/Leccion
 |---|---|
 | `Cliente` | `==` sobrescrito (igualdad por NIF) bien hecho: dentro usa `is null`; con `== null` se llamaría a sí mismo (desbordamiento de pila) |
 | `VehiculoMotorizado.Propietario` | `Cliente?`: referencia que puede ser null; obliga a usar `?.`, `??` o `is not null` |
-| `ServicioInspeccion` | `ArgumentNullException.ThrowIfNull` en el constructor y `ArgumentException.ThrowIfNullOrWhiteSpace` para el email |
+| `ServicioInspeccion` | Rechaza dependencias null al construirse (hoy con `?? throw new ArgumentNullException(…)` en los inicializadores del constructor primario, ver [sección 34](#34-constructores-primarios)) y usa `ArgumentException.ThrowIfNullOrWhiteSpace` para el email |
 | `RepositorioVehiculosExtensions.TryBuscar` | `[NotNullWhen(true)]`: dentro del `if` el compilador sabe que el vehículo no es null |
 | Paso 2 | Un `==` descuidado lanza `NullReferenceException` al hacer `x == null`; `x is null` no |
 
@@ -1232,8 +1248,9 @@ También se activa `CentralPackageTransitivePinningEnabled`: una dependencia ind
 
 | Documento | Contenido |
 |---|---|
-| [docs/guia-poo-autoshop.pdf](docs/guia-poo-autoshop.pdf) | Guía general: cada concepto de POO señalado en el archivo y la línea del proyecto donde se aplica |
+| [docs/guia-poo-autoshop.pdf](docs/guia-poo-autoshop.pdf) | Guía general (3.ª edición, 17 hojas): cada concepto de POO señalado en el archivo y la línea del proyecto donde se aplica, y un mapa de dónde vive cada lección de la 12 a la 36 |
 | [docs/bajo-nivel/](docs/bajo-nivel/) | Siete guías a bajo nivel (IL, metadatos, distribución en memoria y código ARM64 del JIT), obtenidas compilando este proyecto |
+| [docs/fuentes/](docs/fuentes/) | Fuentes HTML/Python de las guías y cómo regenerar los PDF cuando cambie el código |
 | [docs/sealed-herencia-propiedades-polimorfismo.pdf](docs/sealed-herencia-propiedades-polimorfismo.pdf) | Primera versión: `sealed`, herencia y polimorfismo |
 | [docs/sobrecarga-de-metodos.pdf](docs/sobrecarga-de-metodos.pdf) | Primera versión: sobrecarga de métodos |
 
@@ -1246,3 +1263,5 @@ Guías de bajo nivel:
 5. [Cerrar la jerarquía (`sealed`)](docs/bajo-nivel/05-sealed.pdf)
 6. [Una decisión al compilar (sobrecarga)](docs/bajo-nivel/06-sobrecarga.pdf)
 7. [Ranuras sin código (clases abstractas)](docs/bajo-nivel/07-clases-abstractas.pdf)
+
+Las referencias de la guía general y las medidas de las guías 1 y 3 están al día con la lección 36 (por ejemplo, `Camion` ocupa 152 bytes desde que la lección 24 añadió `Propietario`, y `VelocidadActual` guarda su valor con `field`).
