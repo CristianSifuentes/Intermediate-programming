@@ -52,7 +52,8 @@ dotnet run --project src/AutoShop.App
 27. [27. Diccionarios (Dictionary<TKey, TValue>)](#27-diccionarios-dictionarytkey-tvalue)
 28. [28. Colas de prioridad (PriorityQueue<TElement, TPriority>)](#28-colas-de-prioridad-priorityqueuetelement-tpriority)
 29. [29. Dobles de prueba: stub, fake y mock](#29-dobles-de-prueba-stub-fake-y-mock)
-30. [Documentación](#documentación)
+30. [30. El atributo [Flags]](#30-el-atributo-flags)
+31. [Documentación](#documentación)
 
 ---
 
@@ -1074,6 +1075,31 @@ Los dobles escritos a mano están en [tests/AutoShop.Tests/Dobles/Dobles.cs](tes
 | Doble que no implementa todos los miembros de la interfaz | CS0535 |
 | Miembro con otro tipo de retorno | CS0738 |
 | `override` de un método que no existe en la base | CS0115 |
+
+---
+
+## 30. El atributo `[Flags]`
+
+Un enum de bits guarda varias opciones a la vez, una por bit. Combinar `a | b`, quitar `x & ~b`, alternar `x ^ b`, comprobar `(x & b) == b` (o `HasFlag`) y "alguno" `(x & m) != 0`.
+
+Demostración en [Leccion31Flags.cs](src/AutoShop.App/Lecciones/Leccion31Flags.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Equipamiento` (`[Flags] enum : ushort`) | Extras del coche como potencias de 2 (`1 << n`), con packs que son uniones de bits |
+| `Coche.Equipar` / `Desmontar` | `\|=` para añadir y `&= ~` para quitar; rechaza bits que no existen |
+| `EquipamientoExtensions` | `TieneTodo` frente a `TieneAlguno`, `Cantidad` con `BitOperations.PopCount`, `EsValido` |
+| Paso 3 | Lo único que cambia el atributo: `ToString` ("Navegador, TechoSolar") y `Enum.Parse` |
+| Paso 4 | `HasFlag(Ninguno)` siempre es `true`; `==` no sirve para "tiene"; `(Equipamiento)300` compila; `IsDefined` falla con combinaciones |
+
+Corrección importante al artículo: en `ThirdValue = 10` el 10 es **diez** en decimal, no binario. `[Flags]` no convierte nada en bits; en binario se escribe `0b10`.
+
+| Regla | Error |
+|---|---|
+| `Equipamiento e = 3;` (solo el 0 es implícito) | CS0266 |
+| `a && b` entre enums | CS0019 |
+| Valor que no cabe en el tipo subyacente | CS0031 |
+| `\|` entre dos enums distintos | CS0019 |
 
 ---
 

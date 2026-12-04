@@ -55,6 +55,23 @@ public sealed class Coche : VehiculoMotorizado
         }
     }
 
+    // Lección 31 · Extras del coche como enum [Flags]: un solo campo de 2 bytes guarda los 8 extras.
+    public Equipamiento Equipamiento { get; private set; }
+
+    // |= enciende bits (los que ya estaban, siguen).
+    public void Equipar(Equipamiento extras)
+    {
+        if (!extras.EsValido())
+        {
+            throw new ArgumentOutOfRangeException(nameof(extras), extras, "Hay bits que no corresponden a ningún extra.");
+        }
+
+        Equipamiento |= extras;
+    }
+
+    // &= ~ apaga bits: ~extras invierte la máscara (1 donde NO está el extra) y & conserva el resto.
+    public void Desmontar(Equipamiento extras) => Equipamiento &= ~extras;
+
     public override string Tipo => "Coche";
 
     protected override string DetalleEspecifico() => $"tracción {Traccion}";
