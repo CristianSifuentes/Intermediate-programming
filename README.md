@@ -38,7 +38,8 @@ dotnet run --project src/AutoShop.App
 13. [`dynamic`](#13-dynamic)
 14. [Generics](#14-generics)
 15. [Indexadores](#15-indexadores)
-16. [Documentación](#documentación)
+16. [Tests unitarios](#16-tests-unitarios)
+17. [Documentación](#documentación)
 
 ---
 
@@ -679,6 +680,38 @@ Demostración en [Leccion16Indexers.cs](src/AutoShop.App/Lecciones/Leccion16Inde
 | `[]` sobre un tipo sin indexador | CS0021 |
 | Indexador sin parámetros | CS1551 |
 | Asignar a un indexador sin `set` | CS0200 |
+
+---
+
+## 16. Tests unitarios
+
+Los tests viven en [tests/AutoShop.Tests/](tests/AutoShop.Tests/) (xUnit). Una clase de tests por clase probada, nombres `Metodo_Escenario_ResultadoEsperado` y estructura **AAA** (Arrange, Act, Assert).
+
+```bash
+dotnet test
+dotnet test --settings tests/coverage.runsettings     # + cobertura de AutoShop.Store (coverlet)
+```
+
+| xUnit | MSTest (el del artículo) |
+|---|---|
+| `[Fact]` | `[TestMethod]` (+ `[TestClass]` en la clase) |
+| `[Theory]` + `[InlineData]` / `[MemberData]` | `[DataTestMethod]` + `[DataRow]` |
+| `Assert.Equal(esperado, real)` | `Assert.AreEqual(esperado, real)` |
+| `Assert.Throws<T>(() => ...)` | `Assert.ThrowsException<T>(...)` (mejor que `[ExpectedException]`) |
+
+Correcciones al artículo:
+
+- **`Assert.Equals(5, resultado)` no comprueba nada**: es `object.Equals`, devuelve un `bool` que nadie mira. Lo correcto es `Assert.AreEqual` (MSTest) o `Assert.Equal` (xUnit).
+- `[ExpectedException]` hace pasar el test aunque la excepción salte en el *Arrange*. `Assert.Throws` mide solo la lambda y devuelve la excepción para comprobar sus datos.
+- La cobertura **no es de pago**: `coverlet.collector` ya está en el proyecto de tests. Ahora mismo cubre ~53 % de las líneas de `AutoShop.Store`.
+
+Trampas encontradas al escribirlos:
+
+| Caso | Qué pasa |
+|---|---|
+| `[InlineData(0.01)]` para un `decimal` | Un atributo no admite `decimal`: llega `0,0100000000000000002…` y el test falla. Usa `TheoryData<decimal, decimal>` + `[MemberData]` |
+| `Moto.Evaluar` usa `DateTime.Now` | El test solo puede comprobar un intervalo (`Assert.InRange`). Dependencia oculta del reloj: se arregla en la lección de mocks |
+| `Vehiculo.ErrorVelocimetro` es `internal` | Los tests lo ven gracias a `InternalsVisibleTo` (en la App, CS0117) |
 
 ---
 
