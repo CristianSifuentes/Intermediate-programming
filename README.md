@@ -50,7 +50,8 @@ dotnet run --project src/AutoShop.App
 25. [25. Pilas (Stack<T>)](#25-pilas-stackt)
 26. [26. Listas (List<T>)](#26-listas-listt)
 27. [27. Diccionarios (Dictionary<TKey, TValue>)](#27-diccionarios-dictionarytkey-tvalue)
-28. [Documentación](#documentación)
+28. [28. Colas de prioridad (PriorityQueue<TElement, TPriority>)](#28-colas-de-prioridad-priorityqueuetelement-tpriority)
+29. [Documentación](#documentación)
 
 ---
 
@@ -1020,6 +1021,31 @@ Correcciones al artículo: `Remove` de una clave que no existe no lanza (devuelv
 | Escribir en un `IReadOnlyDictionary` | CS0200 |
 | `Add` sin valor | CS7036 |
 | Clave de otro tipo sin conversión implícita | CS1503 |
+
+---
+
+## 28. Colas de prioridad (`PriorityQueue<TElement, TPriority>`)
+
+Sale primero el de **menor** prioridad, no el primero que llegó. Por dentro es un montículo (heap) en un array: `Enqueue` y `Dequeue` O(log n), `Peek` O(1).
+
+Demostración en [Leccion29PriorityQueue.cs](src/AutoShop.App/Lecciones/Leccion29PriorityQueue.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `TriajeTaller` + `Urgencia` | Urgencias del taller. La prioridad es la tupla `(Urgencia, Turno)` para que, con la misma urgencia, se respete la llegada. `Reclasificar` usa `Remove` (.NET 9) y conserva el turno |
+| Paso 1 | `EnqueueDequeue`: si lo que entra es lo más urgente, sale él mismo sin llegar a entrar |
+| Paso 2 | Con prioridades iguales el orden de salida no está definido (8 coches salen `A H G F E D C B`) |
+| Paso 3 | `UnorderedItems` enseña el array del montículo (cuaternario en .NET), que no está ordenado |
+| Paso 4 | De mayor a menor con un comparador invertido; los 3 más rápidos de 10.000 con un montículo de 3 (`DequeueEnqueue`) |
+
+Correcciones al artículo: con la misma prioridad **no** salen en orden inverso (no hay orden); `Dequeue` devuelve el de menor prioridad, no "el último"; y desde .NET 9 existe `Remove`, no solo `Clear`.
+
+| Regla | Error |
+|---|---|
+| `Enqueue` sin prioridad | CS7036 |
+| Prioridad de otro tipo | CS1503 |
+| `cola[0]` | CS0021 |
+| `foreach` sobre la cola (no es `IEnumerable`) | CS1579 |
 
 ---
 
