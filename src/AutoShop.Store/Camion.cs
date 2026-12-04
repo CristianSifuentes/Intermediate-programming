@@ -54,11 +54,43 @@ public class Camion : VehiculoMotorizado
 
         if (CargaActual + kilos > CapacidadCarga)
         {
-            throw new InvalidOperationException(
-                $"No caben {kilos} kg: carga actual {CargaActual} kg de {CapacidadCarga} kg.");
+            // Lección 12: antes era InvalidOperationException con el dato metido en el texto.
+            // Ahora es una excepción del dominio con los datos como propiedades.
+            throw new CargaExcedidaException(kilos, CargaActual, CapacidadCarga);
         }
 
         CargaActual += kilos;
+    }
+
+    // Patrón Try (lección 12): para los casos ESPERABLES no se usan excepciones.
+    // "¿Cabe esta carga?" es una pregunta normal, no un error: se responde con un bool.
+    // Lanzar y atrapar una excepción cuesta del orden de microsegundos (se captura la pila de llamadas);
+    // un if cuesta nanosegundos. Es lo mismo que int.Parse (lanza) frente a int.TryParse (devuelve bool).
+    public bool TryCargar(decimal kilos)
+    {
+        if (kilos <= 0 || CargaActual + kilos > CapacidadCarga)
+        {
+            return false;
+        }
+
+        CargaActual += kilos;
+        return true;
+    }
+
+    // Traduce un error técnico (FormatException) a uno del dominio, sin perder el original.
+    public void CargarDesdeAlbaran(string kilosTexto)
+    {
+        decimal kilos;
+        try
+        {
+            kilos = decimal.Parse(kilosTexto, System.Globalization.CultureInfo.InvariantCulture);
+        }
+        catch (FormatException ex)
+        {
+            throw new AlbaranInvalidoException(kilosTexto, ex);   // ex queda en InnerException
+        }
+
+        Cargar(kilos);   // fuera del try: un CargaExcedidaException NO debe convertirse en "albarán ilegible"
     }
 
     public void Descargar() => CargaActual = 0;
