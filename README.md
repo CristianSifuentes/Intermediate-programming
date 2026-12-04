@@ -34,7 +34,8 @@ dotnet run --project src/AutoShop.App
 9. [`static`](#9-static)
 10. [Métodos de extensión](#10-métodos-de-extensión)
 11. [Excepciones personalizadas](#11-excepciones-personalizadas)
-12. [Documentación](#documentación)
+12. [Operador ternario](#12-operador-ternario)
+13. [Documentación](#documentación)
 
 ---
 
@@ -579,6 +580,25 @@ Ideas clave:
 - `throw;` conserva la pila; `throw ex;` la reinicia (CA2200, error en este proyecto).
 - Crear una excepción no es lanzarla: **nada de efectos (logs, emails) en su constructor**, como hace el artículo. Eso lo hace quien la atrapa.
 - `finally` se ejecuta siempre, también con `return`. `using` es un `try/finally` que llama a `Dispose()`.
+
+---
+
+## 12. Operador ternario
+
+`condición ? valorSiTrue : valorSiFalse` es una **expresión**: elige un valor. La condición es `bool`, pero el resultado es del tipo de las ramas (el artículo dice que "devuelve siempre un booleano": no es así).
+
+Demostración en [Leccion13OperadorTernario.cs](src/AutoShop.App/Lecciones/Leccion13OperadorTernario.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Moto.PermisoNecesario` | Ternario anidado (AM / A1 / A2 / A), una condición por línea; la lección lo compara con un `switch` con patrones |
+| `Camion.Acelerar()`, `Moto.EstadoEvaluacion()` | Ternarios simples que ya existían |
+
+- **Asociativo por la derecha** (`a ? b : c ? d : e` ≡ `a ? b : (c ? d : e)`), pero las condiciones se **evalúan de izquierda a derecha** y solo hasta la primera `true`. Gana la primera: el orden importa.
+- Solo se evalúa **una** rama (sirve de guarda: `kilos == 0 ? 0 : carga / kilos`).
+- Tipo: con `var`, las ramas necesitan un tipo común (`Moto` y `Coche` → CS0173). Desde C# 9 el tipo de destino lo resuelve: `Vehiculo v = b ? moto : coche;`.
+- Extras: una rama puede ser `throw` (C# 7) y existe el ternario `ref` (C# 7.2).
+- Trampas: `"x" + b ? ... ` (precedencia, CS0029), `$"{b ? 1 : 2}"` sin paréntesis (CS8361), usarlo como instrucción (CS0201) o con métodos `void` (CS8209).
 
 ---
 

@@ -47,6 +47,23 @@ public class Moto : VehiculoMotorizado, IEvaluable
 
     public override string Tipo => "Moto";
 
+    // Potencia en kilovatios: los permisos de conducir se definen en kW, no en caballos.
+    public decimal PotenciaKw => Math.Round(PotenciaMotor * 0.7457m, 1);
+
+    // Lección 13 · Operador ternario ANIDADO (permiso de conducir en España/UE, simplificado).
+    // Se lee de arriba abajo como una cadena de if / else if: gana la PRIMERA condición que se cumpla.
+    // El ?: es asociativo por la DERECHA:  a ? b : c ? d : e   ≡   a ? b : (c ? d : e)
+    // pero las condiciones se EVALÚAN de izquierda a derecha y solo hasta la primera true.
+    // (El artículo dice que "se ejecutan de derecha a izquierda": eso es la agrupación, no la ejecución.)
+    //
+    // Formateado así, una condición por línea, un ternario anidado es legible. En una sola línea no.
+    // Con más casos o condiciones más complejas, mejor un switch con patrones (ver la lección 13).
+    public string PermisoNecesario =>
+        Cilindrada <= 50 ? "AM" :
+        Cilindrada <= 125 && PotenciaKw <= 11m ? "A1" :
+        PotenciaKw <= 35m ? "A2" :
+        "A";
+
     protected override string DetalleEspecifico() => $"{Cilindrada} cc";
 
     public override void Acelerar()
