@@ -677,3 +677,44 @@ Console.WriteLine($"MasRapido() → Vehiculo?    → tipo real: {retornoMasRapid
 // Por qué: un campo necesita un tipo escrito, y el tipo anónimo no tiene nombre.
 // Por eso un tipo anónimo no puede ser campo, propiedad, parámetro ni retorno: se queda
 // dentro del método donde nace. Para sacarlo → record (paso 4).
+
+// ============================================================================
+// Paso 5 (nullables): laboratorio de errores
+// Descomenta UN caso cada vez y ejecuta `dotnet build`. Códigos comprobados en este proyecto.
+// Recuerda: con TreatWarningsAsErrors, los AVISOS de nulabilidad (CS86xx) también son errores.
+// ============================================================================
+
+// --- 1 · CS0037: un tipo de valor normal no acepta null ---
+// int cilindradaLab = null;
+// Solución: int? cilindradaLab = null;
+
+// --- 2 · CS0266 (+ CS8629): int? no se convierte solo en int ---
+// int posicionLab = registro.BuscarIndice("aceite");
+// Por qué: BuscarIndice puede devolver null y un int no puede guardarlo.
+// Soluciones: ?? -1   ·   .GetValueOrDefault()   ·   is int p   ·   (int) con cast (lanza si es null)
+
+// --- 3 · CS1955: HasValue es una propiedad, no un método (el error del artículo) ---
+// if (indiceAceite.HasValue()) { }
+
+// --- 4 · CS8629: leer .Value cuando el compilador sabe que puede ser null ---
+// int diasLab = motoSinEvaluar.DiasDesdeEvaluacion.Value;
+// Por qué: el análisis de flujo no ve ningún HasValue antes. Compruébalo primero o usa ??.
+
+// --- 5 · CS8600: null en una referencia NO anotada ---
+// string marcaLab = null;
+// Console.WriteLine(marcaLab);
+// Solución: string? marcaLab = null;  (o darle un valor real)
+
+// --- 6 · CS8625: pasar null a un parámetro que no lo acepta ---
+// motoNueva.Evaluar(true, null);
+// Evaluar(bool, string) declara string, no string?: el contrato dice "aquí no quiero null".
+
+// --- 7 · CS8602: usar una referencia que puede ser null ---
+// Vehiculo? rapidoLab = flota.MasRapido();
+// Console.WriteLine(rapidoLab.Marca);
+// Soluciones: rapidoLab?.Marca   ·   if (rapidoLab is not null) { ... }
+
+// --- 8 · CS0453: Nullable<T> solo existe para tipos de VALOR ---
+// Nullable<string> textoLab = null;
+// _ = textoLab;
+// Por qué: string ya es una referencia y puede ser null; string? es solo una anotación (paso 4).
