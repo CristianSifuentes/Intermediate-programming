@@ -4,8 +4,6 @@ namespace AutoShop.Store;
 // new Vehiculo() da CS0144. Sirve como tipo de variable y como base del código común.
 public abstract class Vehiculo
 {
-    private decimal _velocidadActual;
-
     // Campo estático: existe UNA sola copia para toda la clase, no una por objeto.
     // Todos los vehículos (motos, coches, camiones...) comparten este contador.
     private static int _totalCreados;
@@ -17,45 +15,36 @@ public abstract class Vehiculo
     // Desde aquí NO se puede usar Marca, Modelo ni this (CS0120): no hay objeto.
     public static string Resumen() => $"Vehículos creados: {_totalCreados}";
 
-    private decimal _velocidadMaxima;
-
     // Encapsulamiento de un INVARIANTE: "la velocidad actual nunca supera la máxima".
     // Con un { get; set; } automático, bajar la máxima dejaba un coche a 200 con máxima 120.
     // Ahora el setter protege la regla en los dos sentidos.
+    //
+    // Lección 34 · Antes había dos campos privados (_velocidadMaxima, _velocidadActual) escritos a mano.
+    // Con la palabra clave 'field' (C# 14) el compilador crea el campo de cada propiedad, y ese campo
+    // SOLO se ve dentro de los accesores de SU propiedad. Consecuencia: aquí ya no se puede escribir
+    // directamente en el campo de VelocidadActual; hay que pasar por su setter, que también valida.
+    // Antes, '_velocidadActual = value' se saltaba esa validación sin que nadie lo notara.
     public decimal VelocidadMaxima
     {
-        get => _velocidadMaxima;
+        get;   // get automático: devuelve 'field' (se puede mezclar un accesor automático y otro con cuerpo)
         set
         {
             // 0 se permite: Coche() crea un coche "en blanco" que se completa después.
             ArgumentOutOfRangeException.ThrowIfNegative(value);
-            _velocidadMaxima = value;
+            field = value;
 
-            if (_velocidadActual > value)
+            if (VelocidadActual > value)
             {
-                _velocidadActual = value;   // se recorta la actual para no romper la regla
+                VelocidadActual = value;   // se recorta la actual, por su setter, para no romper la regla
             }
         }
     }
 
+    // Math.Clamp hace los tres casos del antiguo if / else if / else: menor que 0 → 0, mayor que la máxima → la máxima.
     public decimal VelocidadActual
     {
-        get => _velocidadActual;
-        set
-        {
-            if (value < 0)
-            {
-                _velocidadActual = 0;
-            }
-            else if (value > VelocidadMaxima)
-            {
-                _velocidadActual = VelocidadMaxima;
-            }
-            else
-            {
-                _velocidadActual = value;
-            }
-        }
+        get;
+        set => field = Math.Clamp(value, 0, VelocidadMaxima);
     }
 
     // ------------------------------------------------------------------------
