@@ -7,18 +7,18 @@ namespace AutoShop.Store;
 //
 // Encapsula un Queue<T> en vez de exponerlo: así la cola solo se usa como cola
 // (no hay forma de sacar uno del medio) y se añaden las reglas del taller (capacidad, sin duplicados).
-public sealed class ColaTaller
+//
+// Lección 35 · Constructor primario. Los inicializadores se ejecutan en el ORDEN en que están escritos:
+// primero se valida PlazasDeEspera y luego se crea la cola con esa capacidad ya validada.
+public sealed class ColaTaller(int plazasDeEspera)
 {
-    private readonly Queue<VehiculoMotorizado> _espera;
+    public int PlazasDeEspera { get; } = Validar.MayorQueCero(plazasDeEspera, nameof(plazasDeEspera));
 
-    public ColaTaller(int plazasDeEspera)
-    {
-        PlazasDeEspera = Validar.MayorQueCero(plazasDeEspera, nameof(plazasDeEspera));
-        // Capacidad inicial: el array interno ya nace con el tamaño máximo y nunca tendrá que crecer.
-        _espera = new Queue<VehiculoMotorizado>(plazasDeEspera);
-    }
-
-    public int PlazasDeEspera { get; }
+    // Capacidad inicial: el array interno ya nace con el tamaño máximo y nunca tendrá que crecer.
+    // Se usa el PARÁMETRO: un inicializador no puede leer otra propiedad de instancia (CS0236). Como el
+    // inicializador de arriba se ejecuta antes y lanza si no es válido, aquí siempre llega un valor correcto.
+    // Usar un parámetro solo en inicializadores no lo "captura": no se guarda en ningún campo oculto.
+    private readonly Queue<VehiculoMotorizado> _espera = new(plazasDeEspera);
 
     public int EnEspera => _espera.Count;
 

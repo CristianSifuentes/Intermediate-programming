@@ -13,19 +13,16 @@ public sealed record TareaTaller(string Descripcion, decimal Horas);
 //                                                          Agregar Frenos
 //   Deshacer() → saca "Quitar Frenos", vuelve a poner Frenos en su sitio, lo apila en _rehacer.
 //   Un cambio NUEVO vacía _rehacer: la "rama" de lo deshecho ya no tiene sentido.
-public sealed class OrdenTrabajo
+//
+// Lección 35 · Constructor primario. El parámetro 'vehiculo' solo inicializa la propiedad Vehiculo
+// (no se captura): la propiedad es de solo lectura y valida en su inicializador.
+public sealed class OrdenTrabajo(VehiculoMotorizado vehiculo)
 {
     private readonly List<TareaTaller> _tareas = [];
     private readonly Stack<Cambio> _deshacer = new();
     private readonly Stack<Cambio> _rehacer = new();
 
-    public OrdenTrabajo(VehiculoMotorizado vehiculo)
-    {
-        ArgumentNullException.ThrowIfNull(vehiculo);
-        Vehiculo = vehiculo;
-    }
-
-    public VehiculoMotorizado Vehiculo { get; }
+    public VehiculoMotorizado Vehiculo { get; } = vehiculo ?? throw new ArgumentNullException(nameof(vehiculo));
 
     public IReadOnlyList<TareaTaller> Tareas => _tareas.AsReadOnly();
 
