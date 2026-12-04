@@ -17,6 +17,7 @@ public static class Leccion03Encapsulamiento
 
         Paso1Velocimetro();
         Paso2Invariantes();
+        Paso3Colecciones();
     }
 
     // Paso 1: lógica oculta detrás de una propiedad (el ejemplo del artículo, corregido).
@@ -70,5 +71,38 @@ public static class Leccion03Encapsulamiento
 
         // moto.Marca = "Yamaha";            // ❌ CS8852: Marca es init, solo se asigna al crear el objeto
         // moto.NumeroRuedas = 7;            // ❌ CS0272: el set es protected (solo Vehiculo y derivadas)
+    }
+
+    // Paso 3: encapsular una colección. La lista interna no sale nunca de RegistroInspeccion.
+    private static void Paso3Colecciones()
+    {
+        Console.WriteLine("\n--- Paso 3: colecciones de solo lectura ---");
+        RegistroInspeccion registro = new();
+        registro.Agregar("Frenos correctos");
+
+        IReadOnlyList<string> vista = registro.Observaciones;
+        Console.WriteLine($"Observaciones: {vista.Count}");
+
+        // La vista está "en vivo": no es una copia.
+        registro.Agregar("Luces correctas");
+        Console.WriteLine($"Tras Agregar, la misma vista ve: {vista.Count}");
+
+        // ¿Y si intento saltarme el contrato con un cast? No hay una List detrás.
+        Console.WriteLine($"¿Es una List<string>? {vista is List<string>}");          // False
+        Console.WriteLine($"Tipo real: {vista.GetType().Name}");                      // ReadOnlyCollection`1
+
+        // Ni siquiera a través de una interfaz que sí tiene Add:
+        try
+        {
+            ((ICollection<string>)vista).Add("Truco");
+        }
+        catch (NotSupportedException)
+        {
+            Console.WriteLine("((ICollection<string>)vista).Add(...) → NotSupportedException");
+        }
+
+        // registro.Observaciones.Add("x");   // ❌ CS1061: IReadOnlyList<string> no tiene Add
+        // registro._observaciones.Clear();   // ❌ CS1061: desde otro ensamblado lo private ni se ve
+        // (dentro de AutoShop.Store, en otra clase, el mismo código daría CS0122: "inaccesible").
     }
 }
