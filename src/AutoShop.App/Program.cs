@@ -516,6 +516,7 @@ Leccion27Listas.Ejecutar();
 Leccion28Diccionarios.Ejecutar();
 Leccion29PriorityQueue.Ejecutar();
 Leccion30DoblesDePrueba.Ejecutar();
+Leccion31Flags.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
