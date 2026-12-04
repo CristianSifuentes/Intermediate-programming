@@ -39,6 +39,27 @@ public abstract class Vehiculo
         }
     }
 
+    // ------------------------------------------------------------------------
+    // Encapsulamiento: el velocímetro (ejemplo del artículo, corregido)
+    // ------------------------------------------------------------------------
+    // Los velocímetros reales marcan un poco MÁS de la velocidad real. Ese detalle queda
+    // encapsulado: quien mira el velocímetro solo ve VelocidadMarcada, no sabe de dónde sale el +2.
+    //
+    // El artículo mete el +2 en el GET de VelocidadActual:
+    //     set => _velocidadActual = value;   get => _velocidadActual + 2;
+    // Eso rompe una regla básica de las propiedades: lo que guardas es lo que lees.
+    //     v.VelocidadActual = 100;  v.VelocidadActual  → 102   (¡sorpresa!)
+    //     v.VelocidadActual += 10;  → ahora vale 112, no 110 (se suma el error al guardar)
+    // Por eso el valor real y el valor mostrado son DOS propiedades distintas.
+    //
+    // internal: visible en todo AutoShop.Store (y en AutoShop.Tests por InternalsVisibleTo),
+    // pero NO en AutoShop.App. Es un detalle de calibración, no parte del contrato público.
+    internal const decimal ErrorVelocimetro = 2m;
+
+    // Propiedad calculada de solo lectura: no tiene campo propio, se recalcula en cada lectura.
+    // Parado (0 km/h) el velocímetro marca 0, no 2.
+    public decimal VelocidadMarcada => VelocidadActual == 0 ? 0 : VelocidadActual + ErrorVelocimetro;
+
     public int NumeroRuedas { get; set; }
 
     public string Marca { get; set; } = string.Empty;

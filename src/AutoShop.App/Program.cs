@@ -1,3 +1,4 @@
+using AutoShop.App.Lecciones;      // una clase por lección del curso (desde la lección 3b en adelante)
 using AutoShop.Store;
 using AutoShop.Store.Extensions;   // sin este using, los métodos de extensión no aparecen (CS1061)
 using System.Reflection;                // ParameterInfo, NullabilityInfoContext (paso 4 de nullables)
@@ -486,6 +487,13 @@ Console.WriteLine($"MasRapido() → Vehiculo?    → tipo real: {retornoMasRapid
 //    - int? se comprueba SIEMPRE, también al ejecutar (Value lanza InvalidOperationException).
 //    - string? solo se comprueba AL COMPILAR (avisos CS86xx). Al ejecutar, un string puede ser null
 //      igualmente si viene de código sin anotar o se fuerza con '!'.
+
+// ============================================================================
+// Lecciones en su propio archivo (carpeta Lecciones/).
+// Program.cs ya era muy largo: a partir de aquí cada lección del curso vive en una clase
+// LeccionNN<Tema> con un método Ejecutar() y su propio laboratorio de errores comentado.
+// ============================================================================
+Leccion03Encapsulamiento.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
