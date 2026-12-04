@@ -18,6 +18,7 @@ public static class Leccion03Encapsulamiento
         Paso1Velocimetro();
         Paso2Invariantes();
         Paso3Colecciones();
+        Paso4ModificadoresDeAcceso();
     }
 
     // Paso 1: lógica oculta detrás de una propiedad (el ejemplo del artículo, corregido).
@@ -104,5 +105,52 @@ public static class Leccion03Encapsulamiento
         // registro.Observaciones.Add("x");   // ❌ CS1061: IReadOnlyList<string> no tiene Add
         // registro._observaciones.Clear();   // ❌ CS1061: desde otro ensamblado lo private ni se ve
         // (dentro de AutoShop.Store, en otra clase, el mismo código daría CS0122: "inaccesible").
+    }
+
+    // Paso 4: los seis modificadores de acceso, probados desde OTRO ensamblado (AutoShop.App).
+    // La tabla completa está en AutoShop.Store/Concesionario.cs.
+    private static void Paso4ModificadoresDeAcceso()
+    {
+        Console.WriteLine("\n--- Paso 4: modificadores de acceso ---");
+        const decimal coste = 30000m;
+
+        // Otra clase en App (esta): solo ve lo public.
+        Concesionario generico = new("Centro", 0.15m);
+        Console.WriteLine($"{generico.Nombre}: precio de venta {generico.PrecioVenta(coste)} · {generico.Ficha()}");
+
+        // Derivada en Store: usa private protected, internal, protected...
+        ConcesionarioOficial oficial = new("Oficial");
+        Console.WriteLine($"{oficial.Nombre}: promoción {oficial.PrecioPromocion(coste)}");
+
+        // Derivada en App: protected y protected internal sí; internal y private protected no.
+        Franquicia franquicia = new("Norte");
+        Console.WriteLine($"{franquicia.Nombre}: precio franquicia {franquicia.PrecioFranquicia(coste)}");
+
+        // _ = generico.DescuentoMaximo;      // ❌ CS0122: protected internal, y aquí no soy derivada ni estoy en Store
+        // _ = generico.CodigoInterno;        // ❌ CS1061: internal de AutoShop.Store
+        //
+        // ¿Por qué uno da CS0122 ("inaccesible") y otro CS1061 ("no existe")?
+        // App compila contra el ensamblado de REFERENCIA de Store, que solo lleva lo que alguien de fuera
+        // podría llegar a usar. DescuentoMaximo está (una derivada de App puede usarlo): el compilador lo
+        // ve y dice "no tienes acceso". CodigoInterno (internal) no está: para App no existe.
+    }
+}
+
+// Derivada de Concesionario en OTRO ensamblado.
+internal sealed class Franquicia : Concesionario
+{
+    public Franquicia(string nombre) : base(nombre, 0.10m)
+    {
+    }
+
+    public decimal PrecioFranquicia(decimal coste)
+    {
+        decimal precio = PrecioVenta(coste);              // public ✅
+        precio += Comision(precio);                       // protected ✅ (soy derivada)
+
+        // precio = AplicarRebajaFabrica(precio);       // ❌ CS0122: private protected → derivada, pero de OTRO ensamblado
+        // _ = CodigoInterno;                           // ❌ CS0103: internal → desde App el nombre ni existe
+
+        return Math.Round(precio * (1 - DescuentoMaximo), 2);   // protected internal ✅ (por la parte "protected")
     }
 }
