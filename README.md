@@ -41,7 +41,8 @@ dotnet run --project src/AutoShop.App
 16. [Tests unitarios](#16-tests-unitarios)
 17. [Mocks](#17-mocks)
 18. [LINQ](#18-linq)
-19. [Documentación](#documentación)
+19. [Expresiones regulares](#19-expresiones-regulares)
+20. [Documentación](#documentación)
 
 ---
 
@@ -766,6 +767,30 @@ Demostración en [Leccion19Linq.cs](src/AutoShop.App/Lecciones/Leccion19Linq.cs)
 | `yield` en un método que devuelve `List<T>` | CS1624 |
 | `yield return` dentro de un `try` con `catch` | CS1626 |
 | Iterador con parámetros `ref`/`out` | CS1623 |
+
+---
+
+## 19. Expresiones regulares
+
+Un patrón describe la forma de un texto. Métodos principales: `IsMatch`, `Match`, `Matches`, `Replace`, `Split`.
+
+Demostración en [Leccion20Regex.cs](src/AutoShop.App/Lecciones/Leccion20Regex.cs); patrones en [Patrones.cs](src/AutoShop.Store/Patrones.cs); tests en [PatronesTests.cs](tests/AutoShop.Tests/PatronesTests.cs).
+
+| Dónde | Qué muestra |
+|---|---|
+| `Patrones.Matricula()` | Matrícula española (4 cifras + 3 consonantes) con `[GeneratedRegex]`, anclas `^…\z` y grupos con nombre |
+| `ServicioInspeccion.Inspeccionar` | Valida y normaliza la matrícula de entrada (`"1234-bcd"` → `"1234 BCD"`) antes de buscar |
+| `Patrones.AnonimizarMatriculas` | `Replace` con `$2` para no guardar matrículas completas en logs |
+| `Patrones.CampoFicha()` | Extraer `clave = valor` con espacios y decimales |
+| `Patrones.Bastidor()` | VIN: 17 caracteres sin I, O ni Q (clases con rangos `[A-HJ-NPR-Z0-9]`) |
+
+Correcciones y trampas:
+
+- `RegexOptions.Compiled` **no** compila al compilar: genera IL al ejecutar. Lo que se genera al compilar es `[GeneratedRegex]` (.NET 7), que además detecta un patrón roto como error de compilación (SYSLIB1042).
+- Sin anclas, `IsMatch` busca en cualquier parte. `$` acepta un `\n` final: para validar, `\z`.
+- `\d` acepta cifras de cualquier alfabeto (`١٢٣٤`); para 0-9, `[0-9]`.
+- `\d*` encuentra coincidencias vacías en todas las posiciones; normalmente quieres `\d+`.
+- Retroceso catastrófico (`(a+)+$`): con entradas de usuario es un ataque (ReDoS). Defensas: `matchTimeout` o `RegexOptions.NonBacktracking`.
 
 ---
 

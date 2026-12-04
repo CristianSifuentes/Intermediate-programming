@@ -29,13 +29,13 @@ public static class Leccion18Mock
     {
         Console.WriteLine("\n--- Paso 1: el servicio con dependencias reales ---");
         RepositorioVehiculosEnMemoria repositorio = new();
-        repositorio.Registrar("1234ABC", new Moto("Ducati", "Monster", 250m, 2, 111m, "Gasolina", 937));
-        repositorio.Registrar("5678DEF", new Coche("Seat", "Ibiza", 190m, 4, 95m, "Gasolina", "Delantera"));
+        repositorio.Registrar("1234BCD", new Moto("Ducati", "Monster", 250m, 2, 111m, "Gasolina", 937));
+        repositorio.Registrar("5678DFG", new Coche("Seat", "Ibiza", 190m, 4, 95m, "Gasolina", "Delantera"));
 
         ServicioInspeccion servicio = new(repositorio, new NotificadorConsola(), TimeProvider.System);
 
-        servicio.Inspeccionar("1234ABC", [], "ana@example.com");
-        servicio.Inspeccionar("5678DEF", ["Frenos"], "luis@example.com");
+        servicio.Inspeccionar("1234BCD", [], "ana@example.com");
+        servicio.Inspeccionar("5678DFG", ["Frenos"], "luis@example.com");
 
         Console.WriteLine($"Historial guardado: {string.Join(" | ", repositorio.Historial)}");
     }
