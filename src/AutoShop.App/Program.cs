@@ -1,3 +1,4 @@
+using AutoShop.App.Lecciones;      // una clase por lección del curso (desde la lección 3b en adelante)
 using AutoShop.Store;
 using AutoShop.Store.Extensions;   // sin este using, los métodos de extensión no aparecen (CS1061)
 using System.Reflection;                // ParameterInfo, NullabilityInfoContext (paso 4 de nullables)
@@ -73,10 +74,13 @@ Document documento = new Document();
 ((IImprimible)documento).Ejecutar();
 ((IExportable)documento).Ejecutar();
 
-Coche coche2 = new Coche();
-coche2.Marca = "Audi";
-coche2.Modelo = "A4";
-coche2.Traccion = "Delantera";
+// Marca y Modelo son init (lección 3, encapsulamiento): se dan al crear el objeto, con un inicializador.
+Coche coche2 = new Coche
+{
+    Marca = "Audi",
+    Modelo = "A4",
+    Traccion = "Delantera",
+};
 
 Console.WriteLine($"\nCoche 2: {coche2.Marca} {coche2.Modelo}, Tracción: {coche2.Traccion}");
 
@@ -486,6 +490,13 @@ Console.WriteLine($"MasRapido() → Vehiculo?    → tipo real: {retornoMasRapid
 //    - int? se comprueba SIEMPRE, también al ejecutar (Value lanza InvalidOperationException).
 //    - string? solo se comprueba AL COMPILAR (avisos CS86xx). Al ejecutar, un string puede ser null
 //      igualmente si viene de código sin anotar o se fuerza con '!'.
+
+// ============================================================================
+// Lecciones en su propio archivo (carpeta Lecciones/).
+// Program.cs ya era muy largo: a partir de aquí cada lección del curso vive en una clase
+// LeccionNN<Tema> con un método Ejecutar() y su propio laboratorio de errores comentado.
+// ============================================================================
+Leccion03Encapsulamiento.Ejecutar();
 
 // ============================================================================
 // Paso 4 (abstract): laboratorio de errores
