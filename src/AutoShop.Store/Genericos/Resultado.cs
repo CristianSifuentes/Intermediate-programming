@@ -40,7 +40,7 @@ public sealed class Resultado<T>
     //   return vehiculo;          en vez de   return Resultado<TVehiculo>.Ok(vehiculo);
     // Es implicit porque no puede fallar ni perder nada: todo valor es un "Ok" válido.
     // Limitación: C# no aplica conversiones definidas por el usuario desde/hacia INTERFACES.
-    // Con T = IInspeccionable, 'Resultado<IInspeccionable> r = moto;' no compila (CS0266): hay que usar Ok(...).
+    // Con T = IInspeccionable, convertir desde una variable IInspeccionable no compila (CS0029): hay que usar Ok(...).
     public static implicit operator Resultado<T>(T valor) => Ok(valor);
 
     public override string ToString() =>
